@@ -1,0 +1,638 @@
+{
+  "tool": {
+    "name": "Crossword"
+  },
+  "page": {
+    "title": "Crossword for children: to print",
+    "description": "Make a crossword to print in five levels, from Easy to Expert. Everyday words in English or Danish. Free, A4, with a solution.",
+    "tagline": "a crossword to print, from PuzzleBud",
+    "sheetName": "The crossword",
+    "newSheet": "New crossword",
+    "canvasLabel": "A crossword with numbered squares and clues across and down."
+  },
+  "level": {
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard",
+    "very-hard": "Very hard",
+    "expert": "Expert"
+  },
+  "levelInfo": {
+    "words": {
+      "one": "{count} word",
+      "other": "{count} words"
+    }
+  },
+  "option": {
+    "wordLang": "Language of the words"
+  },
+  "wordLang": {
+    "da": "Danish",
+    "en": "English"
+  },
+  "theme": {
+    "everyday": "Everyday words"
+  },
+  "stat": {
+    "work": "Solving work",
+    "words": "Words",
+    "crossings": "Crossings",
+    "unaided": "Words without help"
+  },
+  "play": {
+    "intro": "Print the sheet and solve it with a pencil. Show the solution when you want to check."
+  },
+  "sheet": {
+    "title": "Crossword",
+    "intro": {
+      "picture": {
+        "one": "Look at the picture and write the word in the squares.",
+        "other": "Look at the pictures and write the {count} words in the squares."
+      },
+      "text": {
+        "one": "Read the clue and write the word in the squares.",
+        "other": "Read the clues and write the {count} words in the squares."
+      }
+    },
+    "given": "Some letters are already there.",
+    "across": "Across",
+    "down": "Down",
+    "task": "Write one letter in each square. The number shows where the word starts.",
+    "solution": {
+      "one": "Solution: the word is filled in.",
+      "other": "Solution: all {count} words are filled in."
+    },
+    "about": {
+      "da": "Theme: {theme}. The words are in Danish.",
+      "en": "Theme: {theme}. The words are in English."
+    }
+  },
+  "words": {
+    "cat": {
+      "word": "cat",
+      "clue": "A small pet that says meow.",
+      "level": "1"
+    },
+    "dog": {
+      "word": "dog",
+      "clue": "A pet that barks and wags its tail.",
+      "level": "1"
+    },
+    "fish": {
+      "word": "fish",
+      "clue": "It swims and breathes through gills.",
+      "level": "1"
+    },
+    "sun": {
+      "word": "sun",
+      "clue": "It shines in the sky in the daytime.",
+      "level": "1"
+    },
+    "moon": {
+      "word": "moon",
+      "clue": "It glows in the dark sky and is often round.",
+      "level": "1"
+    },
+    "house": {
+      "word": "house",
+      "clue": "A family lives in it. It has a roof and a chimney.",
+      "level": "1"
+    },
+    "car": {
+      "word": "car",
+      "clue": "It has four wheels and drives on the road.",
+      "level": "1"
+    },
+    "bus": {
+      "word": "bus",
+      "clue": "It follows a set route and stops to let people on.",
+      "level": "1"
+    },
+    "boat": {
+      "word": "boat",
+      "clue": "It has a sail, and the wind pushes it across the lake.",
+      "level": "1"
+    },
+    "ball": {
+      "word": "ball",
+      "clue": "It is round, and you can kick it.",
+      "level": "1"
+    },
+    "tree": {
+      "word": "tree",
+      "clue": "It is tall and has branches and a thick trunk.",
+      "level": "1"
+    },
+    "cup": {
+      "word": "cup",
+      "clue": "You drink from it, and it sits on a saucer.",
+      "level": "1"
+    },
+    "hat": {
+      "word": "hat",
+      "clue": "A magician pulls a rabbit out of it.",
+      "level": "1"
+    },
+    "sock": {
+      "word": "sock",
+      "clue": "You wear one on each foot, and one often goes missing in the wash.",
+      "level": "1"
+    },
+    "key": {
+      "word": "key",
+      "clue": "You put it in a lock and turn it.",
+      "level": "1"
+    },
+    "bed": {
+      "word": "bed",
+      "clue": "You snuggle under the duvet in it and go to sleep.",
+      "level": "1"
+    },
+    "apple": {
+      "word": "apple",
+      "clue": "A round fruit that can be red or green.",
+      "level": "1"
+    },
+    "duck": {
+      "word": "duck",
+      "clue": "It swims on the pond and says quack.",
+      "level": "1",
+      "forms": ""
+    },
+    "pig": {
+      "word": "pig",
+      "clue": "A pink animal with a curly tail that says oink.",
+      "level": "1"
+    },
+    "owl": {
+      "word": "owl",
+      "clue": "It has big eyes, hoots and hunts in the dark.",
+      "level": "1"
+    },
+    "star": {
+      "word": "star",
+      "clue": "It has five points and twinkles in the dark sky.",
+      "level": "1"
+    },
+    "book": {
+      "word": "book",
+      "clue": "It has pages you can read.",
+      "level": "1",
+      "forms": ""
+    },
+    "chair": {
+      "word": "chair",
+      "clue": "It has four legs and a back, and you sit on it.",
+      "level": "1"
+    },
+    "lamp": {
+      "word": "lamp",
+      "clue": "It gives light when you switch it on.",
+      "level": "1"
+    },
+    "bird": {
+      "word": "bird",
+      "clue": "It has wings and feathers, builds a nest and chirps.",
+      "level": "1"
+    },
+    "mouse": {
+      "word": "mouse",
+      "clue": "A small grey animal with a long tail that squeaks.",
+      "level": "1",
+      "forms": "mice"
+    },
+    "frog": {
+      "word": "frog",
+      "clue": "A green animal that hops and says ribbit.",
+      "level": "1"
+    },
+    "snail": {
+      "word": "snail",
+      "clue": "It crawls slowly and has a curly shell on its back.",
+      "level": "1"
+    },
+    "cake": {
+      "word": "cake",
+      "clue": "It is sweet, baked in the oven and cut into slices.",
+      "level": "1"
+    },
+    "pear": {
+      "word": "pear",
+      "clue": "A green or yellow fruit that is thin at the top.",
+      "level": "1"
+    },
+    "banana": {
+      "word": "banana",
+      "clue": "A long yellow fruit that you peel.",
+      "level": "1"
+    },
+    "spoon": {
+      "word": "spoon",
+      "clue": "You eat porridge with it.",
+      "level": "1"
+    },
+    "cloud": {
+      "word": "cloud",
+      "clue": "It is white or grey and floats in the sky.",
+      "level": "1"
+    },
+    "flower": {
+      "word": "flower",
+      "clue": "It has coloured petals and smells nice.",
+      "level": "1"
+    },
+    "leaf": {
+      "word": "leaf",
+      "clue": "It grows on a branch and turns yellow in autumn.",
+      "level": "1",
+      "forms": "leaves"
+    },
+    "heart": {
+      "word": "heart",
+      "clue": "It beats inside your chest.",
+      "level": "1"
+    },
+    "bell": {
+      "word": "bell",
+      "clue": "It rings: ding-dong.",
+      "level": "1"
+    },
+    "drum": {
+      "word": "drum",
+      "clue": "You hit it, and it goes boom.",
+      "level": "1"
+    },
+    "kite": {
+      "word": "kite",
+      "clue": "It flies high in the wind on a long string.",
+      "level": "1"
+    },
+    "crab": {
+      "word": "crab",
+      "clue": "It walks sideways on the beach and pinches with its claws.",
+      "level": "1"
+    },
+    "bread": {
+      "word": "bread",
+      "clue": "You spread butter on it and eat it.",
+      "level": "1"
+    },
+    "milk": {
+      "word": "milk",
+      "clue": "A white drink that comes from a cow.",
+      "level": "1"
+    },
+    "water": {
+      "word": "water",
+      "clue": "It comes out of the tap, and you can drink it.",
+      "level": "1"
+    },
+    "rain": {
+      "word": "rain",
+      "clue": "Drops that fall from the sky and make you wet.",
+      "level": "1"
+    },
+    "snow": {
+      "word": "snow",
+      "clue": "White, cold flakes that fall from the sky.",
+      "level": "1"
+    },
+    "hand": {
+      "word": "hand",
+      "clue": "It is at the end of your arm and has five fingers.",
+      "level": "1",
+      "forms": ""
+    },
+    "nose": {
+      "word": "nose",
+      "clue": "You smell with it.",
+      "level": "1"
+    },
+    "bike": {
+      "word": "bike",
+      "clue": "It has two wheels and pedals.",
+      "level": "1"
+    },
+    "cheese": {
+      "word": "cheese",
+      "clue": "It is yellow, often has holes and is cut into slices.",
+      "level": "2"
+    },
+    "soup": {
+      "word": "soup",
+      "clue": "Hot, runny food that you eat from a deep bowl.",
+      "level": "2"
+    },
+    "train": {
+      "word": "train",
+      "clue": "It runs on rails and stops at stations.",
+      "level": "2"
+    },
+    "plane": {
+      "word": "plane",
+      "clue": "It takes off from the airport with lots of people.",
+      "level": "2"
+    },
+    "sea": {
+      "word": "sea",
+      "clue": "It is big and salty and has waves.",
+      "level": "2"
+    },
+    "school": {
+      "word": "school",
+      "clue": "Children go there every day to have lessons.",
+      "level": "2"
+    },
+    "friend": {
+      "word": "friend",
+      "clue": "Someone you like to play with.",
+      "level": "2"
+    },
+    "doll": {
+      "word": "doll",
+      "clue": "A toy that looks like a little person.",
+      "level": "2"
+    },
+    "pencil": {
+      "word": "pencil",
+      "clue": "You write with it, and you can rub it out again.",
+      "level": "2"
+    },
+    "table": {
+      "word": "table",
+      "clue": "You eat and draw at it.",
+      "level": "2"
+    },
+    "window": {
+      "word": "window",
+      "clue": "You look out through it.",
+      "level": "2"
+    },
+    "door": {
+      "word": "door",
+      "clue": "You go in and out through it.",
+      "level": "2"
+    },
+    "tooth": {
+      "word": "tooth",
+      "clue": "It is white, and you brush it.",
+      "level": "2",
+      "forms": "teeth"
+    },
+    "pocket": {
+      "word": "pocket",
+      "clue": "It is sewn onto your trousers, and you can keep things in it.",
+      "level": "2"
+    },
+    "winter": {
+      "word": "winter",
+      "clue": "The coldest time of year, when lakes can freeze.",
+      "level": "2"
+    },
+    "summer": {
+      "word": "summer",
+      "clue": "The warmest time of year.",
+      "level": "2"
+    },
+    "present": {
+      "word": "present",
+      "clue": "It is wrapped with a bow, and you tear off the paper.",
+      "level": "2"
+    },
+    "fork": {
+      "word": "fork",
+      "clue": "It has points, and you eat with it.",
+      "level": "2"
+    },
+    "pillow": {
+      "word": "pillow",
+      "clue": "It is soft, and you rest your head on it to sleep.",
+      "level": "2"
+    },
+    "horse": {
+      "word": "horse",
+      "clue": "A big animal with a mane that you can ride.",
+      "level": "2"
+    },
+    "sheep": {
+      "word": "sheep",
+      "clue": "An animal with wool that says baa.",
+      "level": "2"
+    },
+    "garden": {
+      "word": "garden",
+      "clue": "There is a lawn in it, and maybe a hedge.",
+      "level": "2"
+    },
+    "farm": {
+      "word": "farm",
+      "clue": "Cows and hens live here, and there is a tractor.",
+      "level": "2"
+    },
+    "umbrella": {
+      "word": "umbrella",
+      "clue": "You open it over your head so you don't get wet.",
+      "level": "3"
+    },
+    "birthday": {
+      "word": "birthday",
+      "clue": "Once a year you celebrate turning one year older.",
+      "level": "3"
+    },
+    "night": {
+      "word": "night",
+      "clue": "When it is dark and most people sleep.",
+      "level": "3"
+    },
+    "morning": {
+      "word": "morning",
+      "clue": "The part of the day when you get up.",
+      "level": "3"
+    },
+    "shadow": {
+      "word": "shadow",
+      "clue": "It is dark, has your shape and follows you around.",
+      "level": "3"
+    },
+    "mirror": {
+      "word": "mirror",
+      "clue": "When you look into it, you see yourself.",
+      "level": "3"
+    },
+    "bridge": {
+      "word": "bridge",
+      "clue": "It goes over a river so you can get across.",
+      "level": "3"
+    },
+    "song": {
+      "word": "song",
+      "clue": "It has words and a tune.",
+      "level": "3"
+    },
+    "soap": {
+      "word": "soap",
+      "clue": "It makes lots of bubbles when you wash.",
+      "level": "3"
+    },
+    "towel": {
+      "word": "towel",
+      "clue": "You dry yourself with it after a bath.",
+      "level": "3"
+    },
+    "blanket": {
+      "word": "blanket",
+      "clue": "You spread it on the grass for a picnic.",
+      "level": "3"
+    },
+    "doctor": {
+      "word": "doctor",
+      "clue": "You go to one when you are ill.",
+      "level": "3"
+    },
+    "teacher": {
+      "word": "teacher",
+      "clue": "A grown-up who gives lessons to a class.",
+      "level": "3"
+    },
+    "fridge": {
+      "word": "fridge",
+      "clue": "It keeps the food cold in the kitchen.",
+      "level": "3"
+    },
+    "butterfly": {
+      "word": "butterfly",
+      "clue": "It came out of a cocoon and has big, colourful wings.",
+      "level": "3"
+    },
+    "toothbrush": {
+      "word": "toothbrush",
+      "clue": "It has tiny bristles, and you use it twice a day.",
+      "level": "3"
+    },
+    "calendar": {
+      "word": "calendar",
+      "clue": "It shows the days of the week, and you can write plans in it.",
+      "level": "3"
+    },
+    "breakfast": {
+      "word": "breakfast",
+      "clue": "The first meal of the day.",
+      "level": "3"
+    },
+    "holiday": {
+      "word": "holiday",
+      "clue": "Weeks off, when you might travel somewhere far away.",
+      "level": "3"
+    },
+    "library": {
+      "word": "library",
+      "clue": "You can borrow stories here and read them at home.",
+      "level": "3"
+    },
+    "mitten": {
+      "word": "mitten",
+      "clue": "It keeps your fingers warm, and your thumb has its own place.",
+      "level": "3"
+    },
+    "scissors": {
+      "word": "scissors",
+      "clue": "You cut paper with them.",
+      "level": "2"
+    },
+    "ladder": {
+      "word": "ladder",
+      "clue": "You climb up it, one rung at a time.",
+      "level": "2"
+    },
+    "penguin": {
+      "word": "penguin",
+      "clue": "It is black and white, lives near the South Pole and cannot fly.",
+      "level": "2"
+    },
+    "elephant": {
+      "word": "elephant",
+      "clue": "A huge grey animal with a trunk.",
+      "level": "2"
+    },
+    "giraffe": {
+      "word": "giraffe",
+      "clue": "The animal with the longest neck.",
+      "level": "2"
+    },
+    "tiger": {
+      "word": "tiger",
+      "clue": "A big striped hunter from the jungle.",
+      "level": "2"
+    },
+    "tent": {
+      "word": "tent",
+      "clue": "You sleep in it when you go camping.",
+      "level": "2"
+    },
+    "carrot": {
+      "word": "carrot",
+      "clue": "An orange root that rabbits love to munch.",
+      "level": "2"
+    },
+    "strawberry": {
+      "word": "strawberry",
+      "clue": "It is sweet and red, with tiny yellow seeds outside and a green top.",
+      "level": "2"
+    },
+    "swing": {
+      "word": "swing",
+      "clue": "You sit on it and go back and forth.",
+      "level": "2"
+    },
+    "castle": {
+      "word": "castle",
+      "clue": "A king's home with towers, thick walls and a moat.",
+      "level": "3"
+    },
+    "pirate": {
+      "word": "pirate",
+      "clue": "A sailor with an eye patch who hunts for treasure.",
+      "level": "3"
+    },
+    "rocket": {
+      "word": "rocket",
+      "clue": "It blasts off into space with fire behind it.",
+      "level": "3"
+    },
+    "jigsaw": {
+      "word": "jigsaw",
+      "clue": "Lots of little pieces that fit together into a picture.",
+      "level": "3"
+    },
+    "glasses": {
+      "word": "glasses",
+      "clue": "You wear them to see clearly.",
+      "level": "3"
+    },
+    "candle": {
+      "word": "candle",
+      "clue": "It has a wick and a little flame.",
+      "level": "3"
+    },
+    "grandma": {
+      "word": "grandma",
+      "clue": "One of your parents is her child.",
+      "level": "3"
+    },
+    "hospital": {
+      "word": "hospital",
+      "clue": "Sick people are looked after here until they are well.",
+      "level": "3"
+    },
+    "ladybird": {
+      "word": "ladybird",
+      "clue": "A little red beetle with black dots.",
+      "level": "3"
+    },
+    "slide": {
+      "word": "slide",
+      "clue": "You sit at the top and whizz down.",
+      "level": "3"
+    }
+  }
+}
