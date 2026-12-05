@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kryds og tværs — 40 billedledetråde (SVG Preview)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 20px 40px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #f5f6f8;
+      color: #16181d;
+    }
+    header {
+      max-width: 1320px;
+      margin: 0 auto 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+    .meta {
+      font-size: 0.88rem;
+      color: #555b66;
+    }
+    .grid {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #dde1e8;
+      border-radius: 9px;
+      padding: 12px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .stage {
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 14px;
+      padding: 8px;
+      border-radius: 6px;
+      background-color: #fafbfc;
+      background-image:
+        linear-gradient(to right, #eef1f5 1px, transparent 1px),
+        linear-gradient(to bottom, #eef1f5 1px, transparent 1px);
+      background-size: 14px 14px;
+    }
+    .sample {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .sample span {
+      font-size: 0.68rem;
+      color: #6b7280;
+    }
+    img.large {
+      width: 96px;
+      height: 96px;
+      display: block;
+    }
+    .cell-15mm {
+      width: 15mm;
+      height: 15mm;
+      border: 1px solid #b8c0cc;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    img.mm15 {
+      width: 15mm;
+      height: 15mm;
+      display: block;
+    }
+    .label {
+      font-size: 0.8rem;
+      color: #1f2329;
+    }
+    .label code {
+      font-weight: 600;
+    }
+    .label .da {
+      color: #606775;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .stage { background: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Kryds og tværs — 40 billedledetråde (stort format + 15 mm boks)</h1>
+    <div class="meta">40 SVG-filer i <code>art-drafts/crossword/</code> &bull; sort streg på hvid silhuet</div>
+  </header>
+  <main class="grid">
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="cat.svg" alt="cat">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="cat.svg" alt="cat 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>cat.svg</code> <span class="da">(kat)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="dog.svg" alt="dog">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="dog.svg" alt="dog 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>dog.svg</code> <span class="da">(hund)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="fish.svg" alt="fish">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="fish.svg" alt="fish 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>fish.svg</code> <span class="da">(fisk)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="sun.svg" alt="sun">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="sun.svg" alt="sun 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>sun.svg</code> <span class="da">(sol)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="moon.svg" alt="moon">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="moon.svg" alt="moon 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>moon.svg</code> <span class="da">(måne)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="house.svg" alt="house">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="house.svg" alt="house 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>house.svg</code> <span class="da">(hus)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="car.svg" alt="car">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="car.svg" alt="car 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>car.svg</code> <span class="da">(bil)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="bus.svg" alt="bus">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="bus.svg" alt="bus 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>bus.svg</code> <span class="da">(bus)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="boat.svg" alt="boat">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="boat.svg" alt="boat 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>boat.svg</code> <span class="da">(båd)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="ball.svg" alt="ball">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="ball.svg" alt="ball 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>ball.svg</code> <span class="da">(bold)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="tree.svg" alt="tree">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="tree.svg" alt="tree 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>tree.svg</code> <span class="da">(træ)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="cup.svg" alt="cup">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="cup.svg" alt="cup 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>cup.svg</code> <span class="da">(kop)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="hat.svg" alt="hat">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="hat.svg" alt="hat 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>hat.svg</code> <span class="da">(hat)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="sock.svg" alt="sock">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="sock.svg" alt="sock 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>sock.svg</code> <span class="da">(sok)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="key.svg" alt="key">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="key.svg" alt="key 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>key.svg</code> <span class="da">(nøgle)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="bed.svg" alt="bed">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="bed.svg" alt="bed 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>bed.svg</code> <span class="da">(seng)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="apple.svg" alt="apple">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="apple.svg" alt="apple 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>apple.svg</code> <span class="da">(æble)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="duck.svg" alt="duck">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="duck.svg" alt="duck 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>duck.svg</code> <span class="da">(and)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="pig.svg" alt="pig">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="pig.svg" alt="pig 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>pig.svg</code> <span class="da">(gris)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="owl.svg" alt="owl">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="owl.svg" alt="owl 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>owl.svg</code> <span class="da">(ugle)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="shoe.svg" alt="shoe">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="shoe.svg" alt="shoe 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>shoe.svg</code> <span class="da">(sko)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="book.svg" alt="book">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="book.svg" alt="book 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>book.svg</code> <span class="da">(bog)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="chair.svg" alt="chair">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="chair.svg" alt="chair 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>chair.svg</code> <span class="da">(stol)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="lamp.svg" alt="lamp">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="lamp.svg" alt="lamp 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>lamp.svg</code> <span class="da">(lampe)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="bird.svg" alt="bird">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="bird.svg" alt="bird 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>bird.svg</code> <span class="da">(fugl)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="mouse.svg" alt="mouse">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="mouse.svg" alt="mouse 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>mouse.svg</code> <span class="da">(mus)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="frog.svg" alt="frog">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="frog.svg" alt="frog 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>frog.svg</code> <span class="da">(frø)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="snail.svg" alt="snail">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="snail.svg" alt="snail 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>snail.svg</code> <span class="da">(snegl)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="cake.svg" alt="cake">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="cake.svg" alt="cake 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>cake.svg</code> <span class="da">(kage)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="pear.svg" alt="pear">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="pear.svg" alt="pear 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>pear.svg</code> <span class="da">(pære)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="banana.svg" alt="banana">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="banana.svg" alt="banana 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>banana.svg</code> <span class="da">(banan)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="spoon.svg" alt="spoon">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="spoon.svg" alt="spoon 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>spoon.svg</code> <span class="da">(ske)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="cloud.svg" alt="cloud">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="cloud.svg" alt="cloud 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>cloud.svg</code> <span class="da">(sky)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="flower.svg" alt="flower">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="flower.svg" alt="flower 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>flower.svg</code> <span class="da">(blomst)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="leaf.svg" alt="leaf">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="leaf.svg" alt="leaf 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>leaf.svg</code> <span class="da">(blad)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="heart.svg" alt="heart">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="heart.svg" alt="heart 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>heart.svg</code> <span class="da">(hjerte)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="bell.svg" alt="bell">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="bell.svg" alt="bell 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>bell.svg</code> <span class="da">(klokke)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="drum.svg" alt="drum">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="drum.svg" alt="drum 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>drum.svg</code> <span class="da">(tromme)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="kite.svg" alt="kite">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="kite.svg" alt="kite 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>kite.svg</code> <span class="da">(drage)</span></div>
+    </div>
+    <div class="card">
+      <div class="stage">
+        <div class="sample">
+          <img class="large" src="crab.svg" alt="crab">
+          <span>100 px</span>
+        </div>
+        <div class="sample">
+          <div class="cell-15mm"><img class="mm15" src="crab.svg" alt="crab 15mm"></div>
+          <span>15 mm</span>
+        </div>
+      </div>
+      <div class="label"><code>crab.svg</code> <span class="da">(krabbe)</span></div>
+    </div>
+  </main>
+</body>
+</html>
