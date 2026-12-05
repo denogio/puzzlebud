@@ -20,6 +20,14 @@
 // but the animals themselves, not a wall, an item, a word or where the
 // animal stands.
 //
+// The sheet then became black on white (docs/DECISIONS.md, nr. 9): no colour
+// and no grey area on the worksheet or the facit, the real exit told by a
+// heavy frame, the facit route by a row of dots, the items drawn as line art.
+// All four drawing fingerprints (worksheet, facit and the bare ones) were
+// rewritten on purpose then, and nothing else: every engine field below
+// (maze, exits, home, route, tour, items, decoys, stats) is the same as
+// before, so every code still gives the same maze.
+//
 // Only to be rewritten on purpose:  MAZE_SNAPSHOT=1 node --test tools/maze/test/regression.test.ts
 
 import { test } from 'node:test';
@@ -47,6 +55,8 @@ const OLD_KEY: Record<string, string> = { easy: 'let', medium: 'mellem', hard: '
 const CODES = ['040C1S', '1RR3K0', '4WYWKW', '6HPM53', '9NXD5Z', 'BAN4Q6', 'EEVXR2', 'CKKN99', 'K7TEA5', 'H8J5VC', 'M6ZVYR', 'MJJYJ9'];
 
 // The palette the snapshot was drawn with (paper and rule are not read).
+// The sheet draws black on white whatever it gets (inkOnPaper); only the
+// fonts are read from it now.
 const PAL = { paper: '#fff', sheet: '#fff', ink: '#000', muted: '#555', rule: '#999', start: '#00f', route: '#00f', solution: '#f00', found: '#0f0', display: 'serif', body: 'sans-serif' } as Palette;
 
 function draw(s: MazeSheet, maze: Maze, code: string, facit: boolean, lang: string, width?: (text: string) => number): Call[] {

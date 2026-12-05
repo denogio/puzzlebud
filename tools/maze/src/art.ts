@@ -1,9 +1,13 @@
 // Maze illustrations: the animals, the hiding places and the clue items,
 // drawn as vector paths on a 2D canvas so they stay sharp at any print size.
-// The hiding places and items are moved unchanged from the first version
-// (legacy/eventyrlabyrint-v1.html); the animals are the drawings in
-// tools/maze/art/animals/. These are the sheet's own artwork and keep their
-// own colours.
+// Everything here is black on white, like the rest of the sheet: a printed
+// sheet has no colour and no grey areas, and the screen shows the sheet as it
+// prints. What colour used to tell apart (a berry from a ball of yarn, a star
+// from a berry) is now told by shape.
+//
+// The animals are the drawings in tools/maze/art/animals/. The hiding places
+// and items keep the size and place of the first version
+// (legacy/eventyrlabyrint-v1.html), drawn anew as line art.
 //
 // Every function takes a CanvasRenderingContext2D first and draws centred on
 // (cx, cy) at size s (or radius r).
@@ -12,48 +16,44 @@ import { ANIMAL_SVG } from './animals.ts';
 import { parseSvg, drawShapes } from './svg.ts';
 import type { Shape } from './svg.ts';
 
-export function drawRoundRect(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
-  c.beginPath();
-  c.moveTo(x + r, y);
-  c.lineTo(x + w - r, y);
-  c.quadraticCurveTo(x + w, y, x + w, y + r);
-  c.lineTo(x + w, y + h - r);
-  c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  c.lineTo(x + r, y + h);
-  c.quadraticCurveTo(x, y + h, x, y + h - r);
-  c.lineTo(x, y + r);
-  c.quadraticCurveTo(x, y, x + r, y);
-  c.closePath();
+const INK = '#000';
+const PAPER = '#fff';
+
+/** Fills the current path white, then rules it black. */
+function paint(c: CanvasRenderingContext2D, lw: number): void {
+  c.fillStyle = PAPER;
+  c.fill();
+  c.strokeStyle = INK;
+  c.lineWidth = lw;
+  c.stroke();
 }
 
-export function drawPineTree(c: CanvasRenderingContext2D, cx: number, cy: number, s: number): void {
-  c.save();
-  c.translate(cx, cy);
-  // Stamme
-  c.fillStyle = '#6b4423';
-  c.fillRect(-s * 0.12, s * 0.25, s * 0.24, s * 0.35);
-  // Tre lag gran
-  c.fillStyle = '#2d6a4f';
-  for (let i = 0; i < 3; i++) {
-    const yTop = -s * 0.65 + i * s * 0.26;
-    const halfW = s * (0.3 + i * 0.14);
-    c.beginPath();
-    c.moveTo(0, yTop);
-    c.lineTo(halfW, yTop + s * 0.38);
-    c.lineTo(-halfW, yTop + s * 0.38);
-    c.closePath();
-    c.fill();
-  }
-  // Sne-top
-  c.fillStyle = '#ffffff';
-  c.beginPath();
-  c.moveTo(0, -s * 0.65);
-  c.lineTo(s * 0.15, -s * 0.45);
-  c.lineTo(0, -s * 0.49);
-  c.lineTo(-s * 0.15, -s * 0.45);
-  c.closePath();
+/** Black lines only. */
+function ink(c: CanvasRenderingContext2D, lw: number): void {
+  c.strokeStyle = INK;
+  c.lineWidth = lw;
+  c.stroke();
+}
+
+/** A solid black shape (an opening, a pupil, a pad). */
+function solid(c: CanvasRenderingContext2D): void {
+  c.fillStyle = INK;
   c.fill();
-  c.restore();
+}
+
+/**
+ * Overlapping circles as one white shape with only its outer edge ruled:
+ * every circle ruled at twice the line width, then all filled white, so the
+ * inner halves of the rules (and the rules inside the shape) are covered.
+ */
+function blob(c: CanvasRenderingContext2D, circles: [number, number, number][], lw: number): void {
+  c.beginPath();
+  for (const [x, y, r] of circles) { c.moveTo(x + r, y); c.arc(x, y, r, 0, Math.PI * 2); }
+  c.strokeStyle = INK;
+  c.lineWidth = 2 * lw;
+  c.stroke();
+  c.fillStyle = PAPER;
+  c.fill();
 }
 
 // The animals, from the drawings in tools/maze/art/animals/ (an adult and a
@@ -91,27 +91,45 @@ export function drawAnimal(c: CanvasRenderingContext2D, type: string, cx: number
   c.restore();
 }
 
+
+// One fir: a trunk and three layers, ruled.
+function drawPineTree(c: CanvasRenderingContext2D, cx: number, cy: number, s: number, lw: number): void {
+  c.save();
+  c.translate(cx, cy);
+  c.beginPath();
+  c.rect(-s * 0.12, s * 0.25, s * 0.24, s * 0.35);
+  paint(c, lw);
+  for (let i = 2; i >= 0; i--) {
+    const yTop = -s * 0.65 + i * s * 0.26;
+    const halfW = s * (0.3 + i * 0.14);
+    c.beginPath();
+    c.moveTo(0, yTop);
+    c.lineTo(halfW, yTop + s * 0.38);
+    c.lineTo(-halfW, yTop + s * 0.38);
+    c.closePath();
+    paint(c, lw);
+  }
+  c.restore();
+}
+
 export function drawHidingSpotIcon(c: CanvasRenderingContext2D, type: string, cx: number, cy: number, s: number): void {
   c.save();
   c.translate(cx, cy);
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
+  const lw = Math.max(1.5, s * 0.055);
 
   if (type === 'oak') {
-    // Hul eg / træstamme
-    c.fillStyle = '#2d6a4f';
+    // Hul eg: krone, stamme og et sort hul
     c.beginPath();
-    c.arc(0, -s * 0.24, s * 0.34, 0, Math.PI * 2);
-    c.arc(-s * 0.24, -s * 0.14, s * 0.22, 0, Math.PI * 2);
-    c.arc(s * 0.24, -s * 0.14, s * 0.22, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = '#7c4d2b';
-    c.fillRect(-s * 0.2, -s * 0.05, s * 0.4, s * 0.48);
-    c.fillStyle = '#1f1a17';
+    c.rect(-s * 0.2, -s * 0.05, s * 0.4, s * 0.48);
+    paint(c, lw);
+    blob(c, [[0, -s * 0.24, s * 0.34], [-s * 0.24, -s * 0.14, s * 0.22], [s * 0.24, -s * 0.14, s * 0.22]], lw);
     c.beginPath();
     c.ellipse(0, s * 0.24, s * 0.11, s * 0.16, 0, 0, Math.PI * 2);
-    c.fill();
+    solid(c);
   } else if (type === 'cave') {
-    // Klippehule / isgrotte
-    c.fillStyle = '#64748b';
+    // Klippehule / isgrotte: klippen og en sort åbning
     c.beginPath();
     c.moveTo(-s * 0.48, s * 0.4);
     c.lineTo(-s * 0.32, -s * 0.28);
@@ -119,129 +137,168 @@ export function drawHidingSpotIcon(c: CanvasRenderingContext2D, type: string, cx
     c.lineTo(s * 0.34, -s * 0.22);
     c.lineTo(s * 0.48, s * 0.4);
     c.closePath();
-    c.fill();
-    c.fillStyle = '#1e293b';
+    paint(c, lw);
+    c.beginPath();
+    c.moveTo(-s * 0.1, -s * 0.3);
+    c.lineTo(-s * 0.02, -s * 0.12);
+    c.moveTo(s * 0.2, -s * 0.18);
+    c.lineTo(s * 0.26, 0);
+    ink(c, lw * 0.7);
     c.beginPath();
     c.arc(0, s * 0.4, s * 0.24, Math.PI, 0);
-    c.fill();
+    c.closePath();
+    solid(c);
   } else if (type === 'tent') {
-    // Drivhus / telt
-    c.fillStyle = '#0f766e';
+    // Telt med åben dør
     c.beginPath();
     c.moveTo(0, -s * 0.38);
     c.lineTo(s * 0.46, s * 0.4);
     c.lineTo(-s * 0.46, s * 0.4);
     c.closePath();
-    c.fill();
-    c.fillStyle = '#134e4a';
+    paint(c, lw);
     c.beginPath();
     c.moveTo(0, -s * 0.04);
     c.lineTo(s * 0.18, s * 0.4);
     c.lineTo(-s * 0.18, s * 0.4);
     c.closePath();
-    c.fill();
+    solid(c);
+    c.beginPath();
+    c.moveTo(0, -s * 0.38);
+    c.lineTo(0, -s * 0.48);
+    ink(c, lw);
   } else if (type === 'pine') {
-    // Grantykning
-    drawPineTree(c, -s * 0.18, s * 0.04, s * 0.55);
-    drawPineTree(c, s * 0.2, s * 0.08, s * 0.52);
-    drawPineTree(c, 0, -s * 0.06, s * 0.65);
+    // Grantykning: en lille gran bag en stor
+    drawPineTree(c, s * 0.2, s * 0.02, s * 0.6, lw);
+    drawPineTree(c, -s * 0.08, -s * 0.02, s * 0.72, lw);
   } else if (type === 'barn' || type === 'house') {
-    // Lade / haveskur / hytte
-    c.fillStyle = type === 'barn' ? '#b91c1c' : '#92400e';
-    c.fillRect(-s * 0.34, -s * 0.05, s * 0.68, s * 0.46);
-    c.fillStyle = '#475569';
+    // Lade (kryds på porten) / hytte (vindue)
+    c.beginPath();
+    c.rect(-s * 0.34, -s * 0.05, s * 0.68, s * 0.46);
+    paint(c, lw);
     c.beginPath();
     c.moveTo(-s * 0.44, -s * 0.04);
     c.lineTo(0, -s * 0.42);
     c.lineTo(s * 0.44, -s * 0.04);
     c.closePath();
-    c.fill();
-    c.fillStyle = '#1e293b';
-    c.fillRect(-s * 0.12, s * 0.12, s * 0.24, s * 0.29);
+    paint(c, lw);
+    c.beginPath();
+    c.rect(-s * 0.12, s * 0.12, s * 0.24, s * 0.29);
+    paint(c, lw);
+    if (type === 'barn') {
+      c.beginPath();
+      c.moveTo(-s * 0.12, s * 0.12);
+      c.lineTo(s * 0.12, s * 0.41);
+      c.moveTo(s * 0.12, s * 0.12);
+      c.lineTo(-s * 0.12, s * 0.41);
+      ink(c, lw * 0.7);
+    } else {
+      c.beginPath();
+      c.rect(s * 0.17, s * 0.03, s * 0.12, s * 0.12);
+      paint(c, lw * 0.7);
+      c.beginPath();
+      c.arc(0, -s * 0.17, s * 0.06, 0, Math.PI * 2);
+      paint(c, lw * 0.7);
+    }
   } else if (type === 'burrow') {
-    // Jordhule / rævegrav / kaninhule
-    c.fillStyle = '#854d0e';
+    // Jordhule: en jordvold med et sort hul
     c.beginPath();
     c.arc(0, s * 0.38, s * 0.46, Math.PI, 0);
-    c.fill();
-    c.fillStyle = '#1c1917';
+    c.closePath();
+    paint(c, lw);
     c.beginPath();
     c.ellipse(0, s * 0.32, s * 0.24, s * 0.16, 0, 0, Math.PI * 2);
-    c.fill();
+    solid(c);
+    c.beginPath();
+    c.moveTo(-s * 0.36, s * 0.12);
+    c.lineTo(-s * 0.3, s * 0.06);
+    c.moveTo(s * 0.3, s * 0.04);
+    c.lineTo(s * 0.36, s * 0.1);
+    ink(c, lw * 0.7);
   } else if (type === 'nest') {
-    // Rede / uglebo
-    c.fillStyle = '#78350f';
+    // Rede: skål af kviste
     c.beginPath();
     c.ellipse(0, s * 0.18, s * 0.44, s * 0.24, 0, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = '#451a03';
+    paint(c, lw);
     c.beginPath();
     c.ellipse(0, s * 0.12, s * 0.28, s * 0.12, 0, 0, Math.PI * 2);
-    c.fill();
+    solid(c);
+    c.beginPath();
+    for (const x of [-0.3, -0.12, 0.06, 0.24]) {
+      c.moveTo(s * (x - 0.06), s * 0.3);
+      c.lineTo(s * (x + 0.1), s * 0.36);
+    }
+    ink(c, lw * 0.7);
   } else if (type === 'water') {
-    // Åkandevig
-    c.fillStyle = '#0ea5e9';
+    // Vandhul: vandet med bølger og to dunhammere i kanten
     c.beginPath();
-    c.ellipse(0, s * 0.22, s * 0.46, s * 0.2, 0, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = '#22c55e';
+    c.moveTo(s * 0.22, s * 0.12);
+    c.lineTo(s * 0.26, -s * 0.36);
+    c.moveTo(s * 0.34, s * 0.14);
+    c.lineTo(s * 0.4, -s * 0.24);
+    ink(c, lw);
     c.beginPath();
-    c.arc(-s * 0.14, s * 0.18, s * 0.14, 0.3, Math.PI * 1.9);
-    c.fill();
-    c.fillStyle = '#f472b6';
+    c.ellipse(s * 0.255, -s * 0.3, s * 0.045, s * 0.1, 0.08, 0, Math.PI * 2);
+    c.moveTo(s * 0.43, -s * 0.18);
+    c.ellipse(s * 0.39, -s * 0.18, s * 0.04, s * 0.09, 0.15, 0, Math.PI * 2);
+    solid(c);
     c.beginPath();
-    c.arc(s * 0.14, s * 0.14, s * 0.1, 0, Math.PI * 2);
-    c.fill();
+    c.ellipse(0, s * 0.24, s * 0.46, s * 0.18, 0, 0, Math.PI * 2);
+    paint(c, lw);
+    c.beginPath();
+    for (const [x, y] of [[-s * 0.3, s * 0.2], [-s * 0.06, s * 0.3]] as [number, number][]) {
+      c.moveTo(x, y);
+      c.quadraticCurveTo(x + s * 0.06, y - s * 0.05, x + s * 0.12, y);
+      c.quadraticCurveTo(x + s * 0.18, y + s * 0.05, x + s * 0.24, y);
+    }
+    ink(c, lw * 0.8);
   } else if (type === 'bush') {
-    // Krat / busk
-    c.fillStyle = '#15803d';
+    // Busk med sorte bær
+    blob(c, [[-s * 0.2, s * 0.14, s * 0.26], [s * 0.2, s * 0.14, s * 0.26], [0, -s * 0.04, s * 0.28]], lw);
     c.beginPath();
-    c.arc(-s * 0.2, s * 0.14, s * 0.26, 0, Math.PI * 2);
-    c.arc(s * 0.2, s * 0.14, s * 0.26, 0, Math.PI * 2);
-    c.arc(0, -s * 0.04, s * 0.28, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = '#dc2626';
-    c.beginPath();
-    c.arc(-s * 0.12, s * 0.08, s * 0.06, 0, Math.PI * 2);
-    c.arc(s * 0.16, s * 0.16, s * 0.06, 0, Math.PI * 2);
-    c.arc(s * 0.04, -s * 0.08, s * 0.06, 0, Math.PI * 2);
-    c.fill();
+    for (const [x, y] of [[-0.12, 0.08], [0.16, 0.16], [0.04, -0.08]] as [number, number][]) {
+      c.moveTo(s * x + s * 0.055, s * y);
+      c.arc(s * x, s * y, s * 0.055, 0, Math.PI * 2);
+    }
+    solid(c);
   } else if (type === 'bamboo') {
-    // Bambuslund
-    c.strokeStyle = '#15803d';
-    c.lineWidth = Math.max(2.5, s * 0.11);
-    c.lineCap = 'round';
+    // Bambuslund: tre stængler med led og to blade
+    const stalks: [number, number, number, number][] = [[-0.22, 0.42, -0.18, -0.36], [0, 0.42, 0, -0.42], [0.22, 0.42, 0.18, -0.32]];
     c.beginPath();
-    c.moveTo(-s * 0.22, s * 0.42);
-    c.lineTo(-s * 0.18, -s * 0.36);
-    c.moveTo(0, s * 0.42);
-    c.lineTo(0, -s * 0.42);
-    c.moveTo(s * 0.22, s * 0.42);
-    c.lineTo(s * 0.18, -s * 0.32);
+    for (const [x0, y0, x1, y1] of stalks) { c.moveTo(s * x0, s * y0); c.lineTo(s * x1, s * y1); }
+    ink(c, Math.max(2.5, s * 0.11) + 2 * lw);
+    c.beginPath();
+    for (const [x0, y0, x1, y1] of stalks) { c.moveTo(s * x0, s * y0); c.lineTo(s * x1, s * y1); }
+    c.strokeStyle = PAPER;
+    c.lineWidth = Math.max(2.5, s * 0.11);
     c.stroke();
-    c.fillStyle = '#4ade80';
+    c.beginPath();
+    for (const [x0, y0, x1, y1] of stalks) {
+      for (const f of [0.3, 0.62]) {
+        const x = s * (x0 + (x1 - x0) * f), y = s * (y0 + (y1 - y0) * f);
+        c.moveTo(x - s * 0.06, y);
+        c.lineTo(x + s * 0.06, y);
+      }
+    }
+    ink(c, lw * 0.7);
     c.beginPath();
     c.ellipse(-s * 0.3, -s * 0.15, s * 0.14, s * 0.06, -0.5, 0, Math.PI * 2);
+    paint(c, lw);
+    c.beginPath();
     c.ellipse(s * 0.28, -s * 0.1, s * 0.14, s * 0.06, 0.5, 0, Math.PI * 2);
-    c.fill();
+    paint(c, lw);
   } else if (type === 'palm') {
-    // Palme / savannetræ
-    c.strokeStyle = '#854d0e';
-    c.lineWidth = Math.max(2.5, s * 0.13);
-    c.lineCap = 'round';
+    // Palme: stamme og blade
     c.beginPath();
     c.moveTo(-s * 0.05, s * 0.42);
     c.quadraticCurveTo(s * 0.06, 0, 0, -s * 0.18);
-    c.stroke();
-    c.fillStyle = '#16a34a';
+    ink(c, Math.max(2.5, s * 0.13));
     for (let a = -2.6; a <= -0.5; a += 0.7) {
       c.beginPath();
       c.ellipse(Math.cos(a) * s * 0.24, -s * 0.2 + Math.sin(a) * s * 0.14, s * 0.24, s * 0.08, a, 0, Math.PI * 2);
-      c.fill();
+      paint(c, lw);
     }
   } else if (type === 'ice') {
-    // Isbjerg
-    c.fillStyle = '#bae6fd';
+    // Isbjerg: toppe, en skyggekant som streg og vandlinjen
     c.beginPath();
     c.moveTo(-s * 0.46, s * 0.4);
     c.lineTo(-s * 0.2, -s * 0.34);
@@ -249,116 +306,222 @@ export function drawHidingSpotIcon(c: CanvasRenderingContext2D, type: string, cx
     c.lineTo(s * 0.18, -s * 0.42);
     c.lineTo(s * 0.46, s * 0.4);
     c.closePath();
-    c.fill();
-    c.fillStyle = '#38bdf8';
+    paint(c, lw);
     c.beginPath();
-    c.moveTo(0, -s * 0.14);
-    c.lineTo(s * 0.18, -s * 0.42);
-    c.lineTo(s * 0.46, s * 0.4);
+    c.moveTo(s * 0.18, -s * 0.42);
     c.lineTo(s * 0.05, s * 0.4);
-    c.closePath();
-    c.fill();
+    c.moveTo(-s * 0.2, -s * 0.34);
+    c.lineTo(-s * 0.16, s * 0.1);
+    ink(c, lw * 0.7);
   } else {
-    // Mosehøj
-    c.fillStyle = '#4d7c0f';
+    // Høj: en lav, lukket høj med tre græstotter og en kløver (ingen
+    // åbning, så den ikke ligner jordhulen)
     c.beginPath();
-    c.arc(0, s * 0.38, s * 0.46, Math.PI, 0);
-    c.fill();
-    c.fillStyle = '#1f2933';
+    c.moveTo(-s * 0.48, s * 0.38);
+    c.bezierCurveTo(-s * 0.4, -s * 0.12, s * 0.4, -s * 0.12, s * 0.48, s * 0.38);
+    c.closePath();
+    paint(c, lw);
     c.beginPath();
-    c.arc(0, s * 0.38, s * 0.22, Math.PI, 0);
-    c.fill();
-    c.fillStyle = '#84cc16';
+    for (const [x, y] of [[-0.28, 0.3], [0.02, 0.32], [0.3, 0.28]] as [number, number][]) {
+      c.moveTo(s * (x - 0.06), s * y);
+      c.lineTo(s * (x - 0.1), s * (y - 0.12));
+      c.moveTo(s * x, s * y);
+      c.lineTo(s * x, s * (y - 0.15));
+      c.moveTo(s * (x + 0.06), s * y);
+      c.lineTo(s * (x + 0.1), s * (y - 0.12));
+    }
+    ink(c, lw * 0.8);
     c.beginPath();
-    c.arc(-s * 0.26, s * 0.06, s * 0.08, 0, Math.PI * 2);
-    c.arc(s * 0.26, s * 0.08, s * 0.08, 0, Math.PI * 2);
-    c.fill();
+    c.moveTo(0, -s * 0.02);
+    c.lineTo(0, -s * 0.2);
+    ink(c, lw * 0.8);
+    blob(c, [[0, -s * 0.31, s * 0.08], [-s * 0.08, -s * 0.21, s * 0.08], [s * 0.08, -s * 0.21, s * 0.08]], lw * 0.8);
   }
 
   c.restore();
 }
 
-// frame: { fill, stroke } for the disc behind the item; the sheet passes its
-// own palette so a found item can light up in the page's highlight colour.
-export function drawClueMarker(c: CanvasRenderingContext2D, id: string, cx: number, cy: number, r: number, frame: { fill: string; stroke: string } = { fill: '#fef3c7', stroke: '#b45309' }): void {
+// An item to collect: a white disc ruled in black with the item in black
+// line art. `found` (on screen, when the child's line has passed it) gives
+// the disc a heavy black ring instead of a colour.
+export function drawClueMarker(c: CanvasRenderingContext2D, id: string, cx: number, cy: number, r: number, found = false): void {
   c.save();
   c.translate(cx, cy);
-  c.fillStyle = frame.fill;
-  c.strokeStyle = frame.stroke;
-  c.lineWidth = Math.max(1.2, r * 0.18);
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
   c.beginPath();
   c.arc(0, 0, r, 0, Math.PI * 2);
-  c.fill();
-  c.stroke();
+  paint(c, Math.max(1.2, r * (found ? 0.32 : 0.18)));
+  const lw = Math.max(1, r * 0.12);
 
   if (id === 'feather') {
-    c.strokeStyle = '#c85a17';
-    c.lineWidth = Math.max(1.2, r * 0.22);
+    // Fjer: fane og pen
     c.beginPath();
-    c.moveTo(-r * 0.45, r * 0.45);
-    c.quadraticCurveTo(0, -r * 0.1, r * 0.48, -r * 0.48);
-    c.stroke();
-  } else if (id === 'pinecone' || id === 'acorn') {
-    c.fillStyle = '#7c4d2b';
+    c.ellipse(r * 0.05, -r * 0.05, r * 0.5, r * 0.2, -0.8, 0, Math.PI * 2);
+    paint(c, lw);
     c.beginPath();
-    c.ellipse(0, 0, r * 0.36, r * 0.5, 0.2, 0, Math.PI * 2);
-    c.fill();
+    c.moveTo(-r * 0.48, r * 0.48);
+    c.lineTo(r * 0.38, -r * 0.38);
+    ink(c, lw);
+  } else if (id === 'pinecone') {
+    // Kogle: aflang med skæl
+    c.beginPath();
+    c.ellipse(0, 0, r * 0.34, r * 0.52, 0, 0, Math.PI * 2);
+    paint(c, lw);
+    c.beginPath();
+    for (const y of [-0.2, 0.05, 0.3]) {
+      c.moveTo(-r * 0.24, r * (y - 0.1));
+      c.lineTo(0, r * y);
+      c.lineTo(r * 0.24, r * (y - 0.1));
+    }
+    ink(c, lw * 0.8);
+  } else if (id === 'acorn') {
+    // Agern: nød og sort hat med stilk
+    c.beginPath();
+    c.ellipse(0, r * 0.1, r * 0.28, r * 0.36, 0, 0, Math.PI * 2);
+    paint(c, lw);
+    c.beginPath();
+    c.ellipse(0, -r * 0.14, r * 0.36, r * 0.16, 0, 0, Math.PI * 2);
+    solid(c);
+    c.beginPath();
+    c.moveTo(0, -r * 0.28);
+    c.lineTo(r * 0.06, -r * 0.46);
+    ink(c, lw);
   } else if (id === 'paw') {
-    c.fillStyle = '#9a3412';
+    // Pote: sorte trædepuder
     c.beginPath();
     c.arc(0, r * 0.15, r * 0.26, 0, Math.PI * 2);
+    c.moveTo(-r * 0.16, -r * 0.18);
     c.arc(-r * 0.28, -r * 0.18, r * 0.12, 0, Math.PI * 2);
+    c.moveTo(r * 0.12, -r * 0.28);
     c.arc(0, -r * 0.28, r * 0.12, 0, Math.PI * 2);
+    c.moveTo(r * 0.4, -r * 0.18);
     c.arc(r * 0.28, -r * 0.18, r * 0.12, 0, Math.PI * 2);
-    c.fill();
-  } else if (id === 'berry' || id === 'yarn') {
-    c.fillStyle = id === 'yarn' ? '#db2777' : '#dc2626';
+    solid(c);
+  } else if (id === 'berry') {
+    // Bær: tre runde bær med stilk
+    for (const [x, y] of [[-0.18, 0.14], [0.18, 0.14], [0, -0.12]] as [number, number][]) {
+      c.beginPath();
+      c.arc(r * x, r * y, r * 0.2, 0, Math.PI * 2);
+      paint(c, lw);
+    }
+    c.beginPath();
+    c.moveTo(0, -r * 0.32);
+    c.lineTo(r * 0.12, -r * 0.5);
+    ink(c, lw);
+  } else if (id === 'yarn') {
+    // Garnnøgle: kugle med tråde og en løs ende
     c.beginPath();
     c.arc(0, 0, r * 0.42, 0, Math.PI * 2);
-    c.fill();
+    paint(c, lw);
+    c.save();
+    c.beginPath();
+    c.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+    c.clip();
+    c.beginPath();
+    for (const d of [-0.2, 0.05, 0.3]) {
+      c.moveTo(-r * 0.5, r * (d - 0.3));
+      c.quadraticCurveTo(0, r * (d + 0.05), r * 0.5, r * (d - 0.3));
+    }
+    ink(c, lw * 0.8);
+    c.restore();
+    c.beginPath();
+    c.moveTo(r * 0.3, r * 0.3);
+    c.quadraticCurveTo(r * 0.55, r * 0.45, r * 0.45, r * 0.62);
+    ink(c, lw);
   } else if (id === 'leaf') {
-    c.fillStyle = '#15803d';
+    // Blad med midtribbe
     c.beginPath();
-    c.ellipse(0, 0, r * 0.48, r * 0.28, -0.5, 0, Math.PI * 2);
-    c.fill();
-  } else if (id === 'fish' || id === 'water') {
-    c.fillStyle = '#0284c7';
+    c.ellipse(0, 0, r * 0.48, r * 0.26, -0.5, 0, Math.PI * 2);
+    paint(c, lw);
     c.beginPath();
-    c.ellipse(0, 0, r * 0.45, r * 0.26, 0, 0, Math.PI * 2);
-    c.fill();
-  } else if (id === 'carrot') {
-    c.fillStyle = '#ea580c';
+    c.moveTo(-r * 0.5, r * 0.28);
+    c.lineTo(r * 0.36, -r * 0.2);
+    ink(c, lw * 0.8);
+  } else if (id === 'fish') {
+    // Fisk: krop, hale og øje
     c.beginPath();
-    c.moveTo(-r * 0.35, -r * 0.25);
-    c.lineTo(r * 0.42, r * 0.35);
-    c.lineTo(-r * 0.1, r * 0.35);
+    c.moveTo(r * 0.2, 0);
+    c.lineTo(r * 0.52, -r * 0.24);
+    c.lineTo(r * 0.52, r * 0.24);
     c.closePath();
-    c.fill();
-  } else if (id === 'star') {
-    c.fillStyle = '#eab308';
+    paint(c, lw);
     c.beginPath();
-    c.arc(0, 0, r * 0.38, 0, Math.PI * 2);
-    c.fill();
+    c.ellipse(-r * 0.08, 0, r * 0.38, r * 0.24, 0, 0, Math.PI * 2);
+    paint(c, lw);
+    c.beginPath();
+    c.arc(-r * 0.26, -r * 0.04, r * 0.06, 0, Math.PI * 2);
+    solid(c);
+  } else if (id === 'water') {
+    // Dråbe
+    c.beginPath();
+    c.moveTo(0, -r * 0.52);
+    c.bezierCurveTo(r * 0.12, -r * 0.3, r * 0.36, -r * 0.06, r * 0.36, r * 0.14);
+    c.arc(0, r * 0.14, r * 0.36, 0, Math.PI);
+    c.bezierCurveTo(-r * 0.36, -r * 0.06, -r * 0.12, -r * 0.3, 0, -r * 0.52);
+    c.closePath();
+    paint(c, lw);
+  } else if (id === 'carrot') {
+    // Gulerod: en spids rod med riller og tre blade i toppen
+    c.beginPath();
+    c.moveTo(-r * 0.22, -r * 0.22);
+    c.lineTo(-r * 0.5, -r * 0.3);
+    c.moveTo(-r * 0.22, -r * 0.22);
+    c.lineTo(-r * 0.42, -r * 0.46);
+    c.moveTo(-r * 0.22, -r * 0.22);
+    c.lineTo(-r * 0.3, -r * 0.5);
+    ink(c, lw);
+    c.beginPath();
+    c.moveTo(-r * 0.34, -r * 0.1);
+    c.quadraticCurveTo(-r * 0.3, -r * 0.34, -r * 0.1, -r * 0.34);
+    c.lineTo(r * 0.44, r * 0.44);
+    c.closePath();
+    paint(c, lw);
+    c.beginPath();
+    c.moveTo(-r * 0.12, -r * 0.02);
+    c.lineTo(-r * 0.02, -r * 0.1);
+    c.moveTo(r * 0.06, r * 0.18);
+    c.lineTo(r * 0.14, r * 0.1);
+    ink(c, lw * 0.8);
+  } else if (id === 'star') {
+    // Stjerne / snefnug: femtakket stjerne
+    c.beginPath();
+    for (let k = 0; k < 10; k++) {
+      const a = -Math.PI / 2 + (k * Math.PI) / 5;
+      const rr = k % 2 ? r * 0.2 : r * 0.5;
+      if (k) c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      else c.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    c.closePath();
+    paint(c, lw);
   } else if (id === 'bamboo') {
-    c.strokeStyle = '#15803d';
-    c.lineWidth = Math.max(1.5, r * 0.28);
+    // Bambusskud: stængel med led
     c.beginPath();
     c.moveTo(-r * 0.2, r * 0.45);
     c.lineTo(r * 0.2, -r * 0.45);
-    c.stroke();
-  } else if (id === 'banana') {
-    c.strokeStyle = '#eab308';
-    c.lineWidth = Math.max(1.8, r * 0.32);
-    c.lineCap = 'round';
+    ink(c, Math.max(1.5, r * 0.28) + 2 * lw);
     c.beginPath();
-    c.arc(0, 0, r * 0.38, 0.3, Math.PI * 1.1);
+    c.moveTo(-r * 0.2, r * 0.45);
+    c.lineTo(r * 0.2, -r * 0.45);
+    c.strokeStyle = PAPER;
+    c.lineWidth = Math.max(1.5, r * 0.28);
     c.stroke();
+    c.beginPath();
+    c.moveTo(-r * 0.14, -r * 0.06);
+    c.lineTo(r * 0.14, r * 0.06);
+    ink(c, lw * 0.8);
+  } else if (id === 'banana') {
+    // Banan: halvmåne
+    c.beginPath();
+    c.arc(0, -r * 0.1, r * 0.46, 0.25, Math.PI - 0.25);
+    c.arc(0, -r * 0.32, r * 0.5, Math.PI - 0.5, 0.5, true);
+    c.closePath();
+    paint(c, lw);
   } else {
-    // Snydespor
-    c.fillStyle = '#64748b';
+    // Ukendt ting: en sort prik
     c.beginPath();
     c.arc(0, 0, r * 0.3, 0, Math.PI * 2);
-    c.fill();
+    solid(c);
   }
   c.restore();
 }

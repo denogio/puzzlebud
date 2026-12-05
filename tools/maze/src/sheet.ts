@@ -66,9 +66,20 @@ export interface MazeDraw {
 /** Where the maze landed, in canvas pixels, so the screen can map a pointer to a cell. */
 export interface MazeLayout { mazeX: number; mazeY: number; cell: number; mazeW: number; mazeH: number }
 
+/**
+ * The sheet's own palette: black on white, nothing else. The page prints in
+ * black and white, so it is drawn so everywhere: on screen, in print, in the
+ * PNG and the PDF the sheet is the same. Only the fonts come from the design.
+ * The frame (title, FACIT box, footer) is drawn by core with this palette too.
+ */
+export function inkOnPaper(pal: Palette): Palette {
+  return { ...pal, sheet: '#fff', ink: '#000', muted: '#000', start: '#fff', route: '#000', solution: '#000', found: '#fff' };
+}
+
 /** Draws the sheet and returns where the maze landed. */
 export function drawSheet(c: Ctx, width: number, height: number, opts: MazeDraw): MazeLayout | undefined {
-  const { maze, animal, level, pal, t, lang } = opts;
+  const { maze, animal, level, t, lang } = opts;
+  const pal = inkOnPaper(opts.pal);
   const { clues, decoys } = sheetItems(animal, maze);
   const found = opts.found || new Set();
   const reveal = !!(opts.showSolution || opts.solved);
@@ -95,7 +106,7 @@ export function drawSheet(c: Ctx, width: number, height: number, opts: MazeDraw)
       c.fillStyle = pal.sheet;
       c.fillRect(mazeX, mazeY, mazeW, mazeH);
 
-      // Start: the parent animal in a flat turquoise cell beside the entrance.
+      // Start: the parent animal in a ruled cell beside the entrance.
       const entY = cy(maze.entrance);
       const startH = Math.min(leftW * 1.2, mazeH);
       const startY = Math.max(mazeY, Math.min(mazeY + mazeH - startH, entY - startH / 2));
@@ -134,7 +145,7 @@ export function drawSheet(c: Ctx, width: number, height: number, opts: MazeDraw)
         const exitY = cy(x.cell);
         const lit = reveal && x.real;
 
-        c.strokeStyle = pal.muted;
+        c.strokeStyle = pal.ink;
         c.lineWidth = U(3);
         c.beginPath();
         c.moveTo(mazeX + mazeW + U(8), exitY);
@@ -143,7 +154,8 @@ export function drawSheet(c: Ctx, width: number, height: number, opts: MazeDraw)
         c.lineTo(cardX, mid);
         c.stroke();
 
-        box(c, cardX, y0, rightW, cardH, lit ? pal.found : pal.sheet, pal.ink, U(4));
+        // The real exit on the facit: a heavy frame, where it once was green.
+        box(c, cardX, y0, rightW, cardH, pal.sheet, pal.ink, lit ? U(16) : U(4));
         const tag = Math.min(cardH * 0.5, U(110));
         box(c, cardX, y0, tag, tag, pal.ink, null, 0);
         c.fillStyle = pal.sheet;
@@ -164,23 +176,25 @@ export function drawSheet(c: Ctx, width: number, height: number, opts: MazeDraw)
         c.fillText(spot.name, cardX + (tag + rightW) / 2, y0 + cardH - Math.max(U(18), cardH * 0.09));
       });
 
-      // The home: a room in the maze, its floor lit on the facit.
+      // The home: a room in the maze, told by its heavy walls (below) and on
+      // the facit by the young one in it and the route ending there.
       const hx = home ? mazeX + home.c0 * cell : 0, hy = home ? mazeY + home.r0 * cell : 0;
       const hs = home ? home.size * cell : 0;
-      if (home) {
-        c.fillStyle = reveal ? pal.found : pal.sheet;
-        c.fillRect(hx, hy, hs, hs);
-      }
 
       // Solution route (facit): with items on the sheet, the whole walk, side
-      // passages and all.
+      // passages and all. A row of black dots down the middle of the
+      // corridors, half a cell apart: it can not be taken for a wall, which
+      // is a thin whole line. Every step is one cell, so the dots fall on the
+      // cell centres and halfway between them, and a walk back along a side
+      // passage puts its dots on the same spots.
       const facitWalk = opts.showClues && clues.length && maze.tour ? maze.tour : maze.solution;
       if (opts.showSolution && facitWalk.length > 1) {
         c.save();
         c.strokeStyle = pal.solution;
-        c.lineWidth = Math.max(U(5), cell * 0.3);
+        c.lineWidth = Math.max(U(8), cell * 0.24);
         c.lineCap = 'round';
         c.lineJoin = 'round';
+        c.setLineDash([0, cell / 2]);
         c.beginPath();
         c.moveTo(mazeX - cell * 0.5, entY);
         for (const i of facitWalk) c.lineTo(cx(i), cy(i));
@@ -203,7 +217,7 @@ export function drawSheet(c: Ctx, width: number, height: number, opts: MazeDraw)
         for (const i of player) c.lineTo(cx(i), cy(i));
         c.stroke();
         const head = player[player.length - 1]!;
-        c.fillStyle = pal.route;
+        c.fillStyle = pal.sheet;
         c.strokeStyle = pal.ink;
         c.lineWidth = Math.max(U(3), cell * 0.07);
         c.beginPath();
@@ -216,13 +230,8 @@ export function drawSheet(c: Ctx, width: number, height: number, opts: MazeDraw)
       // Items to collect, and their look-alikes in the dead ends.
       if (opts.showClues) {
         const r = Math.max(U(9), cell * 0.36);
-        for (const it of clues) {
-          const frame = found.has(it.cell) ? { fill: pal.found, stroke: pal.ink } : { fill: pal.sheet, stroke: pal.ink };
-          drawClueMarker(c, it.id, cx(it.cell), cy(it.cell), r, frame);
-        }
-        for (const it of decoys) {
-          drawClueMarker(c, it.id, cx(it.cell), cy(it.cell), r, { fill: pal.sheet, stroke: pal.ink });
-        }
+        for (const it of clues) drawClueMarker(c, it.id, cx(it.cell), cy(it.cell), r, found.has(it.cell));
+        for (const it of decoys) drawClueMarker(c, it.id, cx(it.cell), cy(it.cell), r);
       }
 
       // Walls last, so the lines above stay inside the corridors.
@@ -307,8 +316,7 @@ export function drawSheet(c: Ctx, width: number, height: number, opts: MazeDraw)
         const r = U(30);
         c.font = font(400, U(28), pal.body);
         for (const it of clues) {
-          const frame = found.has(it.cell) ? { fill: pal.found, stroke: pal.ink } : { fill: pal.sheet, stroke: pal.ink };
-          drawClueMarker(c, it.id, x + r, fy + U(36), r, frame);
+          drawClueMarker(c, it.id, x + r, fy + U(36), r, found.has(it.cell));
           c.fillStyle = pal.ink;
           c.fillText(it.label, x + 2 * r + U(14), fy + U(46));
           x += 2 * r + U(36) + c.measureText(it.label).width;
