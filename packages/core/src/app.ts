@@ -198,6 +198,14 @@ export function startTool<S extends SheetBase, P, Layout = unknown>(def: ToolDef
     for (const node of document.querySelectorAll<HTMLElement>('[data-i18n-aria-label]')) node.setAttribute('aria-label', t(node.dataset.i18nAriaLabel!, { name }));
     for (const node of document.querySelectorAll<HTMLElement>('[data-i18n-content]')) node.setAttribute('content', t(node.dataset.i18nContent!, { name }));
     el.lang.value = app.lang;
+    // The links to the other tools keep the language when the address names
+    // one: a link that came with ?lang= or #lang=, or a language picked here
+    // (the page then writes it into the hash). Otherwise they stay plain, and
+    // the next tool picks the browser's language as this one did.
+    const named = new URLSearchParams(location.search).has('lang') || !!parseHash(location.hash).lang;
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-nav-href]')) {
+      a.setAttribute('href', a.dataset.navHref! + (named ? `?lang=${encodeURIComponent(app.lang)}` : ''));
+    }
 
     for (const [key, span] of levelNames) span.textContent = t(`level.${key}`);
     for (const { opt, input, label } of optionInputs.values()) {

@@ -4,6 +4,7 @@
     "label": "Sprog"
   },
   "core": {
+    "nav": "Opgaver fra PuzzleBud",
     "home": "{name}, forsiden",
     "print": "Print arket",
     "pdf": "Hent PDF",
