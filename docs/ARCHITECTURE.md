@@ -44,7 +44,7 @@ Den samme tegnefunktion tegner til skærm, print, PNG og PDF. Arket regnes i ark
 Se det mindste eksempel i `packages/core/test/fixtures/taelle/`. Det består af fem små filer og bygges i testene.
 
 1. **Mappe og `tool.json`.** Opret `tools/<navn>/tool.json` med `key`, `name`, `levels`, `entry` (normalt `src/app.js`) og `page` (titel, beskrivelse, tagline, `newLabel`, `intro`). `npm run build` finder værktøjet af sig selv.
-2. **Niveauer** i `src/levels.js`: `{ key, name, age, ... }`, med alt det, der gør arket sværere.
+2. **Niveauer** i `src/levels.js`: `{ key, name, ... }`, med alt det, der gør arket sværere. Niveauer har kun navne, ingen alder.
 3. **Motor** i `src/engine.js`: `generate(level, seed)`. Al tilfældighed går gennem `createRng(seed)` fra `packages/core/src/rng.js`. Ingen DOM.
 4. **Arkkode** i `src/code.js`:
    ```js
@@ -55,6 +55,18 @@ Se det mindste eksempel i `packages/core/test/fixtures/taelle/`. Det består af 
 6. **Definition** i `src/app.js`: `startTool({ name, code, levels, defaultLevel, generate, draw, stats, intro })`. Det er valgfrit at tilføje `options` (en `select` eller `check` pr. kodefelt), `actions` (ekstra knapper) og `setup`/`reset` (leg på skærmen, se Smutvej).
 7. **Tests** i `tools/<navn>/test/*.test.js`: motoren er løselig og deterministisk, og koden går tur-retur.
 8. **Kør** `npm run dev` (http://localhost:5173/tools/<navn>/), `npm test` og `npm run build`.
+
+## Sværhed målt fra begge ender (Smutvej)
+
+En labyrint er kun så svær som den nemmeste måde at løse den på. `hardness()` i `tools/smutvej/src/engine.js` simulerer en person, der går dybde-først, målrettet og med øjnene:
+
+- **Øjet**: en sidegang, der ender inden for `EYE` = 3 felter, bliver afvist med et blik og koster intet.
+- **Forfra**: fra indgangen mod østkanten. Ved hvert valg tages den gren først, der kommer tættest på målet. Hvert felt, personen går ind i, koster 1. Hvert reelt valg (to eller flere levende muligheder) koster `CHOICE` = 3.
+- **Baglæns**: fra udgangene mod indgangen. En falsk udgang er først afvist, når lommen bag den er gennemsøgt. I gennemsnit prøves halvdelen af de falske udgange, før man rammer den rigtige. Derefter går man fra den rigtige udgang tilbage til start.
+- **Arkets sværhed** er den laveste af de to.
+- Målet rapporterer også `choices` (reelle valg langs ruten), `decoyWork` (arbejdet med at afvise alle falske lommer) og `idle` (den del af labyrinten, som ingen af de to løsere kommer ind i).
+
+Hver kandidat måles sådan, og den sværeste beholdes. På niveau 3 til 6 prøver kandidaterne skiftevis 2, 3 og 4 udgange, så målet også vælger antallet af udgange. Testene kræver, at hvert niveau er strengt sværere end det forrige, forfra og baglæns, og at det nye Ekspert er mindst 1,5 gange så svært som det gamle (`test/fixtures/old-ekspert.json`).
 
 ## Regler
 

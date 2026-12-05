@@ -1,7 +1,9 @@
-// Smutvej's sheets must not change when shared code moves. For fixed codes on
-// all five levels, the engine's output (maze, items, decoys, facit route) and
-// a fingerprint of every canvas call on the printed worksheet and facit are
-// compared with a snapshot taken before Phase 2.
+// Smutvej's sheets must not change by accident. For fixed codes on all six
+// levels, the engine's output (maze, items, decoys, facit route) and a
+// fingerprint of every canvas call on the printed worksheet and facit are
+// compared with a snapshot. The snapshot was last rewritten on purpose when
+// the two-ended hardness measure and the Mester level came in (old codes give
+// other sheets since then).
 //
 // Only to be rewritten on purpose:  SMUTVEJ_SNAPSHOT=1 node --test tools/smutvej/test/regression.test.js
 
@@ -17,7 +19,7 @@ import { drawSheet, sheetItems, PRINT_PX } from '../src/sheet.js';
 const FILE = new URL('./fixtures/regression.json', import.meta.url);
 
 // Two codes per level, one with items and one without, across the stories.
-const CODES = ['040C1S', '1RR3K0', '4WYWKW', '6HPM53', '9NXD5Z', 'BAN4Q6', 'EEVXR2', 'CKKN99', 'K7TEA5', 'H8J5VC'];
+const CODES = ['040C1S', '1RR3K0', '4WYWKW', '6HPM53', '9NXD5Z', 'BAN4Q6', 'EEVXR2', 'CKKN99', 'K7TEA5', 'H8J5VC', 'M6ZVYR', 'MJJYJ9'];
 
 function recorder() {
   const log = [];
@@ -62,8 +64,8 @@ if (process.env.SMUTVEJ_SNAPSHOT === '1') {
 }
 const SAVED = JSON.parse(readFileSync(FILE, 'utf8'));
 
-test('the fixed codes cover all five levels, with and without items', () => {
-  assert.equal(new Set(SAVED.map((x) => x.level)).size, 5);
+test('the fixed codes cover all six levels, with and without items', () => {
+  assert.equal(new Set(SAVED.map((x) => x.level)).size, 6);
   assert.equal(new Set(SAVED.map((x) => x.withItems)).size, 2);
   assert.deepEqual(SAVED.map((x) => x.code), CODES);
 });

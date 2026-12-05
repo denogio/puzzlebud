@@ -1,16 +1,27 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { generate, verify, verifyItems, measure, bfs, isOpen, E } from '../src/engine.js';
+import { readFileSync } from 'node:fs';
+import { generate, verify, verifyItems, measure, hardness, exitChoices, bfs, isOpen, E, W } from '../src/engine.js';
 import { LEVELS, levelByKey } from '../src/levels.js';
+import { drawSheet, PRINT_PX } from '../src/sheet.js';
+import { ANIMALS } from '../src/themes.js';
+
+// Sheets are made once per level and seed and shared between the tests.
+const made = new Map();
+function gen(level, seed) {
+  const key = `${level.key}/${seed}`;
+  if (!made.has(key)) made.set(key, generate(level, seed));
+  return made.get(key);
+}
 
 const SEEDS = Array.from({ length: 25 }, (_, i) => (i * 2654435761) >>> 2);
 
 for (const level of LEVELS) {
   test(`${level.name}: every sheet verifies across ${SEEDS.length} seeds`, () => {
     for (const seed of SEEDS) {
-      const m = generate(level, seed);
+      const m = gen(level, seed);
       assert.deepEqual(verify(m), [], `seed ${seed}`);
-      assert.equal(m.exits.length, level.exits);
+      assert.ok(exitChoices(level).includes(m.exits.length), `exit count ${m.exits.length}`);
       assert.equal(m.exits.filter((x) => x.real).length, 1);
       for (const x of m.exits) assert.ok(m.cells[x.cell] & E, `exit ${x.letter} open`);
       const reach = bfs(m, m.entrance);
@@ -54,7 +65,7 @@ test('levels get harder', () => {
   const avg = LEVELS.map((lvl) => {
     let route = 0, decisions = 0;
     for (const seed of SEEDS.slice(0, 8)) {
-      const s = generate(lvl, seed).stats;
+      const s = gen(lvl, seed).stats;
       route += s.route; decisions += s.decisions;
     }
     return { route: route / 8, decisions: decisions / 8 };
@@ -69,7 +80,7 @@ test('expert has loops and still seals every decoy', () => {
   const lvl = levelByKey('ekspert');
   let loops = 0;
   for (const seed of SEEDS.slice(0, 10)) {
-    const m = generate(lvl, seed);
+    const m = gen(lvl, seed);
     loops += m.loops;
     assert.deepEqual(verify(m), []);
   }
@@ -79,25 +90,25 @@ test('expert has loops and still seals every decoy', () => {
 test('a route is never trivially short', () => {
   for (const lvl of LEVELS) {
     for (const seed of SEEDS.slice(0, 10)) {
-      const m = generate(lvl, seed);
+      const m = gen(lvl, seed);
       assert.ok(m.stats.route >= lvl.cols * 1.5, `${lvl.key} route ${m.stats.route} at seed ${seed}`);
     }
   }
 });
 
 test('measure reports what the sheet shows', () => {
-  const m = generate(levelByKey('svaer'), 42);
+  const m = gen(levelByKey('svaer'), 42);
   const s = measure(m);
   assert.equal(s.route, m.solution.length);
   assert.equal(s.exits, 4);
 });
 
-test('levels 1 and 2 put the items on the route, 3 to 5 send the child on detours', () => {
+test('levels 1 and 2 put the items on the route, 3 to 6 send the child on detours', () => {
   for (const level of LEVELS) {
     const detour = LEVELS.indexOf(level) >= 2;
     assert.equal(level.clueMode, detour ? 'detour' : 'route', level.key);
     for (const seed of SEEDS.slice(0, 10)) {
-      const m = generate(level, seed);
+      const m = gen(level, seed);
       assert.equal(m.stats.detours, detour ? m.clues.length : 0, `${level.key} seed ${seed}`);
       if (!detour) assert.equal(m.stats.tour, m.stats.route);
       else assert.ok(m.stats.tour > m.stats.route, `${level.key} detours lengthen the walk`);
@@ -108,7 +119,7 @@ test('levels 1 and 2 put the items on the route, 3 to 5 send the child on detour
 test('the walk with the items gets longer at every level', () => {
   const avg = LEVELS.map((lvl) => {
     let tour = 0;
-    for (const seed of SEEDS) tour += generate(lvl, seed).stats.tour;
+    for (const seed of SEEDS) tour += gen(lvl, seed).stats.tour;
     return tour / SEEDS.length;
   });
   for (let i = 1; i < avg.length; i++) assert.ok(avg[i] > avg[i - 1], `walk grows at ${LEVELS[i].key}: ${avg.map(Math.round)}`);
@@ -117,8 +128,92 @@ test('the walk with the items gets longer at every level', () => {
 test('decoy items never share a side passage with an item to collect', () => {
   for (const level of LEVELS.slice(2)) {
     for (const seed of SEEDS.slice(0, 10)) {
-      const m = generate(level, seed);
+      const m = gen(level, seed);
       assert.ok(!verifyItems(m, level).some((p) => p.includes('shares a passage')), `${level.key} seed ${seed}`);
     }
+  }
+});
+
+// ---------------------------------------------------------------- hardness
+
+const average = (sheets) => {
+  const out = { forward: 0, backward: 0, hardness: 0 };
+  for (const h of sheets) for (const k in out) out[k] += h[k] / sheets.length;
+  return out;
+};
+const HARD = LEVELS.map((lvl) => average(SEEDS.slice(0, 12).map((seed) => gen(lvl, seed).stats)));
+
+test('there are six levels with names and no ages', () => {
+  assert.deepEqual(LEVELS.map((l) => l.key), ['let', 'mellem', 'svaer', 'meget-svaer', 'ekspert', 'mester']);
+  for (const l of LEVELS) {
+    assert.ok(l.name, l.key);
+    assert.equal(l.age, undefined, `${l.key} has no age`);
+  }
+});
+
+test('every level is strictly harder than the one below, from both ends', () => {
+  for (let i = 1; i < LEVELS.length; i++) {
+    for (const k of ['forward', 'backward', 'hardness']) {
+      assert.ok(HARD[i][k] > HARD[i - 1][k], `${k} grows at ${LEVELS[i].key}: ${HARD.map((h) => Math.round(h[k]))}`);
+    }
+  }
+});
+
+test('the new Ekspert is markedly harder than the old one, forwards and backwards', () => {
+  const old = JSON.parse(readFileSync(new URL('./fixtures/old-ekspert.json', import.meta.url), 'utf8')).sheets
+    .map((o) => hardness({ ...o, cells: Uint8Array.from(o.cells, (ch) => parseInt(ch, 16)) }));
+  const was = average(old);
+  const now = HARD[LEVELS.findIndex((l) => l.key === 'ekspert')];
+  for (const k of ['forward', 'backward', 'hardness']) {
+    assert.ok(now[k] >= 1.5 * was[k], `${k}: old ${Math.round(was[k])}, new ${Math.round(now[k])}`);
+  }
+});
+
+test('Mester is clearly harder than Ekspert', () => {
+  const ekspert = HARD[LEVELS.findIndex((l) => l.key === 'ekspert')];
+  const mester = HARD[LEVELS.findIndex((l) => l.key === 'mester')];
+  assert.ok(mester.hardness >= 1.3 * ekspert.hardness, `Ekspert ${Math.round(ekspert.hardness)}, Mester ${Math.round(mester.hardness)}`);
+});
+
+test('the upper levels let the measure choose 2, 3 or 4 exits', () => {
+  for (const level of LEVELS.slice(2)) {
+    assert.deepEqual(exitChoices(level), [2, 3, 4], level.key);
+    const counts = new Set(SEEDS.slice(0, 12).map((seed) => gen(level, seed).exits.length));
+    assert.ok(counts.size >= 2, `${level.key} uses more than one exit count: ${[...counts]}`);
+  }
+});
+
+test('a straight corridor costs its length from both ends, a glance-sized dead end costs nothing', () => {
+  // One row: entrance on the west, true exit on the east, nothing else.
+  const line = { cols: 5, rows: 1, cells: Uint8Array.from([W | E, W | E, W | E, W | E, W | E]), entrance: 0, exits: [{ cell: 4, real: true }], trueExit: 0, solution: [0, 1, 2, 3, 4] };
+  assert.deepEqual([hardness(line).forward, hardness(line).backward, hardness(line).choices], [5, 5, 0]);
+  // Two rows: the route along the top, a two-cell dead end below its middle.
+  const N_ = 1, S_ = 4;
+  const cells = new Uint8Array(10);
+  for (let i = 0; i < 5; i++) cells[i] = W | E;
+  cells[2] |= S_; cells[7] = N_ | E; cells[8] = W;
+  const nook = { cols: 5, rows: 2, cells, entrance: 0, exits: [{ cell: 4, real: true }], trueExit: 0, solution: [0, 1, 2, 3, 4] };
+  assert.equal(hardness(nook).forward, 5);
+  assert.equal(hardness(nook).choices, 0);
+});
+
+test('a backwards checker pays for every decoy pocket', () => {
+  for (const seed of SEEDS.slice(0, 5)) {
+    const m = gen(levelByKey('ekspert'), seed);
+    const h = hardness(m);
+    assert.equal(h.backward >= h.decoyWork / 2, true);
+    assert.ok(h.hardness === Math.min(h.forward, h.backward), `seed ${seed}`);
+    assert.ok(h.idle >= 0 && h.idle < 1);
+  }
+});
+
+test('every level prints cells wide enough for a pencil (at least 3.8 mm)', () => {
+  const ctx = new Proxy({}, { get: (_, n) => (n === 'measureText' ? (t) => ({ width: String(t).length * 10 }) : () => {}), set: () => true });
+  const pal = { paper: '#fff', sheet: '#fff', ink: '#000', muted: '#555', rule: '#999', start: '#00f', route: '#00f', solution: '#f00', found: '#0f0', display: 'serif', body: 'sans-serif' };
+  for (const level of LEVELS) {
+    const maze = gen(level, 7);
+    const at = drawSheet(ctx, PRINT_PX.w, PRINT_PX.h, { maze, animal: ANIMALS.fox, animalKey: 'fox', level, code: '000000', pal, print: true, showClues: true, showSolution: false, player: [], found: new Set(), solved: false });
+    const mm = at.cell / (PRINT_PX.w / 297);
+    assert.ok(mm >= 3.8, `${level.key}: ${mm.toFixed(2)} mm`);
   }
 });

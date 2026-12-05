@@ -37,7 +37,7 @@ export function drawSheet(c, width, height, opts) {
   const reveal = !!(opts.showSolution || opts.solved);
 
   return drawSheetFrame(c, width, height, {
-    pal, title: animal.title, subtitle: animal.story, info: `${level.name}, ${level.age}`,
+    pal, title: animal.title, subtitle: animal.story, info: level.name,
     code: opts.code, facit: !!(opts.showSolution && opts.print)
   }, {
     body({ U, m, innerW, width, top, bottom }) {

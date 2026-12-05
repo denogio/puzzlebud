@@ -6,13 +6,19 @@ Opdateres efter hver milepæl.
 
 - [x] Repo-struktur: `packages/core`, `packages/design`, `tools/smutvej`, `scripts`, `docs`
 - [x] Motoren omskrevet: Growing Tree, de bedste af mange kandidater, afskårne falske udgange, løkker på ekspert, målt sværhedsgrad
-- [x] Fem niveauer fra 4 år til ekspert, med tests der viser, at de bliver sværere
-- [x] "Saml på vejen": på ruten som hjælp (niveau 1 og 2), i sidegange som omveje (niveau 3 til 5), lokkeduer i andre blindgyder, sværhedsgraden målt på hele turen
+- [x] Fem niveauer fra Let til Ekspert, med tests der viser, at de bliver sværere
+- [x] "Saml på vejen": på ruten som hjælp (niveau 1 og 2), i sidegange som omveje (niveau 3 til 6), lokkeduer i andre blindgyder, sværhedsgraden målt på hele turen
 - [x] Design: Werkstatt med paletten "Cheer Up Emo Kid" (Hallmark)
 - [x] Print, PDF og PNG fra samme tegning; facit; arkkoder
 - [x] `npm run build`: én selvstændig HTML-fil pr. værktøj
 - [x] `wrangler.jsonc` til `puzzlebud.hojgaard.workers.dev`
 - [x] Første deploy, 2026-12-05: `main` (e387939) på https://puzzlebud.hojgaard.workers.dev
+- [x] Printtest 2026-12-05: to drenge på 10 og 12 løste et Ekspert-ark på under et minut. De løste baglæns, og mange korte blindgyder blev afvist med det samme
+- [x] Sværhed målt fra begge ender (`hardness()`): en løser forfra og en baglæns, der afviser korte blindgyder med øjet. Arket er så svært som den nemmeste retning. Den sværeste kandidat beholdes, og målet vælger 2, 3 eller 4 udgange på niveau 3 til 6
+- [x] Niveau 3 til 5 skruet op (længere vildspor, færre korte blindgyder, mere braid, store og forgrenede lommer bag de falske udgange). Det nye Ekspert er ca. 2,5 gange så svært som det gamle
+- [x] Niveau 6, "Mester" (navnet afventer ejerens godkendelse): 50 × 34 med celler på 3,8 mm, ca. 1,45 gange så svært som Ekspert
+- [x] Aldersangivelser fjernet: niveauerne har kun navne
+- [ ] Ny printtest med Ekspert og Mester
 - [ ] Test af print på en rigtig printer i sort-hvid
 
 ## Fase 2: fælles skabelon (færdig)
@@ -26,7 +32,7 @@ Flyt det, alle værktøjer har brug for, ind i `packages/core`:
 - [x] skærmens layout (arket i midten, indstillinger i siden, mobilrækkefølge): `core/ui/`
 - [x] skrifter lokalt: Jost og Karla i `packages/design/fonts` (OFL), bygget ind i hver HTML-fil, og arket tegnes først, når de er indlæst
 - [x] build finder alle `tools/*/tool.json` og laver én selvstændig HTML-fil pr. værktøj, der virker offline. Den fejler, hvis en fil henter noget fra nettet
-- [x] Smutvej bruger det fælles. En regressionstest låser motorens output og tegningen for faste koder på alle fem niveauer
+- [x] Smutvej bruger det fælles. En regressionstest låser motorens output og tegningen for faste koder på alle niveauer
 - [x] "Sådan laver du et nyt værktøj" i `docs/ARCHITECTURE.md`, med eksemplet `packages/core/test/fixtures/taelle`
 
 Mål: et nyt værktøj skriver kun sin motor, sine niveauer og sin tegning.
