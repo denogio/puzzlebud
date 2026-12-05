@@ -1,6 +1,5 @@
-// The sheet code: six characters at the foot of the sheet that rebuild it
-// exactly, the worksheet and its facit. It is one 30-bit number in Crockford
-// base32 (see packages/core/src/rng.js), read from the top:
+// The Smutvej sheet code, built on the shared codes in packages/core. Six
+// characters, 30 bits, read from the top:
 //
 //   3 bits   level, 0 Let to 4 Ekspert
 //   4 bits   story, the animal's place in ANIMAL_KEYS (new stories go last)
@@ -12,29 +11,26 @@
 
 import { LEVELS } from './levels.js';
 import { ANIMAL_KEYS } from './themes.js';
-import { seedToCode, codeToSeed } from '../../../packages/core/src/rng.js';
+import { sheetCode } from '../../../packages/core/src/code.js';
 
-export const MAZE_SEEDS = 2 ** 22;
+export const CODE = sheetCode({
+  tool: 'smutvej',
+  fields: [
+    { key: 'level', values: LEVELS, bits: 3 },
+    { key: 'animalKey', values: ANIMAL_KEYS, bits: 4 },
+    { key: 'clues', flag: true }
+  ],
+  seedBits: 22
+});
 
-export function encodeSheet({ level, animalKey, clues, seed }) {
-  const l = LEVELS.indexOf(level);
-  const a = ANIMAL_KEYS.indexOf(animalKey);
-  if (l < 0 || a < 0 || a > 15 || !Number.isInteger(seed) || seed < 0 || seed >= MAZE_SEEDS) {
-    throw new Error('encodeSheet: no such sheet');
-  }
-  return seedToCode(((l * 16 + a) * 2 + (clues ? 1 : 0)) * MAZE_SEEDS + seed);
+export const MAZE_SEEDS = CODE.seeds;
+
+// { level, animalKey, clues, seed } -> '8P7DS0'
+export function encodeSheet(sheet) {
+  try { return CODE.encode(sheet); } catch { throw new Error('encodeSheet: no such sheet'); }
 }
 
-// Returns { level, animalKey, clues, seed }, or null for a code that names no
-// sheet. Lowercase, spaces, a dash, O for 0 and I or L for 1 are forgiven.
+// Returns { level, animalKey, clues, seed }, or null for a code that names no sheet.
 export function decodeSheet(code) {
-  if (typeof code !== 'string' || code.replace(/[\s-]/g, '').length !== 6) return null;
-  const n = codeToSeed(code);
-  if (n === null) return null;
-  const seed = n % MAZE_SEEDS;
-  const rest = Math.floor(n / MAZE_SEEDS);
-  const level = LEVELS[Math.floor(rest / 32)];
-  const animalKey = ANIMAL_KEYS[Math.floor(rest / 2) % 16];
-  if (!level || !animalKey) return null;
-  return { level, animalKey, clues: rest % 2 === 1, seed };
+  return CODE.decode(code);
 }

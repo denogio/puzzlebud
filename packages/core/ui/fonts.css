@@ -1,0 +1,17 @@
+/* The two faces the design tokens name, served from packages/design/fonts
+   (Google Fonts, OFL). The build inlines them, so no page loads a font from
+   anywhere else. Karla is one variable file for 400 and 600. */
+@font-face {
+  font-family: "Jost";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../../design/fonts/jost-700-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Karla";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("../../design/fonts/karla-latin.woff2") format("woff2");
+}
