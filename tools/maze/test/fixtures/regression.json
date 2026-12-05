@@ -152,8 +152,10 @@
    ],
    "decoys": []
   },
-  "worksheet": "939d2f0859b2ede6aecf670bce05feb1614a1fac2f5c72d05ce1998f5928cd8a",
-  "facit": "ea1d15d3341dfa9ae83d14d1a5593bcfe4e5d9765ccf6e9d0317ae7b35ba718e"
+  "worksheet": "9ea5fbd8ce577081c06b9ac7232444cdd7ff062b133784b8f07e2f8cf0a60370",
+  "facit": "6d2a1784d98a7b200b023a68067c867173906cfaed3a6a40b2f523448006691a",
+  "worksheetBare": "e1cac87b38a68be97a7d893a96f3733708b83128511b6629bfb552905fac25a0",
+  "facitBare": "a0f8cf80b8b24a67be547f94056633cc1429854790a3e587171bda7c22b20830"
  },
  {
   "code": "1RR3K0",
@@ -300,8 +302,10 @@
    ],
    "decoys": []
   },
-  "worksheet": "bb106b30a04e21d7b5930d6228a409cae937258f8a01af1f0e922922e50b5fa1",
-  "facit": "901924cbd61913e63f060bba008d9adacb727394f76c0ae9ef9d09a11e2e49b8"
+  "worksheet": "265bc3ed252ef189d4696aa7d30cf3aeb38057159dbb2e9f366ae720b7fe3bd9",
+  "facit": "2bef9cbd79d30baa415220334693ecbb1e17257ccc12cad237d4fa237871b366",
+  "worksheetBare": "87c958b4d2c6832914ccfabdb73320bce199d998de93a3b1d4ff8b77d04094c6",
+  "facitBare": "da7ce4e790527f01f95fe5fb159bfbeece34418f474446928b3de79d1d6cc4ed"
  },
  {
   "code": "4WYWKW",
@@ -612,8 +616,10 @@
     }
    ]
   },
-  "worksheet": "4ff4834a5d8cf3fce711eb6faeed646d9b0c85491ba9ccd0d784f8fca6adaa27",
-  "facit": "d33968c6ba74ee94f4083fa1dcdc90cc356c9638b0d09223634f97c3ba0db068"
+  "worksheet": "3c1485a455fc57c13b5f8f98bf88eb9d7a37991433ff181e12db9bc8238969d1",
+  "facit": "c6fb4d4983966ea7f535da8f73fb6a922b5239a39de94d5a3d25d53b340eee1b",
+  "worksheetBare": "fe380418765381b3e743e5c7201319814096a2795feb7ec7fa5e1856e0ae644d",
+  "facitBare": "40da7c0c5b630d8a160054a74e75b02f4261b157712fb8ea2221f25893f9bad1"
  },
  {
   "code": "6HPM53",
@@ -822,8 +828,10 @@
     }
    ]
   },
-  "worksheet": "199296728d2801d0c7383bd1533897b071f26c7516e45cd479a3740d0711cd79",
-  "facit": "ed5348b44b93486878a3a87e062a6063dc04e0539b38d3b8f521f56487cd83f3"
+  "worksheet": "af13d0b82287e5c602979d772f1a6e3d220db9535fda4d47ce78da5430891f56",
+  "facit": "5187636e181806f63f0ba6de3c3b3be68d350ecff6edf85c3e6dc4acdb6b17f6",
+  "worksheetBare": "1864e8306847fb049dc39c45fe1f16dcdb529d1c5e1eaeaf025543012755bfad",
+  "facitBare": "4e0c3e13d95aef53fe5af0c91698b15cadfd012c3979c07d400603c68bdeefbb"
  },
  {
   "code": "9NXD5Z",
@@ -1149,8 +1157,10 @@
     }
    ]
   },
-  "worksheet": "124bc80d7d5030b2a2cfb9c5a0d7076a33439a541d8cef2013292ae67ef0d2ed",
-  "facit": "cce106a7deba18ae977d076fc23bbe505bb6ef8bbf85a934d99846a56b0bc800"
+  "worksheet": "70983c4cc77ae81e962d1bb614388cd6c87cb402588cce8d30308fc9099bcee5",
+  "facit": "41ec3befadd131b00cfcfd09ff182a6736ac83c590fd6e7ce2026dee137a1188",
+  "worksheetBare": "082646cd70083576b8e0fa25e756c182dc6b1bc292123ddffc3baaaa7ad8f504",
+  "facitBare": "e84b8e1184ca0666252a2ceb94e825df72c031134803e344258d0409bd985120"
  },
  {
   "code": "BAN4Q6",
@@ -1426,8 +1436,10 @@
     }
    ]
   },
-  "worksheet": "46c116a4e218d9e3d8dbe26b36889ba952ce49e3224daad74b97d655bad97f20",
-  "facit": "e4bd7c714e03938599f3c6e3ae8934f8c6252c6df5519e08c713dcf73a1d51e6"
+  "worksheet": "0cbe01dd6c014378b9452b81c99c97717e9f8b4499d4474e0d751fa1215d069f",
+  "facit": "c120572b3022399158bc4d0a68aa9c4115bbbfceb375a5c6d97acddf0518fdc6",
+  "worksheetBare": "2095f27560c907cc5dd71e124774efb74a57263c5e9c8268c3d6645f0899ba40",
+  "facitBare": "007b5e0f1226a109f94a44857741572184bf4499a5d9331fdf617b27370dcc99"
  },
  {
   "code": "EEVXR2",
@@ -1925,8 +1937,10 @@
     }
    ]
   },
-  "worksheet": "65a92f9c0373975ddc8c7c74a2730525e7b1ee2d2ed53c97b0a811148bc915b6",
-  "facit": "12de4e6e0bfc9492c394ede2ed82082291779952e6acad886eb55ef8898d4676"
+  "worksheet": "d1a976f67f2348fe80efa11b5dc8600778b205a115fd768399f7a658a8546568",
+  "facit": "dc7e456998a36539caf41f69767817a30b261d0944a37a4caf050247ec7115cc",
+  "worksheetBare": "94e46923990806d73fe0e3a13e7d020da833e0cb1ed161c4c7ecc1a51e6949cf",
+  "facitBare": "515e431b2be18516c28b7a224379070a0bada354fb06dc56a5d79d68e7a126a6"
  },
  {
   "code": "CKKN99",
@@ -2462,8 +2476,10 @@
     }
    ]
   },
-  "worksheet": "99379b638d0653f615d070cf6ad72c8b932f826290cfff61fe0b6b6e0cf886a8",
-  "facit": "b51488e936ed4b10178f9a6c8c11baa9619da5e3e4c95842aae7f2ed49000c4a"
+  "worksheet": "dc8afe62b92b75b04c0e2dfb17a5887b32e373dfecf284c21828ab5e06c41c67",
+  "facit": "3ec415e1bd06c43cbd773630f8f3675c0506e9cb1df039ffcd1b8766c7a436cc",
+  "worksheetBare": "7fef13d91c10e5308815330dc14421878e333b61e0fdae51afc8c144d12b89e7",
+  "facitBare": "4e2cdfb8015df843f7281a00fca475904b2ddbccc2fe5d04adda471d830eacff"
  },
  {
   "code": "K7TEA5",
@@ -3434,8 +3450,10 @@
     }
    ]
   },
-  "worksheet": "d5c28a2b2b34dbe47746aadd27d8f71f4d29db7940c0fb2f45eb4f289ec7c0e6",
-  "facit": "aa8ee5e23abc406bfb41f4a24aa5f4dae45d249319898fe4028c61c5ca4a3848"
+  "worksheet": "e1e165f86dacd429815eb9976d92f90580cce076553f13aa9eef8ed91dc26adc",
+  "facit": "53da7e89021c5ee60a408481cc3d208590acc7da87bc97253aedc7baa483d26e",
+  "worksheetBare": "4d4ce85286aecd1db8a9e082ed9fd6be0d56a7633f93009ff404afec109eca2c",
+  "facitBare": "ab0014a5698df92b4d975f108a4ddd24b54e44b103187a93298b04ad80845579"
  },
  {
   "code": "H8J5VC",
@@ -4576,8 +4594,10 @@
     }
    ]
   },
-  "worksheet": "a6ad09d3aefc441238ac3861b63e6d1468d7bb1fcc874c7ba48727ae0b9df9d3",
-  "facit": "d10d363bada6e7ad97496b5564ad7c69c436236ea8a6adbb6dcecf84ae5bd731"
+  "worksheet": "52ace487bc986a4f878f7404afb73378c62489011a271f8d5c7e1bdd7796c508",
+  "facit": "631f836e94dd9fd99a45942bc2ea9efd24e6ed3758f271ad88ca08b50ac88af4",
+  "worksheetBare": "2b5035a915f84fc71986144d7bed80823913112021584b9b65e1f19e5c2b9338",
+  "facitBare": "4bba8d6989ae1aa5c675815e4a9d29c83c202699b429b54e603b2796ee44e427"
  },
  {
   "code": "M6ZVYR",
@@ -6302,8 +6322,10 @@
     }
    ]
   },
-  "worksheet": "b95f75388225a84cabc465f62d90f20c8c452ef48c8ce820bfd26699a382fde5",
-  "facit": "5518f839814f64a4dcc87b825e51e1dcc8985143011ce8da908b9c2eb14e0120"
+  "worksheet": "7b1c4db904532f1f232f862907cade39a0f1f495ff405f248911f01415a38ea4",
+  "facit": "ab09e230391ce783be607cf499a94046fb6fcec3c8e21374a91f2461f4d5ec9c",
+  "worksheetBare": "0c6e1eeac373ea399f2df5847ee96c35b9a34fdb4ff47e59ec91d8f14d6a7080",
+  "facitBare": "e819c453013a0c4a8d15dea541304a9bda541c35b89d76908b3da49c4e007773"
  },
  {
   "code": "MJJYJ9",
@@ -7496,7 +7518,9 @@
     }
    ]
   },
-  "worksheet": "d68eb78e78139814ce929dd143dcc494ca01b61a5b68fbab84783353b407212a",
-  "facit": "5775f306d7f95d1699cba6441ba9d1a9056b840ee866d3ffb5e61472516d27a5"
+  "worksheet": "b417adbb3f3246d541dd0839b81959e5bb73c5ec975e4f07b265e5f61704633f",
+  "facit": "27fe682cce6e08367951fad4db76678c3fb7398df87b7951442cd67d493d428d",
+  "worksheetBare": "56bdac603da60ca7f8084ed7e85aa0942477ccc6c2fa791c4253039e437e9e98",
+  "facitBare": "f2b869b4a31d219330058be08a6ac563236176c2bb296f573e1f48fa07e73ac0"
  }
 ]
