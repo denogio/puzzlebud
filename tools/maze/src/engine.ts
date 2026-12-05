@@ -61,6 +61,12 @@
 //   random     short-sighted: depth-first with the eye but no sense of
 //              direction, options in random order (average of a few fixed
 //              runs, so the measure stays deterministic).
+//   With a home only, solved backwards from the cell outside its door:
+//   backEdge   goal-directed towards the west edge (where the entrance is)
+//   backRandom as random, from the door
+//   doorLeft,  a hand on the left (right) wall from the door, setting off in
+//   doorRight  the best of the four directions. The home's walls are free of
+//              the outer wall, but the entrance is on it, so this can arrive.
 //   Also reported: `choices`, real decisions on the route; `decoyWork`, the
 //   cost of searching out every decoy pocket; `idle`, the share of the maze
 //   no goal-directed solver ever enters; `easiest`, the strategy that won.
@@ -128,7 +134,7 @@ export interface Measure {
   depth: Int32Array;
 }
 
-export type Strategy = 'forward' | 'backward' | 'wallLeft' | 'wallRight' | 'random';
+export type Strategy = 'forward' | 'backward' | 'wallLeft' | 'wallRight' | 'random' | 'backEdge' | 'backRandom' | 'doorLeft' | 'doorRight';
 
 export interface Hardness {
   forward: number;
@@ -136,6 +142,10 @@ export interface Hardness {
   wallLeft: number;
   wallRight: number;
   random: number;
+  backEdge?: number;   // sheets with a home only
+  backRandom?: number; // sheets with a home only
+  doorLeft?: number;   // sheets with a home only
+  doorRight?: number;  // sheets with a home only
   hardness: number;
   easiest: Strategy;
   choices: number;
@@ -200,8 +210,9 @@ export function isOpen(maze: Grid, a: number, b: number): boolean {
 // Inner degree: open sides that lead to another cell (the entrance and the
 // exits are openings to the outside and do not count).
 function degree(maze: Grid, i: number): number {
+  const nb = neighbourTable(maze.cols, maze.rows);
   let n = 0;
-  for (const d of DIRS) if ((maze.cells[i] & d) && neighbour(maze, i, d) >= 0) n++;
+  for (let k = 0; k < 4; k++) if ((maze.cells[i] & DIRS[k]) && nb[i * 4 + k] >= 0) n++;
   return n;
 }
 
@@ -247,6 +258,47 @@ export function bfs(maze: Grid, from: number): Tree {
     }
   }
   return { dist, parent };
+}
+
+// Steps from one cell to another (-1 = unreachable): the same number as
+// bfs(maze, from).dist[to], but the search stops as soon as it gets there.
+let scratchDist = new Int32Array(0), scratchQueue = new Int32Array(0);
+function distance(maze: Grid, from: number, to: number): number {
+  if (from === to) return 0;
+  const size = maze.cols * maze.rows;
+  const nb = neighbourTable(maze.cols, maze.rows);
+  const cells = maze.cells;
+  if (scratchDist.length < size) { scratchDist = new Int32Array(size); scratchQueue = new Int32Array(size); }
+  const dist = scratchDist, queue = scratchQueue;
+  dist.fill(-1, 0, size);
+  let head = 0, tail = 0;
+  dist[from] = 0;
+  queue[tail++] = from;
+  while (head < tail) {
+    const a = queue[head++];
+    const open = cells[a];
+    for (let k = 0; k < 4; k++) {
+      if (!(open & DIRS[k])) continue;
+      const b = nb[a * 4 + k];
+      if (b < 0 || dist[b] >= 0) continue;
+      dist[b] = dist[a] + 1;
+      if (b === to) return dist[b];
+      queue[tail++] = b;
+    }
+  }
+  return -1;
+}
+
+// The route length from the entrance to `goal` once the wall between a and b
+// is opened, from the distances before (bfs from the entrance and from the
+// goal; -1 = unreachable): the new route either keeps away from the opening or
+// passes it once. The same number as opening the wall and running bfs() again,
+// which building the home would otherwise do for every wall in the chain.
+function withDoor(fromStart: Int32Array, fromGoal: Int32Array, goal: number, a: number, b: number): number {
+  let best = fromStart[goal] < 0 ? Infinity : fromStart[goal];
+  if (fromStart[a] >= 0 && fromGoal[b] >= 0) best = Math.min(best, fromStart[a] + 1 + fromGoal[b]);
+  if (fromStart[b] >= 0 && fromGoal[a] >= 0) best = Math.min(best, fromStart[b] + 1 + fromGoal[a]);
+  return best === Infinity ? -1 : best;
 }
 
 function pathTo(parent: Int32Array, from: number, to: number): number[] | null {
@@ -487,12 +539,11 @@ function freeHome(maze: Candidate & { home: Home }, inRoom: Uint8Array, rng: Rng
     const chain = wallChain(maze, maze.home);
     if (!chain) return true;
     let best: { a: number; d: number } | null = null, bestScore = -Infinity;
+    const fromStart = bfs(maze, maze.entrance).dist, fromGoal = bfs(maze, goal).dist;
     for (const { a, d } of chain) {
       const b = neighbour(maze, a, d);
       if (inRoom[a] || inRoom[b]) continue;
-      link(maze, a, d);
-      const s = bfs(maze, maze.entrance).dist[goal] + rng.next();
-      unlink(maze, a, d);
+      const s = withDoor(fromStart, fromGoal, goal, a, b) + rng.next();
       if (s > bestScore) { bestScore = s; best = { a, d }; }
     }
     if (!best) return false;
@@ -616,7 +667,10 @@ function braid(maze: Candidate, level: Level, rng: Rng): void {
     const d = rng.pick(opts);
     link(maze, a, d);
     let ok = true;
-    if (piece[a] === 0) {
+    if (piece[a] === 0 && !maze.exits.length) {
+      // A home and no exits: only the route length to check.
+      ok = distance(maze, maze.entrance, target) + 1 >= minLen;
+    } else if (piece[a] === 0) {
       const check = bfs(maze, maze.entrance);
       ok = check.dist[target] + 1 >= minLen && maze.exits.every((x) => x.real || check.dist[x.cell] < 0);
     }
@@ -737,20 +791,31 @@ export const CHOICE = 3;   // the cost of one real decision (two or more live op
 // within EYE steps (not back through `from`, not into cells already walked).
 // Returns null when that part of the maze visibly ends there (a short dead
 // end, nothing to explore); otherwise how close to the goal it gets.
+// The cells the eye has taken in are marked with a stamp, a new one per
+// glance, so nothing is cleared or allocated between glances.
+let glanceMark = new Int32Array(0), glanceDepth = new Int32Array(0), glanceStamp = 0;
+const glanceQueue: number[] = [];
 function glance(maze: Grid, from: number, b: number, walked: Uint8Array, goalOf: (i: number) => number, isGoal: (i: number) => boolean): { near: number } | null {
   if (isGoal(b)) return { near: -1 };
-  const seen = new Map<number, number>([[from, -1], [b, 0]]);
-  const queue = [b];
+  const size = maze.cols * maze.rows;
+  if (glanceMark.length < size || glanceStamp > 0x3fffffff) { glanceMark = new Int32Array(size); glanceDepth = new Int32Array(size); glanceStamp = 0; }
+  const mark = glanceMark, depth = glanceDepth, stamp = ++glanceStamp;
+  const nb = neighbourTable(maze.cols, maze.rows);
+  const cells = maze.cells;
+  mark[from] = stamp; mark[b] = stamp; depth[b] = 0;
+  const queue = glanceQueue;
+  queue.length = 0;
+  queue.push(b);
   let near = goalOf(b), open = false;
   for (let h = 0; h < queue.length; h++) {
-    const a = queue[h], da = seen.get(a)!;
-    for (const d of DIRS) {
-      if (!(maze.cells[a] & d)) continue;
-      const c = neighbour(maze, a, d);
-      if (c < 0 || seen.has(c) || walked[c]) continue;
+    const a = queue[h], da = depth[a];
+    for (let k = 0; k < 4; k++) {
+      if (!(cells[a] & DIRS[k])) continue;
+      const c = nb[a * 4 + k];
+      if (c < 0 || mark[c] === stamp || walked[c]) continue;
       if (isGoal(c)) return { near: -1 };
       if (da + 1 > EYE) { open = true; continue; }
-      seen.set(c, da + 1);
+      mark[c] = stamp; depth[c] = da + 1;
       near = Math.min(near, goalOf(c));
       queue.push(c);
     }
@@ -795,23 +860,33 @@ function walker(maze: Grid, start: number, goalOf: (i: number) => number, isGoal
   return { cost, reached: false };
 }
 
-// A hand on one wall, from the entrance, until the true exit. Returns the
-// cells passed, each counted once, leaving out short dead ends (EYE cells or
-// less): the eye sees through them, so they are no work even for a hand on
-// the wall.
+// A hand on one wall, from the entrance, until the true exit (or from
+// `from`, facing `face`, until `to`). Returns the cells passed, each counted
+// once, leaving out short dead ends (EYE cells or less): the eye sees through
+// them, so they are no work even for a hand on the wall. Infinity if it never
+// arrives.
 const LEFT: Record<number, number> = { [N]: W, [E]: N, [S]: E, [W]: S };
 const RIGHT: Record<number, number> = { [N]: E, [E]: S, [S]: W, [W]: N };
-export function wallWalker(maze: Walkable, hand: 'left' | 'right', short: Uint8Array = new Uint8Array(maze.cols * maze.rows)): number {
+export function wallWalker(
+  maze: Walkable, hand: 'left' | 'right', short: Uint8Array = new Uint8Array(maze.cols * maze.rows),
+  from: number = maze.entrance, to: number = goalCell(maze), startFace: number = E
+): number {
   const size = maze.cols * maze.rows;
-  const target = goalCell(maze);
+  const target = to;
   const turn = hand === 'left' ? LEFT : RIGHT, away = hand === 'left' ? RIGHT : LEFT;
   const walked = new Uint8Array(size);
-  let at = maze.entrance, face = E, cost = 1;
+  const nb = neighbourTable(maze.cols, maze.rows);
+  const side: Record<number, number> = { [N]: 0, [E]: 1, [S]: 2, [W]: 3 };
+  // A walk that comes back to a cell facing the same way goes round for ever.
+  const been = new Uint8Array(size);
+  let at = from, face = startFace, cost = 1;
   walked[at] = 1;
   for (let steps = 0; at !== target && steps < 4 * size; steps++) {
+    if (been[at] & face) return Infinity;
+    been[at] |= face;
     for (const d of [turn[face], face, away[face], OPP[face]]) {
       if (!(maze.cells[at] & d)) continue;
-      const b = neighbour(maze, at, d);
+      const b = nb[at * 4 + side[d]];
       if (b < 0) continue;
       at = b; face = d;
       break;
@@ -847,23 +922,62 @@ function shortDeadEnds(maze: Grid, keep: (i: number) => boolean): Uint8Array {
 const RANDOM_RUNS = 3;
 
 export function hardness(maze: Walkable): Hardness {
+  return measureHardness(maze, -Infinity)!;
+}
+
+// hardness(), but it gives up (null) as soon as the sheet can no longer
+// score above `beat`: once one strategy is that cheap, the easiest one is too.
+// generate() uses this to drop most candidates after a strategy or two; the
+// winner is measured in full. A candidate it drops would have lost anyway, so
+// the sheets are exactly the ones a full measure would pick.
+function measureHardness(maze: Walkable, beat: number): Hardness | null {
   const { cols, rows } = maze;
   const size = cols * rows;
   const sol = maze.solution;
   const target = goalCell(maze);
+  const home = maze.home;
+  let least = Infinity;
+  const lost = (v: number) => { least = Math.min(least, v); return Math.round(least) <= beat; };
+  const zero = () => 0;
+  const towardStart = (i: number) => manhattan(maze, i, maze.entrance);
+  const atStart = (i: number) => i === maze.entrance;
+
+  // From the home's door back to the entrance (only on sheets with a home).
+  // The entrance is an opening in the west edge, and the room itself is no
+  // search (the solver sees the door), so these walks start outside it.
+  //   backEdge    heading for the west edge, where the entrance is
+  //   backRandom  short-sighted, options in random order (as `random`)
+  //   doorLeft,   a hand on the left (right) wall, best of four starts
+  //   doorRight
+  let backEdge: number | undefined, backRandom: number | undefined;
+  let doorLeft: number | undefined, doorRight: number | undefined;
+  if (home) {
+    const room = new Uint8Array(size);
+    for (const i of homeCells(maze)) room[i] = 1;
+    backEdge = walker(maze, home.door, (i) => i % cols, atStart, Uint8Array.from(room)).cost;
+    if (lost(backEdge)) return null;
+    backRandom = 0;
+    for (let run = 1; run <= RANDOM_RUNS; run++) {
+      backRandom += walker(maze, home.door, zero, atStart, Uint8Array.from(room), createRng(run)).cost / RANDOM_RUNS;
+    }
+    if (lost(backRandom)) return null;
+    // The solver may set off in any direction: the best start counts.
+    const doorShort = shortDeadEnds(maze, (i) => i === maze.entrance || i === home.door || room[i] === 1);
+    doorLeft = Math.min(...DIRS.map((f) => wallWalker(maze, 'left', doorShort, home.door, maze.entrance, f)));
+    doorRight = Math.min(...DIRS.map((f) => wallWalker(maze, 'right', doorShort, home.door, maze.entrance, f)));
+    if (lost(Math.min(doorLeft, doorRight))) return null;
+  }
 
   // Forwards: from the entrance, heading east (any exit it reaches is the true
   // one), or heading for the home inside the maze.
-  const zero = () => 0;
   const fwdWalked = new Uint8Array(size);
-  const towardGoal = maze.home ? (i: number) => manhattan(maze, i, target) : (i: number) => cols - 1 - (i % cols);
-  const fwd = walker(maze, maze.entrance, towardGoal, (i) => i === target, fwdWalked);
+  const towardGoal = home ? (i: number) => manhattan(maze, i, target) : (i: number) => cols - 1 - (i % cols);
+  const forward = walker(maze, maze.entrance, towardGoal, (i) => i === target, fwdWalked).cost;
+  if (lost(forward)) return null;
 
-  // Backwards: from each exit, heading for the entrance. A decoy is rejected
-  // only when its pocket is searched out; on average half of them are tried
-  // before the true exit.
-  const towardStart = (i: number) => manhattan(maze, i, maze.entrance);
-  const atStart = (i: number) => i === maze.entrance;
+  // Backwards: from each exit (or from the home), heading for the entrance. A
+  // decoy is rejected only when its pocket is searched out; on average half
+  // of them are tried before the true exit.
   const bwdWalked = new Uint8Array(size);
   let decoyWork = 0;
   for (const x of maze.exits) {
@@ -871,17 +985,20 @@ export function hardness(maze: Walkable): Hardness {
     decoyWork += walker(maze, x.cell, towardStart, atStart, bwdWalked).cost;
   }
   const back = walker(maze, target, towardStart, atStart, bwdWalked);
-  const forward = fwd.cost;
   const backward = back.cost + decoyWork / 2;
+  if (lost(backward)) return null;
   const short = shortDeadEnds(maze, (i) => i === maze.entrance || i === target);
   const wallLeft = wallWalker(maze, 'left', short);
   const wallRight = wallWalker(maze, 'right', short);
+  if (lost(Math.min(wallLeft, wallRight))) return null;
   let random = 0;
   for (let run = 1; run <= RANDOM_RUNS; run++) {
     random += walker(maze, maze.entrance, zero, (i) => i === target, new Uint8Array(size), createRng(run)).cost / RANDOM_RUNS;
   }
-  const by: Record<Strategy, number> = { forward, backward, wallLeft, wallRight, random };
-  const easiest = (Object.keys(by) as Strategy[]).reduce((a, k) => (by[k] < by[a] ? k : a));
+  if (lost(random)) return null;
+  const by: Partial<Record<Strategy, number>> = { forward, backward, wallLeft, wallRight, random };
+  if (home) { by.backEdge = backEdge; by.backRandom = backRandom; by.doorLeft = doorLeft; by.doorRight = doorRight; }
+  const easiest = (Object.keys(by) as Strategy[]).reduce((a, k) => (by[k]! < by[a]! ? k : a));
 
   // Real decisions on the route: a junction where the eye cannot dismiss a
   // side option.
@@ -909,7 +1026,9 @@ export function hardness(maze: Walkable): Hardness {
     wallLeft,
     wallRight,
     random: Math.round(random),
-    hardness: Math.round(by[easiest]),
+    // Only on sheets with a home, so the sheets with exits keep their stats.
+    ...(home ? { backEdge: Math.round(backEdge!), backRandom: Math.round(backRandom!), doorLeft: doorLeft!, doorRight: doorRight! } : {}),
+    hardness: Math.round(by[easiest]!),
     easiest,
     choices,
     decoyWork,
@@ -920,8 +1039,11 @@ export function hardness(maze: Walkable): Hardness {
 // Candidates are ranked by hardness; the errands to the items add a little,
 // as every step in and out of a side passage is work the route does not count.
 export function score(maze: Walkable, h: Hardness = hardness(maze)): number {
-  const detourWork = maze.tour ? maze.tour.length - maze.solution.length : 0;
-  return h.hardness + 0.25 * detourWork;
+  return h.hardness + detourWork(maze);
+}
+
+function detourWork(maze: Walkable): number {
+  return 0.25 * (maze.tour ? maze.tour.length - maze.solution.length : 0);
 }
 
 // ---------------------------------------------------------------- checking
@@ -1141,7 +1263,9 @@ export function generate(level: Level, seed: number): Maze {
     if (checkPockets(maze, level).length) continue;
     withItems(maze, level, crng);
     if (verifyItems(maze, level).length) continue;
-    const h = hardness(maze);
+    // Only a candidate that can still beat the best so far is measured in full.
+    const h = measureHardness(maze, bestScore - detourWork(maze));
+    if (!h) continue;
     const s = score(maze, h);
     if (s > bestScore) { best = maze; bestScore = s; bestH = h; }
   }

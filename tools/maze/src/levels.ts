@@ -89,14 +89,14 @@ export const LEVELS: Level[] = [
   {
     key: 'expert', goal: 'inside', home: 4,
     cols: 48, rows: 32,
-    newest: 0.85, twist: 0.6, braid: 0.17,
-    candidates: 36, clues: 4, clueMode: 'detour', detourDepth: 8, decoyItems: 4
+    newest: 1.0, twist: 0.6, braid: 0.17,
+    candidates: 64, clues: 4, clueMode: 'detour', detourDepth: 8, decoyItems: 4
   },
   {
     key: 'master', goal: 'inside', home: 4,
-    cols: 52, rows: 33,
+    cols: 58, rows: 33,
     newest: 1.0, twist: 0.6, braid: 0.15,
-    candidates: 64, clues: 4, clueMode: 'detour', detourDepth: 10, decoyItems: 4
+    candidates: 96, clues: 4, clueMode: 'detour', detourDepth: 10, decoyItems: 4
   }
 ];
 

@@ -1,0 +1,15 @@
+{
+ "note": "Average hardness per strategy over the first 12 test seeds, measured on main after PR #4 and PR #5 (commit 97f44b2), with the strategies of that time (forward, backward from the home, random; a hand on the wall never arrives). Before the measure also walked back from the home's door.",
+ "expert": {
+  "forward": 1015.4,
+  "backward": 962.6,
+  "random": 983.2,
+  "hardness": 849.2
+ },
+ "master": {
+  "forward": 1193.6,
+  "backward": 1240,
+  "random": 1241.4,
+  "hardness": 1138.1
+ }
+}

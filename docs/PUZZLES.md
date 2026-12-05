@@ -4,7 +4,7 @@ Status: **klar**, **i gang**, **planlagt** eller **idé**. Id'et er værktøjets
 
 | Opgave | Id | Navn (da / en) | Status | Hvad gør den sværere |
 |---|---|---|---|---|
-| Labyrint | `maze` | Smutvej / Wayfinder | klar | større gitter, lange vildspor i stedet for korte blindgyder, store lommer bag de falske udgange, løkker, ting i sidegange, og på Ekspert og Mester målet inde i midten, så hånden på væggen ikke virker. Sværheden måles med flere strategier (forfra, baglæns, hånden på væggen, tilfældig), og den nemmeste tæller |
+| Labyrint | `maze` | Smutvej / Wayfinder | klar | større gitter, lange vildspor i stedet for korte blindgyder, store lommer bag de falske udgange, løkker, ting i sidegange, og på Ekspert og Mester målet inde i midten, så hånden på væggen ikke virker. Sværheden måles med flere strategier (forfra, baglæns, baglæns fra hjemmets dør, hånden på væggen fra indgangen og fra døren, tilfældig), og den nemmeste tæller |
 | Find ord (ordsøgning) | `word-search` | | planlagt | større gitter, ord baglæns og på skrå, flere ord, lokkeord |
 | Prik til prik | `dot-to-dot` | | planlagt | flere prikker, tal over 20, tællen i spring (2, 5, 10), bogstaver |
 | Krydsord | `crossword` | | planlagt | billedledetråde for de mindste, ordledetråde senere, større gitter |

@@ -23,6 +23,7 @@
     "codeLoaded": "Sheet {code} is open.",
     "pdfDone": "PDF downloaded. A4 landscape, ready to print.",
     "pngDone": "The image is downloaded at 300 dpi.",
+    "pngFailed": "The image could not be made. Try again, or download the sheet as a PDF.",
     "noscript": "{name} draws its sheets in the browser. Turn on JavaScript to make a sheet."
   },
   "frame": {

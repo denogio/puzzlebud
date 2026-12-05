@@ -155,11 +155,22 @@ test('decoy items never share a side passage with an item to collect', () => {
 
 // ---------------------------------------------------------------- hardness
 
+// Every level is measured by these; the sheets with a home also from its door.
 const STRATEGIES: Strategy[] = ['forward', 'backward', 'wallLeft', 'wallRight', 'random'];
+const DOOR: Strategy[] = ['backEdge', 'backRandom'];
+// A hand on the wall from the door: it arrives on some sheets only (Infinity
+// on the rest), so it is no average to compare, but it counts on every sheet.
+const DOOR_WALL: Strategy[] = ['doorLeft', 'doorRight'];
+// What the measure knew up to PR #4, for comparing with the fixtures of then.
+const OLD: Strategy[] = ['forward', 'backward', 'random'];
 
 const average = (sheets: object[]) => {
-  const out = Object.fromEntries((STRATEGIES as string[]).concat('hardness').map((k) => [k, 0]));
-  for (const h of sheets) for (const k in out) out[k] += (h as Record<string, number>)[k] / sheets.length;
+  const keys = 'backEdge' in sheets[0] ? [...STRATEGIES, ...DOOR] : STRATEGIES;
+  const out = Object.fromEntries((keys as string[]).concat('hardness', 'oldHardness').map((k) => [k, 0]));
+  for (const h of sheets) {
+    const by = h as Record<string, number>;
+    for (const k in out) out[k] += (k === 'oldHardness' ? Math.min(...OLD.map((s) => by[s])) : by[k]) / sheets.length;
+  }
   return out;
 };
 const HARD = LEVELS.map((lvl) => average(SEEDS.slice(0, 12).map((seed) => gen(lvl, seed).stats)));
@@ -174,7 +185,9 @@ test('there are six levels with English ids and no ages (their names are in the 
 
 test('every level is strictly harder than the one below, by every strategy and by the easiest', () => {
   for (let i = 1; i < LEVELS.length; i++) {
-    for (const k of [...STRATEGIES, 'hardness']) {
+    // The door strategies exist where both levels have a home (Ekspert, Mester).
+    const door = LEVELS[i - 1].goal === 'inside' ? DOOR : [];
+    for (const k of [...STRATEGIES, ...door, 'hardness']) {
       // A hand on the wall never reaches a home inside the maze: that
       // strategy is out (Infinity) on those levels, not the easiest one.
       if (k.startsWith('wall') && LEVELS[i].goal === 'inside') {
@@ -197,6 +210,52 @@ test('Ekspert and Mester are at least as hard as after PR #3, by every strategy 
     assert.equal(now.wallLeft, Infinity);
     assert.equal(now.wallRight, Infinity);
   }
+});
+
+// PR #4 put the home inside, but measured backwards only from inside the home
+// towards the entrance; a solver who walks from the door towards the west
+// edge was much faster on some sheets. The measure now walks from the door
+// too, and the sheets are picked against it. Ekspert and Mester must not get
+// easier for that: not by what the measure knew then, and not by what it
+// knows now either.
+test('Ekspert and Mester are at least as hard as after PR #4, by the old strategies and by every strategy', () => {
+  const was = JSON.parse(readFileSync(new URL('./fixtures/pr4-hardness.json', import.meta.url), 'utf8'));
+  for (const key of ['expert', 'master']) {
+    const now = HARD[LEVELS.findIndex((l) => l.key === key)];
+    assert.ok(now.oldHardness >= was[key].hardness, `${key} by forward, backward and random: PR #4 ${was[key].hardness}, now ${Math.round(now.oldHardness)}`);
+    assert.ok(now.hardness >= was[key].hardness, `${key} by every strategy, from the door too: PR #4 ${was[key].hardness}, now ${Math.round(now.hardness)}`);
+  }
+});
+
+test('on a sheet with a home, the measure walks back from the door, and the easiest strategy counts', () => {
+  for (const level of INSIDE) {
+    for (const seed of SEEDS.slice(0, 5)) {
+      const h = gen(level, seed).stats;
+      const by = [...STRATEGIES, ...DOOR, ...DOOR_WALL].map((k) => h[k]!);
+      for (const k of DOOR) assert.ok(Number.isFinite(h[k]) && h[k]! > 0, `${level.key} seed ${seed}: ${k} arrives`);
+      assert.equal(h.hardness, Math.min(...by), `${level.key} seed ${seed}`);
+      assert.equal(h[h.easiest], h.hardness, `${level.key} seed ${seed}: ${h.easiest}`);
+    }
+  }
+  // The sheets with exits have no door: their measure is the one of before.
+  for (const level of EDGE) for (const k of [...DOOR, ...DOOR_WALL]) assert.ok(!(k in gen(level, SEEDS[0]).stats), `${level.key} ${k}`);
+});
+
+// The review of PR #6 found that a hand on the wall from the door reached the
+// entrance on some Ekspert and Mester sheets, cheaper than the measure said.
+// It is measured now, so a sheet where it arrives is only as hard as that walk.
+test('a hand on the wall from the door counts where it arrives', () => {
+  let arrives = 0;
+  for (const level of INSIDE) {
+    for (const seed of SEEDS) {
+      const h = gen(level, seed).stats;
+      for (const k of DOOR_WALL) {
+        assert.ok(k in h, `${level.key} seed ${seed}: ${k} measured`);
+        if (Number.isFinite(h[k])) { arrives++; assert.ok(h.hardness <= h[k]!, `${level.key} seed ${seed}: ${k} ${h[k]} vs ${h.hardness}`); }
+      }
+    }
+  }
+  assert.ok(arrives > 0, 'the walk from the door arrives on some sheet');
 });
 
 test('the new Ekspert is markedly harder than the old one, by the easiest strategy', () => {
@@ -246,7 +305,7 @@ test('a backwards checker pays for every decoy pocket', () => {
     const m = gen(levelByKey('very-hard'), seed);
     const h = hardness(m);
     assert.equal(h.backward >= h.decoyWork / 2, true);
-    const by = STRATEGIES.map((k) => h[k]);
+    const by = STRATEGIES.map((k) => h[k]!);
     assert.equal(h.hardness, Math.round(Math.min(...by)), `seed ${seed}`);
     assert.equal(h[h.easiest], Math.min(...by), `seed ${seed}: ${h.easiest}`);
     assert.ok(Number.isFinite(h.wallLeft) && Number.isFinite(h.wallRight), 'with exits on the edge, a hand on the wall always gets out');
@@ -325,9 +384,14 @@ test('the home is a room near the middle with one door and no exits on the edge'
       const m = gen(level, seed);
       const { r0, c0, size } = m.home!;
       assert.equal(size, level.home);
+      // The room is jittered by up to 8 % of the grid (whole cells) from the
+      // middle, plus half a cell where the grid and the room do not split
+      // evenly: exactly that much and no more.
       const midR = r0 + size / 2, midC = c0 + size / 2;
-      assert.ok(Math.abs(midR - level.rows / 2) <= level.rows * 0.1, `${level.key} seed ${seed}: row ${midR}`);
-      assert.ok(Math.abs(midC - level.cols / 2) <= level.cols * 0.1, `${level.key} seed ${seed}: col ${midC}`);
+      const offR = Math.floor(level.rows * 0.08) + ((level.rows - size) % 2) / 2;
+      const offC = Math.floor(level.cols * 0.08) + ((level.cols - size) % 2) / 2;
+      assert.ok(Math.abs(midR - level.rows / 2) <= offR, `${level.key} seed ${seed}: row ${midR}`);
+      assert.ok(Math.abs(midC - level.cols / 2) <= offC, `${level.key} seed ${seed}: col ${midC}`);
       const room = new Set(homeCells(m));
       let doors = 0;
       for (const a of room) for (const d of [N, E, S, W]) if ((m.cells[a] & d) && !room.has(neighbour(m, a, d))) doors++;
