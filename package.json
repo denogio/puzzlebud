@@ -5,12 +5,17 @@
   "description": "Printable puzzles for children, generated at the right difficulty: mazes, crosswords, word searches, dot-to-dots and more.",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   },
   "scripts": {
-    "dev": "node scripts/serve.mjs",
-    "build": "node scripts/build.mjs",
-    "test": "node --test \"packages/*/test/*.test.js\" \"tools/*/test/*.test.js\"",
+    "dev": "node scripts/serve.ts",
+    "build": "node scripts/build.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test:unit": "node --test \"packages/*/test/*.test.ts\" \"tools/*/test/*.test.ts\"",
+    "test": "npm run typecheck && npm run test:unit",
     "deploy": "npm run build && npx wrangler deploy"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
   }
 }
