@@ -12,6 +12,23 @@
 // ("Ark 040C1S · da"), so that line is read back as "Ark 040C1S" before
 // hashing. Everything else, every word and every line, is the old sheet.
 //
+// The animals were drawn anew (tools/maze/art/animals/*.svg), so `worksheet`
+// and `facit` were rewritten on purpose then. `worksheetBare` and `facitBare`
+// are the same sheets with every animal reduced to its place and size
+// (withoutAnimals below). They were written by the code from before the new
+// animals and the new code gives the same: the new drawings changed nothing
+// but the animals themselves, not a wall, an item, a word or where the
+// animal stands.
+//
+// The printed sheet then became black on white (docs/DECISIONS.md, nr. 9):
+// no colour and no grey area on the worksheet or the facit (mono), the real
+// exit told by a heavy frame, the facit route by a row of dots, the items
+// drawn as line art. These fingerprints are of that printed sheet.
+// All four drawing fingerprints (worksheet, facit and the bare ones) were
+// rewritten on purpose then, and nothing else: every engine field below
+// (maze, exits, home, route, tour, items, decoys, stats) is the same as
+// before, so every code still gives the same maze.
+//
 // Only to be rewritten on purpose:  MAZE_SNAPSHOT=1 node --test tools/maze/test/regression.test.ts
 
 import { test } from 'node:test';
@@ -39,13 +56,15 @@ const OLD_KEY: Record<string, string> = { easy: 'let', medium: 'mellem', hard: '
 const CODES = ['040C1S', '1RR3K0', '4WYWKW', '6HPM53', '9NXD5Z', 'BAN4Q6', 'EEVXR2', 'CKKN99', 'K7TEA5', 'H8J5VC', 'M6ZVYR', 'MJJYJ9'];
 
 // The palette the snapshot was drawn with (paper and rule are not read).
+// The printed sheet (mono) draws black on white whatever it gets
+// (inkOnPaper); only the fonts are read from it there.
 const PAL = { paper: '#fff', sheet: '#fff', ink: '#000', muted: '#555', rule: '#999', start: '#00f', route: '#00f', solution: '#f00', found: '#0f0', display: 'serif', body: 'sans-serif' } as Palette;
 
 function draw(s: MazeSheet, maze: Maze, code: string, facit: boolean, lang: string, width?: (text: string) => number): Call[] {
   const { ctx, log } = recorder(width);
   drawSheet(ctx, PRINT_PX.w, PRINT_PX.h, {
     maze, animal: animalFor(s.animalKey, t(lang)), animalKey: s.animalKey, level: s.level, code, pal: PAL, t: t(lang), lang,
-    print: true, showClues: s.clues, showSolution: facit, player: [], found: new Set(), solved: false
+    print: true, mono: true, showClues: s.clues, showSolution: facit, player: [], found: new Set(), solved: false
   });
   return log;
 }
@@ -55,11 +74,41 @@ function oldFooter(log: Call[]): Call[] {
   return log.map((call) => (call[0] === 'fillText' && /^Ark \w{6} · da$/.test(String(call[1])) ? ['fillText', String(call[1]).slice(0, -5), ...call.slice(2)] : call));
 }
 
-function fingerprint(s: MazeSheet, maze: Maze, code: string, facit: boolean): string {
-  return createHash('sha256').update(JSON.stringify(oldFooter(draw(s, maze, code, facit, 'da')))).digest('hex');
+// Every animal drawn by drawAnimal() starts with save, translate(cx, cy),
+// scale(k, k), translate(-50, -50) and ends with the matching restore. Here
+// each such drawing becomes one ['animal', cx, cy, k] call: where it stands
+// and how big, but not how it looks.
+function withoutAnimals(log: Call[]): Call[] {
+  const out: Call[] = [];
+  for (let i = 0; i < log.length; i++) {
+    const [a, b, k, o] = [log[i]!, log[i + 1], log[i + 2], log[i + 3]];
+    if (a[0] === 'save' && b?.[0] === 'translate' && k?.[0] === 'scale' && k[1] === k[2] && o?.[0] === 'translate' && o[1] === -50 && o[2] === -50) {
+      let depth = 0, j = i;
+      for (; j < log.length; j++) {
+        if (log[j]![0] === 'save') depth++;
+        else if (log[j]![0] === 'restore' && --depth === 0) break;
+      }
+      out.push(['animal', b[1], b[2], k[1]]);
+      i = j;
+    } else out.push(a);
+  }
+  return out;
 }
 
-interface Snapshot { code: string; level: string; animal: string; withItems: boolean; worksheet: string; facit: string; [key: string]: unknown }
+function hash(log: Call[]): string {
+  return createHash('sha256').update(JSON.stringify(log)).digest('hex');
+}
+
+function fingerprint(s: MazeSheet, maze: Maze, code: string, facit: boolean): string {
+  return hash(oldFooter(draw(s, maze, code, facit, 'da')));
+}
+
+// The same sheet with every animal reduced to its place and size.
+function bareFingerprint(s: MazeSheet, maze: Maze, code: string, facit: boolean): string {
+  return hash(withoutAnimals(oldFooter(draw(s, maze, code, facit, 'da'))));
+}
+
+interface Snapshot { code: string; level: string; animal: string; withItems: boolean; worksheet: string; facit: string; worksheetBare: string; facitBare: string; [key: string]: unknown }
 
 function snapshot(code: string): Snapshot {
   const s = decodeSheet(code)!;
@@ -74,7 +123,9 @@ function snapshot(code: string): Snapshot {
     solution: m.solution, tour: m.tour, clues: m.clues, decoys: m.decoys, stats: JSON.parse(JSON.stringify(m.stats)),
     items: sheetItems(animalFor(s.animalKey, t('da')), m),
     worksheet: fingerprint(s, m, code, false),
-    facit: fingerprint(s, m, code, true)
+    facit: fingerprint(s, m, code, true),
+    worksheetBare: bareFingerprint(s, m, code, false),
+    facitBare: bareFingerprint(s, m, code, true)
   };
 }
 
@@ -95,6 +146,8 @@ for (const saved of SAVED) {
     for (const key of ['level', 'animal', 'withItems', 'seed', 'cols', 'rows', 'cells', 'entrance', 'exits', 'trueExit', 'home', 'solution', 'tour', 'clues', 'decoys', 'stats', 'items']) {
       assert.deepEqual(now[key], saved[key], key);
     }
+    assert.equal(now.worksheetBare, saved.worksheetBare, 'the printed worksheet, every animal only as place and size');
+    assert.equal(now.facitBare, saved.facitBare, 'the printed facit, every animal only as place and size');
     assert.equal(now.worksheet, saved.worksheet, 'the printed worksheet');
     assert.equal(now.facit, saved.facit, 'the printed facit');
   });

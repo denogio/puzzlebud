@@ -45,3 +45,29 @@ Arkkoden for `word-search` gemmer niveau (3 bit), tema (3 bit), ordenes sprog (2
 Ordlisterne ligger i værktøjets locale-filer (`words.<tema>`), og fyldet tjekkes mod en liste af grimme ord for alle sprog, ikke kun arkets eget.
 
 **Hvorfor:** i labyrinten er sproget kun ord på arket (afsnit 4). I en ordsøgning er ordene selve opgaven, så samme kode på et andet sprog ville være et andet ark. Derfor hører ordenes sprog til i koden. Det følger også, at en ændret ordliste ændrer de ark, der bruger den. Ordlisterne skal derfor godkendes, før de tages i brug, og ændres derefter kun med vilje.
+
+## 8. Dyretegningerne tegnes som vektor-stier på canvas (2026-12-05)
+
+Labyrintens 14 dyr og deres unger er SVG-filer i `tools/maze/art/animals/` (`<id>.svg` og `<id>-baby.svg`, viewBox 0 0 100 100). Build lægger dem ind i den ene HTML-fil via det genererede modul `tools/maze/src/animals.ts`. `tools/maze/src/svg.ts` læser dem og tegner dem direkte på arkets canvas med `moveTo`, `lineTo`, `bezierCurveTo`, `arc` og `ellipse`, i samme kald som resten af arket. Vi bruger hverken `Image` fra en data-URL eller `Path2D`.
+
+**Hvorfor:** et billede fra en SVG data-URL indlæses asynkront. Arket, print, PNG og PDF tegnes synkront, så dyret kan mangle, hvis billedet ikke er klar. Nogle browsere har også markeret canvas som "tainted" efter en SVG, og så fejler `toBlob` og `toDataURL` (PNG og PDF). Et billede bliver desuden rasteriseret i én størrelse. Vektor-stier tegnes i arkets egen opløsning, så tegningen er lige skarp på skærm, i print og i PNG/PDF i 300 dpi. Frem for `Path2D` bruger vi almindelige canvas-kald, fordi testene kan optage dem i Node (uden browser). Derfor kan regressionstesten låse tegningen og vise, at alt andet på arket er uændret. Læseren kender kun det, tegningerne bruger, og fejler på alt andet. En ny tegning, der kræver mere, bliver derfor fanget af testene i stedet for at blive tegnet forkert.
+
+## 9. Labyrintens printudgave er sort på hvidt (2026-12-05)
+
+Print, PDF og PNG-download af labyrintens ark og facit er rent sort på hvidt: ingen farver og ingen grå flader. Arket på skærmen beholder designsystemets farver (startboks, rigtig udgang, hjem, facit-rute). Indhold og layout er det samme på skærm og i print; kun farverne skifter.
+
+- `drawSheet` i `tools/maze/src/sheet.ts` tager `mono`. Skærmen tegner uden. Print, PDF og PNG tegner med `mono: true`, for de bruger alle tre core's printudgave af arket (`print`).
+- I mono tegnes med `inkOnPaper(pal)`: designets skrifter, ellers kun `#000` og `#fff`. Rammen fra `packages/core` tegner kun med den palet, den får, så core er ikke ændret.
+- Hvor farven bar betydning, bruges i mono:
+  - tyk ramme om den rigtige udgang;
+  - en prikket facit-rute;
+  - tykke vægge om hjemmet (dem har det også på skærmen);
+  - tyk ring om en ting, der er samlet op (kun på skærmen, så i praksis aldrig i print).
+- Gemmesteder og ting er streg-tegninger i begge udgaver og skelnes på formen.
+
+**Hvorfor:**
+
+- **Ejerens krav:** ejeren vil have printet sort-hvidt. De fleste printer i sort-hvidt, og farve bliver til grå flader. Rød facit-rute, grøn udgang og turkis startboks var desuden det eneste tegn på, hvad der var rigtigt.
+- **Skærmen må gerne have farve:** farverne gør arket venligere på skærmen. Fordi skærm og print er det samme ark med de samme kald, ser barnet stadig præcis det indhold, der printes. Testen sammenligner skærm og mono kald for kald, og kun farver, stregtykkelser og rutens prikker må være forskellige.
+- **Facit-ruten:** prikker med et halvt felts afstand falder altid på feltets midte og midt mellem to felter. Turen frem og tilbage i en sidegang lægger derfor prikkerne oven i hinanden, i stedet for at blive en hel streg, der ligner en væg.
+- **Hvad der ikke ændrede sig:** labyrint, ting, facit-tur og sværhed er de samme for alle koder. Kun tegningens fingeraftryk i regressionstesten blev skrevet om.
