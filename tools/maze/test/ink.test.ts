@@ -1,11 +1,15 @@
-// The sheet is black on white: no colour and no grey areas, on the printed
-// worksheet and facit (PNG, PDF and paper) and on screen, which shows the
-// sheet as it prints. The app hands drawSheet the design's palette, with its
-// colours; here it gets a palette of loud colours, and every colour the sheet
-// then sets on the canvas (fillStyle, strokeStyle, shadows) must still be
-// black or white: no colour, and no grey either, so no grey area can be
-// filled. The only greys left on a real canvas are the antialiased edges of
-// black lines (the pixel check in the report found nothing else).
+// The printed sheet (mono: print, PDF and PNG) is black on white: no colour
+// and no grey areas, on the worksheet and the facit. The app hands drawSheet
+// the design's palette, with its colours; here it gets a palette of loud
+// colours, and every colour the mono sheet sets on the canvas (fillStyle,
+// strokeStyle, shadows) must still be black or white: no colour, and no grey
+// either, so no grey area can be filled. The only greys left on a real canvas
+// are the antialiased edges of black lines (the pixel check in the report
+// found nothing else).
+//
+// The screen keeps the design's colours, but shows the same sheet: the same
+// calls in the same order, only colours, line widths and the dotted route
+// differ.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -31,7 +35,7 @@ function tints(log: Call[]): Call[] {
     || ['createLinearGradient', 'createRadialGradient', 'createConicGradient', 'createPattern', 'drawImage', 'putImageData'].includes(c[0]));
 }
 
-function sheetLog(code: string, print: boolean, facit: boolean): Call[] {
+function sheetLog(code: string, print: boolean, facit: boolean, mono = true): Call[] {
   const s = decodeSheet(code)!;
   const maze = generate(s.level, s.seed);
   const animal = animalFor(s.animalKey, t('da'));
@@ -41,7 +45,7 @@ function sheetLog(code: string, print: boolean, facit: boolean): Call[] {
   const { ctx, log } = recorder();
   drawSheet(ctx, PRINT_PX.w, PRINT_PX.h, {
     maze, animal, animalKey: s.animalKey, level: s.level, code, pal: PAL, t: t('da'), lang: 'da',
-    print, showClues: s.clues, showSolution: facit, player, found, solved: false
+    print, mono, showClues: s.clues, showSolution: facit, player, found, solved: false
   });
   return log;
 }
@@ -54,7 +58,7 @@ test('the sheet palette is black on white whatever the design palette is', () =>
 });
 
 for (const level of LEVELS) {
-  test(`${level.key}: worksheet and facit, printed and on screen, are black on white`, () => {
+  test(`${level.key}: worksheet and facit in mono are black on white (and with a line and an item found)`, () => {
     // With items and without, across the animals.
     for (const [i, clues] of [[0, true], [1, false]] as [number, boolean][]) {
       const animalKey = ANIMAL_KEYS[(LEVELS.indexOf(level) * 2 + i) % ANIMAL_KEYS.length]!;
@@ -74,6 +78,29 @@ for (const level of LEVELS) {
   });
 }
 
+// Everything but the look: colours, line widths and the dash of the route.
+// A box's rule sits inside the box (core's box()), so the ruled rectangle
+// moves in with a heavier rule while the box stays where it is: strokeRect
+// keeps its place in the order but not its numbers.
+function layout(log: Call[]): Call[] {
+  return log
+    .filter((c) => !(c[0] === 'set' && ['fillStyle', 'strokeStyle', 'lineWidth'].includes(String(c[1]))) && c[0] !== 'setLineDash')
+    .map((c) => (c[0] === 'strokeRect' ? ['strokeRect'] : c));
+}
+
+test('the screen keeps the design colours, with the same content and layout as the mono sheet', () => {
+  for (const level of LEVELS) {
+    const code = encodeSheet({ level, animalKey: ANIMAL_KEYS[LEVELS.indexOf(level)]!, clues: true, seed: 7 });
+    for (const facit of [false, true]) {
+      const screen = sheetLog(code, false, facit, false), mono = sheetLog(code, false, facit, true);
+      assert.deepEqual(layout(screen), layout(mono), `${code} ${facit ? 'facit' : 'worksheet'}`);
+      const used = new Set(colours(screen));
+      assert.ok(used.has(PAL.start), 'the start box in the design colour');
+      if (facit) assert.ok(used.has(PAL.solution) && used.has(PAL.found), 'the facit route and the goal in the design colours');
+    }
+  }
+});
+
 test('every hiding place and every item is drawn in black and white', () => {
   const spots = ['oak', 'cave', 'tent', 'pine', 'barn', 'house', 'burrow', 'nest', 'water', 'bush', 'bamboo', 'palm', 'ice', 'moss'];
   const items = ['feather', 'pinecone', 'acorn', 'paw', 'berry', 'yarn', 'leaf', 'fish', 'water', 'carrot', 'star', 'bamboo', 'banana', 'unknown'];
@@ -86,7 +113,7 @@ test('every hiding place and every item is drawn in black and white', () => {
   for (const id of items) {
     for (const found of [false, true]) {
       const { ctx, log } = recorder();
-      drawClueMarker(ctx, id, 100, 100, 30, found);
+      drawClueMarker(ctx, id, 100, 100, 30, found ? { heavy: true } : {});
       for (const c of colours(log)) assert.ok(INK.has(c), `${id}: ${c}`);
       assert.deepEqual(tints(log), []);
     }

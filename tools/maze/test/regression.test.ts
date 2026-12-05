@@ -20,9 +20,10 @@
 // but the animals themselves, not a wall, an item, a word or where the
 // animal stands.
 //
-// The sheet then became black on white (docs/DECISIONS.md, nr. 9): no colour
-// and no grey area on the worksheet or the facit, the real exit told by a
-// heavy frame, the facit route by a row of dots, the items drawn as line art.
+// The printed sheet then became black on white (docs/DECISIONS.md, nr. 9):
+// no colour and no grey area on the worksheet or the facit (mono), the real
+// exit told by a heavy frame, the facit route by a row of dots, the items
+// drawn as line art. These fingerprints are of that printed sheet.
 // All four drawing fingerprints (worksheet, facit and the bare ones) were
 // rewritten on purpose then, and nothing else: every engine field below
 // (maze, exits, home, route, tour, items, decoys, stats) is the same as
@@ -55,15 +56,15 @@ const OLD_KEY: Record<string, string> = { easy: 'let', medium: 'mellem', hard: '
 const CODES = ['040C1S', '1RR3K0', '4WYWKW', '6HPM53', '9NXD5Z', 'BAN4Q6', 'EEVXR2', 'CKKN99', 'K7TEA5', 'H8J5VC', 'M6ZVYR', 'MJJYJ9'];
 
 // The palette the snapshot was drawn with (paper and rule are not read).
-// The sheet draws black on white whatever it gets (inkOnPaper); only the
-// fonts are read from it now.
+// The printed sheet (mono) draws black on white whatever it gets
+// (inkOnPaper); only the fonts are read from it there.
 const PAL = { paper: '#fff', sheet: '#fff', ink: '#000', muted: '#555', rule: '#999', start: '#00f', route: '#00f', solution: '#f00', found: '#0f0', display: 'serif', body: 'sans-serif' } as Palette;
 
 function draw(s: MazeSheet, maze: Maze, code: string, facit: boolean, lang: string, width?: (text: string) => number): Call[] {
   const { ctx, log } = recorder(width);
   drawSheet(ctx, PRINT_PX.w, PRINT_PX.h, {
     maze, animal: animalFor(s.animalKey, t(lang)), animalKey: s.animalKey, level: s.level, code, pal: PAL, t: t(lang), lang,
-    print: true, showClues: s.clues, showSolution: facit, player: [], found: new Set(), solved: false
+    print: true, mono: true, showClues: s.clues, showSolution: facit, player: [], found: new Set(), solved: false
   });
   return log;
 }

@@ -52,20 +52,22 @@ Labyrintens 14 dyr og deres unger er SVG-filer i `tools/maze/art/animals/` (`<id
 
 **Hvorfor:** et billede fra en SVG data-URL indlæses asynkront. Arket, print, PNG og PDF tegnes synkront, så dyret kan mangle, hvis billedet ikke er klar. Nogle browsere har også markeret canvas som "tainted" efter en SVG, og så fejler `toBlob` og `toDataURL` (PNG og PDF). Et billede bliver desuden rasteriseret i én størrelse. Vektor-stier tegnes i arkets egen opløsning, så tegningen er lige skarp på skærm, i print og i PNG/PDF i 300 dpi. Frem for `Path2D` bruger vi almindelige canvas-kald, fordi testene kan optage dem i Node (uden browser). Derfor kan regressionstesten låse tegningen og vise, at alt andet på arket er uændret. Læseren kender kun det, tegningerne bruger, og fejler på alt andet. En ny tegning, der kræver mere, bliver derfor fanget af testene i stedet for at blive tegnet forkert.
 
-## 9. Labyrintens ark er sort på hvidt, også på skærmen (2026-12-05)
+## 9. Labyrintens printudgave er sort på hvidt (2026-12-05)
 
-Arket og facit i labyrinten er rent sort på hvidt: ingen farver og ingen grå flader, hverken på skærm, i print, i PNG eller i PDF. `tools/maze/src/sheet.ts` tegner med `inkOnPaper(pal)`, der beholder designets skrifttyper og sætter alle farver i paletten til `#000` eller `#fff`. Rammen fra `packages/core` tegner kun med den palet, den får, så den bliver også sort-hvid uden ændringer i core. Hvor farve bar betydning, bruges i stedet:
+Print, PDF og PNG-download af labyrintens ark og facit er rent sort på hvidt: ingen farver og ingen grå flader. Arket på skærmen beholder designsystemets farver (startboks, rigtig udgang, hjem, facit-rute). Indhold og layout er det samme på skærm og i print; kun farverne skifter.
 
-- tyk ramme om den rigtige udgang;
-- prikket facit-rute;
-- tykke vægge om hjemmet;
-- tegninger af tingene, der kan skelnes på formen;
-- tyk ring om ting, der er samlet op på skærmen.
+- `drawSheet` i `tools/maze/src/sheet.ts` tager `mono`. Skærmen tegner uden. Print, PDF og PNG tegner med `mono: true`, for de bruger alle tre core's printudgave af arket (`print`).
+- I mono tegnes med `inkOnPaper(pal)`: designets skrifter, ellers kun `#000` og `#fff`. Rammen fra `packages/core` tegner kun med den palet, den får, så core er ikke ændret.
+- Hvor farven bar betydning, bruges i mono:
+  - tyk ramme om den rigtige udgang;
+  - en prikket facit-rute;
+  - tykke vægge om hjemmet (dem har det også på skærmen);
+  - tyk ring om en ting, der er samlet op (kun på skærmen, så i praksis aldrig i print).
+- Gemmesteder og ting er streg-tegninger i begge udgaver og skelnes på formen.
 
 **Hvorfor:**
 
-- **Print:** ejeren vil have arket sort-hvidt. De fleste printer arkene i sort-hvidt, og farve blev til grå flader, der sluger blyant og blæk. Rød facit-rute, grøn udgang og turkis startboks var desuden de eneste tegn på, hvad der var rigtigt.
-- **Skærm = print:** skærmen viser arket i samme sort-hvide udgave, så det, man ser, er det, der printes.
-- **Facit-ruten:** prikker med et halvt felts afstand falder altid på feltets midte og midt mellem to felter. Turen frem og tilbage i en sidegang lægger derfor prikkerne oven i hinanden i stedet for at blive til en hel streg, der ligner en væg.
-- **Hvad der ikke ændrede sig:** labyrinten, tingene, facit-turen og sværheden er de samme for alle koder. Kun tegningens fingeraftryk i regressionstesten blev skrevet om.
-
+- **Ejerens krav:** ejeren vil have printet sort-hvidt. De fleste printer i sort-hvidt, og farve bliver til grå flader. Rød facit-rute, grøn udgang og turkis startboks var desuden det eneste tegn på, hvad der var rigtigt.
+- **Skærmen må gerne have farve:** farverne gør arket venligere på skærmen. Fordi skærm og print er det samme ark med de samme kald, ser barnet stadig præcis det indhold, der printes. Testen sammenligner skærm og mono kald for kald, og kun farver, stregtykkelser og rutens prikker må være forskellige.
+- **Facit-ruten:** prikker med et halvt felts afstand falder altid på feltets midte og midt mellem to felter. Turen frem og tilbage i en sidegang lægger derfor prikkerne oven i hinanden, i stedet for at blive en hel streg, der ligner en væg.
+- **Hvad der ikke ændrede sig:** labyrint, ting, facit-tur og sværhed er de samme for alle koder. Kun tegningens fingeraftryk i regressionstesten blev skrevet om.

@@ -32,16 +32,18 @@ På de fire første niveauer ligger indgangen og alle udgangene på ydervæggen.
 
 Der er ingen falske udgange på de to niveauer. Når hjemmet kan ses midt på arket, er en udgang i kanten ikke et muligt mål, så den ville ikke snyde nogen. Den lukkede gang bag en falsk udgang tilføjer også vægge, der kan binde hjemmets vægge til ydervæggen igen, og så virker hånden på væggen igen. Sværheden kommer i stedet fra løkkerne rundt om hjemmet og de lange vildspor.
 
-## Sort-hvidt
+## Sort-hvidt i print
 
-Arket og facit er sort på hvidt, uden farver og uden grå flader, på skærmen, i print, i PNG og i PDF. Skærmen viser arket, som det printes. Kun knapperne og siden omkring arket bruger designsystemets farver. `drawSheet` tegner med `inkOnPaper(pal)`: designets skrifttyper og ellers kun `#000` og `#fff`. Rammen fra `packages/core` (titel, FACIT-mærke og sidefod) tegnes med samme palet. Det, farve før viste, vises nu sådan:
+Print, PDF og PNG-download er sort på hvidt, uden farver og uden grå flader. Skærmen viser det samme ark med det samme indhold og layout, men i designsystemets farver.
+
+`drawSheet` tager `mono`, og `app.ts` sætter den til `print`. I mono tegnes med `inkOnPaper(pal)`: designets skrifttyper, ellers kun `#000` og `#fff`. Rammen fra `packages/core` (titel, FACIT-mærke og sidefod) tegnes med samme palet. Det, farven viser på skærmen, vises sådan i mono:
 
 - **Den rigtige udgang på facit:** kortet får en tyk ramme.
 - **Facit-ruten:** en række sorte prikker med et halvt felts afstand. De ligner ikke væggene, som er tynde, hele streger.
-- **Hjemmet:** dobbelt tykke vægge og ungen inde i hjemmet på facit.
-- **Tingene:** en hvid skive med en sort ring om tegningen. Tingene skelnes på formen, ikke på farven. En ting, barnet har samlet op på skærmen, får en tyk ring.
+- **Hjemmet:** dobbelt tykke vægge (også på skærmen) og ungen i hjemmet på facit.
+- **En ting, der er samlet op:** en tyk ring. Det sker kun på skærmen.
 
-Se docs/DECISIONS.md, nr. 9.
+Gemmesteder og ting er streg-tegninger i begge udgaver og skelnes på formen. Se docs/DECISIONS.md, nr. 9.
 
 ## Ting at samle
 
@@ -81,7 +83,7 @@ Motoren måler også hele turen: fra indgangen forbi alle tingene, i den kortest
 - `src/svg.ts`: læser dyretegningerne og tegner dem som vektor-stier på canvas (se `docs/DECISIONS.md`, nr. 8). Den forstår kun `<g>`, `<path>` med M, L, C og Z, `<circle>`, `<ellipse>` og `<line>` og fejler på alt andet
 - `src/themes.ts`: hvilke gemmesteder og ting hvert dyr har (`STORIES`), og `animalFor(key, t)`, der henter ordene på det valgte sprog
 - `src/app.ts`: definitionen til `startTool()` og legen på skærmen (tegn vejen)
-- `test/`: `npm test`. `regression.test.ts` låser motorens output og tegningen for faste koder (`test/fixtures/regression.json`) og viser, at sproget ikke flytter noget på arket. Regressionstesten har også et fingeraftryk af arket med dyret skåret ned til placering og størrelse (`worksheetBare`, `facitBare`), skrevet med koden fra før de nye dyretegninger. Det viser, at tegningerne kun skiftede dyret. Ved overgangen til sort-hvidt blev alle fire fingeraftryk skrevet om med vilje, mens motorens felter er de samme. `ink.test.ts` tegner ark og facit på alle seks niveauer, på print og på skærm, og tjekker, at hver farve på arket er sort eller hvid. `art.test.ts` tjekker, at alle 28 tegninger findes, læses og tegnes inden for deres boks, og at der ikke er tegninger af ukendte dyr. `locales.test.ts` tjekker, at begge sprog har alle niveauer og historier, og at de danske ord er de samme som før. `test/fixtures/pr3-hardness.json` er sværheden for Ekspert og Mester, før målet kom i midten, og `test/fixtures/pr4-hardness.json` er sværheden efter PR #4 målt med de gamle strategier. Testen kræver, at de nye ark er mindst lige så svære
+- `test/`: `npm test`. `regression.test.ts` låser motorens output og tegningen for faste koder (`test/fixtures/regression.json`) og viser, at sproget ikke flytter noget på arket. Regressionstesten har også et fingeraftryk af arket med dyret skåret ned til placering og størrelse (`worksheetBare`, `facitBare`), skrevet med koden fra før de nye dyretegninger. Det viser, at tegningerne kun skiftede dyret. Fingeraftrykkene er af printudgaven (`mono`). Ved overgangen til sort-hvidt print blev alle fire skrevet om med vilje, mens motorens felter er de samme. `ink.test.ts` tegner ark og facit i mono på alle seks niveauer og tjekker, at hver farve er sort eller hvid. Den tjekker også, at skærmen tegner det samme som mono, kald for kald, bortset fra farver og stregtykkelser. `art.test.ts` tjekker, at alle 28 tegninger findes, læses og tegnes inden for deres boks, og at der ikke er tegninger af ukendte dyr. `locales.test.ts` tjekker, at begge sprog har alle niveauer og historier, og at de danske ord er de samme som før. `test/fixtures/pr3-hardness.json` er sværheden for Ekspert og Mester, før målet kom i midten, og `test/fixtures/pr4-hardness.json` er sværheden efter PR #4 målt med de gamle strategier. Testen kræver, at de nye ark er mindst lige så svære
 
 Siden, indstillingerne, print, PDF, PNG og URL-tilstanden kommer fra `packages/core`.
 - `legacy/`: den oprindelige Eventyrlabyrint, til sammenligning. Den er uden for build, test og typetjek

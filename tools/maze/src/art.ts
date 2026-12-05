@@ -1,9 +1,9 @@
 // Maze illustrations: the animals, the hiding places and the clue items,
 // drawn as vector paths on a 2D canvas so they stay sharp at any print size.
-// Everything here is black on white, like the rest of the sheet: a printed
-// sheet has no colour and no grey areas, and the screen shows the sheet as it
-// prints. What colour used to tell apart (a berry from a ball of yarn, a star
-// from a berry) is now told by shape.
+// The hiding places and items are black line art on white, on screen and in
+// print: a printed sheet has no colour and no grey areas, and the screen shows
+// the same drawings. What colour used to tell apart (a berry from a ball of
+// yarn, a star from a berry) is told by shape.
 //
 // The animals are the drawings in tools/maze/art/animals/. The hiding places
 // and items keep the size and place of the first version
@@ -342,16 +342,20 @@ export function drawHidingSpotIcon(c: CanvasRenderingContext2D, type: string, cx
 }
 
 // An item to collect: a white disc ruled in black with the item in black
-// line art. `found` (on screen, when the child's line has passed it) gives
-// the disc a heavy black ring instead of a colour.
-export function drawClueMarker(c: CanvasRenderingContext2D, id: string, cx: number, cy: number, r: number, found = false): void {
+// line art. An item collected on screen gets a fill colour for the disc
+// (`fill`), or in black and white a heavy ring (`heavy`).
+export function drawClueMarker(c: CanvasRenderingContext2D, id: string, cx: number, cy: number, r: number, frame: { fill?: string; heavy?: boolean } = {}): void {
   c.save();
   c.translate(cx, cy);
   c.lineJoin = 'round';
   c.lineCap = 'round';
   c.beginPath();
   c.arc(0, 0, r, 0, Math.PI * 2);
-  paint(c, Math.max(1.2, r * (found ? 0.32 : 0.18)));
+  c.fillStyle = frame.fill ?? PAPER;
+  c.fill();
+  c.strokeStyle = INK;
+  c.lineWidth = Math.max(1.2, r * (frame.heavy ? 0.32 : 0.18));
+  c.stroke();
   const lw = Math.max(1, r * 0.12);
 
   if (id === 'feather') {

@@ -33,7 +33,8 @@ function draw(ctx: Ctx, w: number, h: number, { print, sheet, puzzle, code, pal,
   }
   return drawSheet(ctx, w, h, {
     maze: puzzle, animal, animalKey: sheet.animalKey, level: sheet.level, code, pal, t, lang,
-    print, showClues: sheet.clues, showSolution,
+    // Print, PDF and PNG are black on white; the screen keeps the colours.
+    print, mono: print, showClues: sheet.clues, showSolution,
     player: print ? [] : play.player,
     found, solved: !print && play.solved
   });
