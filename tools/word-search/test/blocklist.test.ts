@@ -24,6 +24,29 @@ test('a blocked word is found in all eight directions', () => {
   }
 });
 
+test('every word on both lists is found in all eight directions', () => {
+  const blocked = blockedWords();
+  for (const word of blocked) {
+    const n = word.length * 2 - 1, mid = word.length - 1;
+    for (const dir of ALL_DIRS) {
+      const [dr, dc] = DIRS[dir as DirKey];
+      // Q is in no blocked word, so the word alone, from the centre outwards, is the only hit.
+      const grid = new Array(n * n).fill('Q');
+      [...word].forEach((ch, i) => { grid[(mid + dr * i) * n + mid + dc * i] = ch; });
+      const hits = blockedHits({ cols: n, rows: n, grid }, [], blocked);
+      assert.ok(hits.some((cells) => cells.length === word.length), `${word} ${dir}`);
+    }
+  }
+});
+
+test('the lists are short stems: none is caught by another, and none is in both lists', () => {
+  const all = blockedWords();
+  for (const a of all) for (const b of all) if (a !== b) assert.ok(!b.includes(a), `${b} is already caught by a shorter stem`);
+  const en = new Set(BLOCKED.en!.map((w) => w.toUpperCase()));
+  for (const w of BLOCKED.da!) assert.ok(!en.has(w.toLocaleUpperCase('da')), `${w} is in both lists`);
+  for (const w of [...BLOCKED.da!, ...BLOCKED.en!]) assert.equal(w, w.toLowerCase(), w);
+});
+
 test('a blocked word inside one of the sheet\'s own words is the word itself', () => {
   const grid = [...'GRAPE'];
   assert.equal(blockedHits({ cols: 5, rows: 1, grid }, [{ word: 'GRAPE', row: 0, col: 0, dir: 'E' }], blockedWords()).length, 0);

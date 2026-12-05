@@ -11,10 +11,10 @@ Niveauerne har kun navne, ingen alder.
 | Niveau | Gitter | Retninger | Ord | Ordlængde | Lokkeord | Søgearbejde (min / gns. / maks) |
 |---|---|---|---|---|---|---|
 | Let | 8 × 8 | vandret, lodret | 6 | 3–5 | 0 | 92 / 100 / 115 |
-| Mellem | 10 × 10 | vandret, lodret | 8 | 3–7 | 3 | 190 / 205 / 229 |
-| Svær | 12 × 12 | vandret, lodret, på skrå (ned og op) | 10 | 3–9 | 6 | 425 / 479 / 587 |
-| Meget svær | 14 × 14 | alle 8, også baglæns | 12 | 3–11 | 10 | 953 / 1137 / 1463 |
-| Ekspert | 16 × 16 | alle 8, også baglæns | 17 | 4–12 | 16 | 1679 / 1982 / 2376 |
+| Mellem | 10 × 10 | vandret, lodret | 8 | 3–7 | 3 | 190 / 206 / 238 |
+| Svær | 12 × 12 | vandret, lodret, på skrå (ned og op) | 10 | 3–9 | 6 | 416 / 478 / 587 |
+| Meget svær | 14 × 14 | alle 8, også baglæns | 12 | 3–11 | 10 | 977 / 1137 / 1462 |
+| Ekspert | 16 × 16 | alle 8, også baglæns | 17 | 4–12 | 16 | 1686 / 1974 / 2362 |
 
 Tallene er målt over 120 ark pr. niveau (2 sprog × 3 temaer × 20 frø). Intet ark på et niveau er lettere end det sværeste ark på niveauet under. `test/engine.test.ts` tjekker det på faste frø, og at gennemsnittet stiger mindst 1,2 gange pr. trin.
 
@@ -32,7 +32,7 @@ Motoren laver flere kandidater (`candidates`) og beholder den med mest søgearbe
 
 ## Ord, der ikke må stå på arket
 
-Fyldbogstaverne er tilfældige, så de kan stave grimme ord. `src/blocklist.ts` har en kort liste pr. sprog med bandeord, sex, skældsord og vold, ofte som korte stammer. Hvert ark tjekkes mod listerne for **alle** sprog, i alle otte retninger, så et dansk ark heller ikke staver et engelsk ord. Et fund, der ligger helt inde i et af de rigtige ord og langs ordets egen retning, er tilladt. Ellers kunne GRAPE aldrig være med. Andre fund får nye fyldbogstaver, op til 40 runder. Lykkes det ikke, kasseres kandidaten. `test/blocklist.test.ts` tjekker alle retningerne, undtagelsen og at et alfabet, der næsten kun kan stave grimme ord, stadig bliver repareret.
+Fyldbogstaverne er tilfældige, så de kan stave grimme ord. `src/blocklist.ts` har en liste pr. sprog (46 danske og 84 engelske stammer). Listerne dækker bandeord, grove ord for kroppen, sex og toilettet, etniske skældsord, skældsord om handicap og andre nedsættende ord samt vold. De er korte stammer, så én stamme fanger de længere former. Et ord, som en anden stamme allerede fanger, er udeladt, og intet ord står på begge lister. Hvert ark tjekkes mod listerne for **alle** sprog, i alle otte retninger, så et dansk ark heller ikke staver et engelsk ord. Et fund, der ligger helt inde i et af de rigtige ord og langs ordets egen retning, er tilladt. Ellers kunne GRAPE aldrig være med. Andre fund får nye fyldbogstaver, op til 40 runder. Lykkes det ikke, kasseres kandidaten. Et nyt ord på listerne ændrer alle ark, hvor en af kandidaterne stavede det. Listerne skal derfor ligge fast, før koder deles. `test/blocklist.test.ts` tjekker, at hvert ord på begge lister findes i alle otte retninger, at ingen stamme dækker en anden, undtagelsen og at et alfabet, der næsten kun kan stave grimme ord, stadig bliver repareret.
 
 ## Ordlister
 
