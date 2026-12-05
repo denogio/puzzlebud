@@ -24,13 +24,16 @@ Motoren måler hele turen: fra indgangen forbi alle tingene, i den korteste ræk
 
 ## Filer
 
+- `tool.json`: navn, niveauer og sidens tekster
 - `src/engine.js`: motoren (ren JS, testet)
 - `src/levels.js`: niveauerne
-- `src/code.js`: arkkoden
-- `src/sheet.js`: tegner A4-arket
+- `src/code.js`: arkkoden (bygget på `packages/core/src/code.js`)
+- `src/sheet.js`: labyrinten, start, udgange og opgaven inde i det fælles A4-ark
 - `src/art.js`, `src/themes.js`: dyr, gemmesteder og historier
-- `src/app.js`: skærmen
-- `test/engine.test.js`: `npm test`
+- `src/app.js`: definitionen til `startTool()` og legen på skærmen (tegn vejen)
+- `test/`: `npm test`. `regression.test.js` låser motorens output og tegningen for faste koder (`test/fixtures/regression.json`)
+
+Siden, indstillingerne, print, PDF, PNG og URL-tilstanden kommer fra `packages/core`.
 - `legacy/`: den oprindelige Eventyrlabyrint, til sammenligning
 
 ## URL

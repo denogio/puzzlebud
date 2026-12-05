@@ -1,0 +1,146 @@
+// The A4 sheet every PuzzleBud tool prints: header with the title and a name
+// line, footer with the sheet code and the address, and the body in between,
+// which the tool draws. One function draws it for the screen, the printer,
+// the PNG and the PDF, so what you see is what prints.
+//
+// Everything is laid out in sheet units of 0.1 mm (2970 x 2100 landscape)
+// and scaled to the target canvas, so a 300 dpi print and a phone preview
+// share one layout. No DOM: the canvas context is passed in, so Node tests
+// can draw with a recording stand-in.
+
+export const A4_MM = { w: 297, h: 210 }; // landscape; portrait swaps them
+export const SHEET = { w: A4_MM.w * 10, h: A4_MM.h * 10 }; // sheet units, 0.1 mm
+export const PRINT_DPI = 300;
+export const PRINT_PX = { w: 3508, h: 2480 }; // A4 at 300 dpi
+export const SITE = 'puzzlebud.hojgaard.workers.dev';
+
+// The frame's measures, in sheet units.
+export const MARGIN = 110;
+const HEAD_RULE = 196; // header rule below the top margin
+const FOOT_H = 200; // footer height above the bottom margin
+const NAME_W = 720; // the name line, top right
+
+export function font(weight, size, family) {
+  return `${weight} ${Math.round(size * 100) / 100}px ${family}`;
+}
+
+// Shrinks a font until the text fits the width; returns the size used.
+export function fitText(c, text, weight, size, family, maxW) {
+  let s = size;
+  c.font = font(weight, s, family);
+  while (s > size * 0.55 && c.measureText(text).width > maxW) {
+    s *= 0.94;
+    c.font = font(weight, s, family);
+  }
+  return s;
+}
+
+// A filled and/or ruled rectangle; the rule sits inside the box.
+export function box(c, x, y, w, h, fill, stroke, lw) {
+  if (fill) { c.fillStyle = fill; c.fillRect(x, y, w, h); }
+  if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.strokeRect(x + lw / 2, y + lw / 2, w - lw, h - lw); }
+}
+
+/**
+ * Draws a whole sheet and returns what `draw.body` returned.
+ *
+ * c, width, height  canvas context and its size in pixels (A4 proportions)
+ * sheet: {
+ *   pal       colours and faces read from the design tokens:
+ *             { sheet, ink, muted, solution, display, body, ... }
+ *   title     the big line top left (set in capitals)
+ *   subtitle  the line under it
+ *   info      the small line top right, under the name line (level, age)
+ *   code      the sheet code, printed in the footer
+ *   facit     true: a FACIT mark replaces the name line
+ * }
+ * draw: {
+ *   body(f)    draws the puzzle; f is the frame below
+ *   footer(f)  draws the left of the footer (the task, a legend)
+ * }
+ * f: { c, width, height, u, U, m, innerW, headRule, footTop, fy,
+ *      top, bottom } where U(v) turns sheet units into pixels, top and
+ *      bottom bound the body, fy is the footer's first baseline.
+ */
+export function drawSheetFrame(c, width, height, sheet, draw) {
+  const { pal } = sheet;
+  const u = width / SHEET.w;
+  const U = (v) => v * u;
+
+  c.save();
+  c.textBaseline = 'alphabetic';
+  c.lineJoin = 'miter';
+  c.fillStyle = pal.sheet;
+  c.fillRect(0, 0, width, height);
+
+  const m = U(MARGIN);
+  const innerW = width - 2 * m;
+
+  // ---------------------------------------------------------------- header
+  const headTop = m;
+  const nameW = U(NAME_W);
+  const title = sheet.title.toUpperCase();
+  c.fillStyle = pal.ink;
+  c.textAlign = 'left';
+  fitText(c, title, 700, U(88), pal.display, innerW - nameW - U(80));
+  c.fillText(title, m, headTop + U(78));
+
+  c.fillStyle = pal.muted;
+  fitText(c, sheet.subtitle, 400, U(36), pal.body, innerW - nameW - U(80));
+  c.fillText(sheet.subtitle, m, headTop + U(150));
+
+  // Name line, or the facit mark on a solution sheet.
+  const nameX = width - m - nameW;
+  if (sheet.facit) {
+    box(c, nameX + nameW - U(300), headTop + U(14), U(300), U(84), pal.solution, null, 0);
+    c.fillStyle = pal.sheet;
+    c.textAlign = 'center';
+    c.font = font(700, U(52), pal.display);
+    c.fillText('FACIT', nameX + nameW - U(150), headTop + U(76));
+  } else {
+    c.fillStyle = pal.ink;
+    c.textAlign = 'left';
+    c.font = font(600, U(34), pal.body);
+    c.fillText('Navn', nameX, headTop + U(78));
+    c.strokeStyle = pal.ink;
+    c.lineWidth = U(3);
+    c.beginPath();
+    c.moveTo(nameX + U(110), headTop + U(80));
+    c.lineTo(width - m, headTop + U(80));
+    c.stroke();
+  }
+  c.fillStyle = pal.muted;
+  c.textAlign = 'right';
+  c.font = font(600, U(32), pal.body);
+  c.fillText(sheet.info, width - m, headTop + U(150));
+
+  const headRule = headTop + U(HEAD_RULE);
+  c.fillStyle = pal.ink;
+  c.fillRect(m, headRule, innerW, U(5));
+
+  // ---------------------------------------------------------------- footer rule
+  const footH = U(FOOT_H);
+  const footTop = height - m - footH;
+  c.fillRect(m, footTop, innerW, U(3));
+
+  const f = {
+    c, width, height, u, U, m, innerW, headRule, footTop,
+    top: headRule + U(70), bottom: footTop - U(60), fy: footTop + U(84)
+  };
+
+  // ---------------------------------------------------------------- body and task
+  const out = draw.body ? draw.body(f) : undefined;
+  if (draw.footer) draw.footer(f);
+
+  // ---------------------------------------------------------------- code and address
+  c.textAlign = 'right';
+  c.fillStyle = pal.ink;
+  c.font = font(600, U(30), pal.body);
+  c.fillText(`Ark ${sheet.code}`, width - m, f.fy);
+  c.fillStyle = pal.muted;
+  c.font = font(400, U(26), pal.body);
+  c.fillText(SITE, width - m, f.fy + U(58));
+
+  c.restore();
+  return out;
+}

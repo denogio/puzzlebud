@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <link rel="icon" href="{{icon}}">
+  {{styles}}
+</head>
+<body>
+  <header class="bar">
+    <div class="bar__inner container">
+      <a class="wordmark" href="./" aria-label="{{name}}, forsiden">{{name}}</a>
+      <p class="bar__by">{{tagline}}</p>
+      <div class="bar__actions">
+        <button class="btn btn--primary" type="button" id="printBtn">Print arket</button>
+        <button class="btn" type="button" id="pdfBtn">Hent PDF</button>
+        <button class="btn" type="button" id="pngBtn">Hent billede</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="desk container">
+    <section class="stage" aria-labelledby="stageTitle">
+      <h1 class="visually-hidden" id="stageTitle">{{sheetName}}</h1>
+      <div class="tools" id="tools">
+        <button class="btn" type="button" id="newBtn">{{newLabel}}</button>
+        <button class="btn" type="button" id="solveBtn" aria-pressed="false">Vis løsning</button>
+        <p class="status" id="status" role="status">{{intro}}</p>
+      </div>
+      <div class="frame" id="frame">
+        <canvas id="sheet" tabindex="0" role="application" aria-label="{{canvasLabel}}" aria-describedby="status"></canvas>
+        <noscript><p class="noscript">{{noscript}}</p></noscript>
+      </div>
+    </section>
+
+    <dl class="ledger" id="ledger" aria-label="Målt på dette ark"></dl>
+
+    <aside class="rail" aria-label="Indstillinger for arket">
+      <form id="controls" class="sheetform">
+        <fieldset class="group">
+          <legend>Sværhedsgrad</legend>
+          <div class="levels" id="levels"></div>
+        </fieldset>
+
+        <fieldset class="group" id="onSheet">
+          <legend>På arket</legend>
+          <label class="check check--facit" id="facitCheck"><input type="checkbox" id="facitToggle"> <span>Print med facit</span></label>
+        </fieldset>
+
+        <div class="group">
+          <label class="group__label" for="code">Arkkode</label>
+          <div class="code">
+            <input class="input" id="code" name="code" autocomplete="off" spellcheck="false" maxlength="8" inputmode="text" aria-describedby="codeHelp">
+            <button class="btn" type="submit" id="codeBtn">Hent</button>
+          </div>
+          <p class="help" id="codeHelp">Står nederst på arket. Samme kode giver samme ark og samme facit.</p>
+        </div>
+      </form>
+    </aside>
+  </main>
+
+  <canvas id="printSheet" class="print-sheet" aria-hidden="true"></canvas>
+  {{script}}
+</body>
+</html>
