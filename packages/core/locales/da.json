@@ -23,6 +23,7 @@
     "codeLoaded": "Ark {code} er hentet.",
     "pdfDone": "PDF hentet. A4 liggende, klar til print.",
     "pngDone": "Billedet er hentet i 300 dpi.",
+    "pngFailed": "Billedet kunne ikke laves. Prøv igen, eller hent arket som PDF.",
     "noscript": "{name} tegner arkene i browseren. Slå JavaScript til for at lave et ark."
   },
   "frame": {

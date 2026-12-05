@@ -394,14 +394,26 @@ export function startTool<S extends SheetBase, P, Layout = unknown>(def: ToolDef
     app.say(app.t('core.pdfDone'));
   }
 
+  // toBlob answers later, in a callback: an error there (no blob when the
+  // browser runs out of memory for the 300 dpi canvas, a failed read) would
+  // be lost, so every way of failing ends in a short message.
   function exportPng() {
     if (!app.puzzle) return;
-    printCanvas().toBlob(async (blob) => {
-      if (!blob) return;
-      const png = pngWithDpi(new Uint8Array(await blob.arrayBuffer()), PRINT_DPI);
-      download(new Blob([png as BlobPart], { type: 'image/png' }), fileName('png'));
-      app.say(app.t('core.pngDone'));
-    }, 'image/png');
+    const failed = () => app.say(app.t('core.pngFailed'));
+    try {
+      printCanvas().toBlob(async (blob) => {
+        try {
+          if (!blob) { failed(); return; }
+          const png = pngWithDpi(new Uint8Array(await blob.arrayBuffer()), PRINT_DPI);
+          download(new Blob([png as BlobPart], { type: 'image/png' }), fileName('png'));
+          app.say(app.t('core.pngDone'));
+        } catch {
+          failed();
+        }
+      }, 'image/png');
+    } catch {
+      failed();
+    }
   }
 
   // ---------------------------------------------------------------- wiring
