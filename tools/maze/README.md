@@ -64,10 +64,13 @@ Motoren måler også hele turen: fra indgangen forbi alle tingene, i den kortest
 - `src/levels.ts`: niveauerne
 - `src/code.ts`: arkkoden (bygget på `packages/core/src/code.ts`)
 - `src/sheet.ts`: labyrinten, start, udgange eller hjemmet, og opgaven inde i det fælles A4-ark
-- `src/art.ts`: tegningerne af dyr, gemmesteder og ting
+- `src/art.ts`: tegningerne af gemmesteder og ting, og `drawAnimal(c, type, cx, cy, size, isBaby?)`, der tegner dyret centreret i en boks på `size` (ungen i 78 %)
+- `art/animals/*.svg`: dyretegningerne, ét voksent dyr (`fox.svg`) og én unge (`fox-baby.svg`) pr. historie, 28 i alt. Sort streg, hvid silhuet, viewBox 0 0 100 100
+- `src/animals.ts`: SVG-filerne som tekst, så build lægger dem ind i HTML-filen. Filen er genereret og må ikke rettes i hånden: ret SVG-filen og kør `node tools/maze/scripts/animals.ts`. Testen fejler, hvis de to ikke er ens
+- `src/svg.ts`: læser dyretegningerne og tegner dem som vektor-stier på canvas (se `docs/DECISIONS.md`, nr. 8). Den forstår kun `<g>`, `<path>` med M, L, C og Z, `<circle>`, `<ellipse>` og `<line>` og fejler på alt andet
 - `src/themes.ts`: hvilke gemmesteder og ting hvert dyr har (`STORIES`), og `animalFor(key, t)`, der henter ordene på det valgte sprog
 - `src/app.ts`: definitionen til `startTool()` og legen på skærmen (tegn vejen)
-- `test/`: `npm test`. `regression.test.ts` låser motorens output og tegningen for faste koder (`test/fixtures/regression.json`) og viser, at sproget ikke flytter noget på arket. `locales.test.ts` tjekker, at begge sprog har alle niveauer og historier, og at de danske ord er de samme som før. `test/fixtures/pr3-hardness.json` er sværheden for Ekspert og Mester, før målet kom i midten, og `test/fixtures/pr4-hardness.json` er sværheden efter PR #4 målt med de gamle strategier. Testen kræver, at de nye ark er mindst lige så svære
+- `test/`: `npm test`. `regression.test.ts` låser motorens output og tegningen for faste koder (`test/fixtures/regression.json`) og viser, at sproget ikke flytter noget på arket. Regressionstesten har også et fingeraftryk af arket med dyret skåret ned til placering og størrelse (`worksheetBare`, `facitBare`), skrevet med koden fra før de nye dyretegninger. Det viser, at tegningerne kun skiftede dyret. `art.test.ts` tjekker, at alle 28 tegninger findes, læses og tegnes inden for deres boks, og at der ikke er tegninger af ukendte dyr. `locales.test.ts` tjekker, at begge sprog har alle niveauer og historier, og at de danske ord er de samme som før. `test/fixtures/pr3-hardness.json` er sværheden for Ekspert og Mester, før målet kom i midten, og `test/fixtures/pr4-hardness.json` er sværheden efter PR #4 målt med de gamle strategier. Testen kræver, at de nye ark er mindst lige så svære
 
 Siden, indstillingerne, print, PDF, PNG og URL-tilstanden kommer fra `packages/core`.
 - `legacy/`: den oprindelige Eventyrlabyrint, til sammenligning. Den er uden for build, test og typetjek

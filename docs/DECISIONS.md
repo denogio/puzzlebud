@@ -45,3 +45,9 @@ Arkkoden for `word-search` gemmer niveau (3 bit), tema (3 bit), ordenes sprog (2
 Ordlisterne ligger i værktøjets locale-filer (`words.<tema>`), og fyldet tjekkes mod en liste af grimme ord for alle sprog, ikke kun arkets eget.
 
 **Hvorfor:** i labyrinten er sproget kun ord på arket (afsnit 4). I en ordsøgning er ordene selve opgaven, så samme kode på et andet sprog ville være et andet ark. Derfor hører ordenes sprog til i koden. Det følger også, at en ændret ordliste ændrer de ark, der bruger den. Ordlisterne skal derfor godkendes, før de tages i brug, og ændres derefter kun med vilje.
+
+## 8. Dyretegningerne tegnes som vektor-stier på canvas (2026-12-05)
+
+Labyrintens 14 dyr og deres unger er SVG-filer i `tools/maze/art/animals/` (`<id>.svg` og `<id>-baby.svg`, viewBox 0 0 100 100). Build lægger dem ind i den ene HTML-fil via det genererede modul `tools/maze/src/animals.ts`. `tools/maze/src/svg.ts` læser dem og tegner dem direkte på arkets canvas med `moveTo`, `lineTo`, `bezierCurveTo`, `arc` og `ellipse`, i samme kald som resten af arket. Vi bruger hverken `Image` fra en data-URL eller `Path2D`.
+
+**Hvorfor:** et billede fra en SVG data-URL indlæses asynkront. Arket, print, PNG og PDF tegnes synkront, så dyret kan mangle, hvis billedet ikke er klar. Nogle browsere har også markeret canvas som "tainted" efter en SVG, og så fejler `toBlob` og `toDataURL` (PNG og PDF). Et billede bliver desuden rasteriseret i én størrelse. Vektor-stier tegnes i arkets egen opløsning, så tegningen er lige skarp på skærm, i print og i PNG/PDF i 300 dpi. Frem for `Path2D` bruger vi almindelige canvas-kald, fordi testene kan optage dem i Node (uden browser). Derfor kan regressionstesten låse tegningen og vise, at alt andet på arket er uændret. Læseren kender kun det, tegningerne bruger, og fejler på alt andet. En ny tegning, der kræver mere, bliver derfor fanget af testene i stedet for at blive tegnet forkert.
