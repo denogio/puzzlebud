@@ -37,3 +37,11 @@ Kun syntaks, der kan slettes (`erasableSyntaxOnly`: ingen enums, namespaces elle
 Det vælges i fase 4, og Astro er første kandidat. Intet nu må binde os til andet end locale-filerne i JSON.
 
 **Hvorfor:** forsiden er ikke bygget endnu. Værktøjerne skal kunne bruges af ethvert framework, og det eneste, de deler, er `tool.json` og JSON-teksterne.
+
+## 7. Ordsøgningens kode bærer tema og ordenes sprog (2026-12-05)
+
+Arkkoden for `word-search` gemmer niveau (3 bit), tema (3 bit), ordenes sprog (2 bit) og frø (22 bit). Koden alene genskaber altså præcis det samme ark, med de samme ord på det samme sprog. Sidens sprog (`lang` i linket og i sidefoden) styrer kun overskrifter, knapper og opgavetekst. Vælger man et andet sprog i sprogvælgeren, følger ordene med: arket bliver lavet igen på det sprog, med samme niveau, tema og frø, og får en ny kode. Et link, der nævner et sprog, beholder de ord, koden blev lavet med.
+
+Ordlisterne ligger i værktøjets locale-filer (`words.<tema>`), og fyldet tjekkes mod en liste af grimme ord for alle sprog, ikke kun arkets eget.
+
+**Hvorfor:** i labyrinten er sproget kun ord på arket (afsnit 4). I en ordsøgning er ordene selve opgaven, så samme kode på et andet sprog ville være et andet ark. Derfor hører ordenes sprog til i koden. Det følger også, at en ændret ordliste ændrer de ark, der bruger den. Ordlisterne skal derfor godkendes, før de tages i brug, og ændres derefter kun med vilje.

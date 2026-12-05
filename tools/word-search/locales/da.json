@@ -1,0 +1,77 @@
+{
+  "tool": {
+    "name": "Ordjagt"
+  },
+  "page": {
+    "title": "Ordjagt: ordsøgning til print",
+    "description": "Lav en ordsøgning til print i fem sværhedsgrader, fra Let til Ekspert. Dyr, mad og natur på dansk eller engelsk. Gratis, A4, med facit.",
+    "tagline": "en ordsøgning til print, fra PuzzleBud",
+    "sheetName": "Ordsøgningen",
+    "newSheet": "Ny ordsøgning",
+    "canvasLabel": "Ordsøgningen. Træk fra det første til det sidste bogstav i et ord for at sætte ring om det."
+  },
+  "level": {
+    "easy": "Let",
+    "medium": "Mellem",
+    "hard": "Svær",
+    "very-hard": "Meget svær",
+    "expert": "Ekspert"
+  },
+  "option": {
+    "theme": "Tema",
+    "wordLang": "Ordenes sprog"
+  },
+  "theme": {
+    "animals": "Dyr",
+    "food": "Mad og frugt",
+    "nature": "Natur og årstider"
+  },
+  "wordLang": {
+    "da": "Dansk",
+    "en": "Engelsk"
+  },
+  "stat": {
+    "work": "Søgearbejde",
+    "words": "Ord at finde",
+    "falseStarts": "Falske starter"
+  },
+  "play": {
+    "intro": "Træk fra det første til det sidste bogstav i et ord for at sætte ring om det.",
+    "found": {
+      "one": "Fundet: {word}! {count} ord tilbage.",
+      "other": "Fundet: {word}! {count} ord tilbage."
+    },
+    "allFound": "Du fandt alle {count} ord. Flot!",
+    "already": "{word} har du allerede fundet.",
+    "miss": "Det er ikke et af ordene. Prøv igen."
+  },
+  "sheet": {
+    "title": {
+      "animals": "Find dyrene",
+      "food": "Find maden",
+      "nature": "Find ordene fra naturen"
+    },
+    "find": {
+      "one": "Find {count} ord i gitteret.",
+      "other": "Find {count} ord i gitteret."
+    },
+    "dirs": {
+      "straight": "Ordene står vandret og lodret.",
+      "slanting": "Ordene står vandret, lodret og på skrå.",
+      "all": "Ordene står i alle retninger, også baglæns."
+    },
+    "list": "Ordene",
+    "task": "Sæt ring om ordene, og sæt kryds ved dem på listen.",
+    "solution": "Facit: alle {count} ord har en ring.",
+    "about": {
+      "da": "Tema: {theme}. Ordene er på dansk.",
+      "en": "Tema: {theme}. Ordene er på engelsk."
+    }
+  },
+  "words": {
+    "alphabet": "abcdefghijklmnopqrstuvwxyzæøå",
+    "animals": "hund kat hest gris får ged and høne ræv mus ugle bjørn ulv løve tiger abe zebra giraf elefant krokodille slange frø fisk haj hval sæl kanin egern pindsvin sommerfugl myre snegl pingvin papegøje delfin hamster kænguru flodhest hjort mariehøne",
+    "food": "æble pære banan appelsin citron jordbær kirsebær blomme vindrue melon ananas kiwi mango gulerod kartoffel agurk tomat ært majs løg brød ost smør mælk suppe pizza pasta ris grød pandekage kage honning saft pølse frikadelle rosin",
+    "nature": "sol regn sne vind sky skov træ blad blomst græs sten hav strand bølge bjerg mark eng bæk frost forår sommer efterår vinter regnbue måne stjerne torden lyn tåge kogle agern kastanje svamp mos rose tulipan mælkebøtte høst"
+  }
+}

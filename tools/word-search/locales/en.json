@@ -1,0 +1,77 @@
+{
+  "tool": {
+    "name": "Word Hunt"
+  },
+  "page": {
+    "title": "Word Hunt: printable word searches",
+    "description": "Make a printable word search in five levels, from Easy to Expert. Animals, food and nature in English or Danish. Free, A4, with a solution sheet.",
+    "tagline": "a printable word search from PuzzleBud",
+    "sheetName": "The word search",
+    "newSheet": "New word search",
+    "canvasLabel": "The word search. Drag from the first to the last letter of a word to put a ring around it."
+  },
+  "level": {
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard",
+    "very-hard": "Very hard",
+    "expert": "Expert"
+  },
+  "option": {
+    "theme": "Theme",
+    "wordLang": "Language of the words"
+  },
+  "theme": {
+    "animals": "Animals",
+    "food": "Food and fruit",
+    "nature": "Nature and seasons"
+  },
+  "wordLang": {
+    "da": "Danish",
+    "en": "English"
+  },
+  "stat": {
+    "work": "Search work",
+    "words": "Words to find",
+    "falseStarts": "False starts"
+  },
+  "play": {
+    "intro": "Drag from the first to the last letter of a word to put a ring around it.",
+    "found": {
+      "one": "Found: {word}! {count} word to go.",
+      "other": "Found: {word}! {count} words to go."
+    },
+    "allFound": "You found all {count} words. Well done!",
+    "already": "You have already found {word}.",
+    "miss": "That is not one of the words. Try again."
+  },
+  "sheet": {
+    "title": {
+      "animals": "Find the animals",
+      "food": "Find the food",
+      "nature": "Find the nature words"
+    },
+    "find": {
+      "one": "Find {count} word in the grid.",
+      "other": "Find {count} words in the grid."
+    },
+    "dirs": {
+      "straight": "The words go across and down.",
+      "slanting": "The words go across, down and on a slant.",
+      "all": "The words go every way, backwards too."
+    },
+    "list": "The words",
+    "task": "Put a ring around each word and tick it on the list.",
+    "solution": "Solution: all {count} words have a ring.",
+    "about": {
+      "da": "Theme: {theme}. The words are in Danish.",
+      "en": "Theme: {theme}. The words are in English."
+    }
+  },
+  "words": {
+    "alphabet": "abcdefghijklmnopqrstuvwxyz",
+    "animals": "dog cat horse pig sheep goat duck hen fox mouse owl bear wolf lion tiger monkey zebra giraffe elephant crocodile snake frog fish shark whale seal rabbit squirrel hedgehog butterfly bee ant snail penguin parrot dolphin hamster kangaroo deer ladybird",
+    "food": "apple pear banana orange lemon strawberry cherry plum grape melon pineapple kiwi mango carrot potato cucumber tomato pea corn onion bread cheese butter milk egg soup pizza pasta rice pancake cake honey juice sausage raisin",
+    "nature": "sun rain snow wind cloud forest tree leaf flower stone lake sea beach wave mountain field river hill sand frost spring summer autumn winter rainbow moon star thunder storm fog acorn chestnut mushroom moss rose tulip daisy harvest"
+  }
+}
