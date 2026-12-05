@@ -23,6 +23,9 @@ Opdateres efter hver milepæl.
 - [x] Opfølgning på review af PR #4: `hardness()` måler også baglæns fra hjemmets dør på Ekspert og Mester. Arkene fra PR #4 faldt da til 562 og 849. Ekspert har nu `newest` 1,0 og 48 kandidater, Mester 58 × 33 og 96 kandidater, og de ligger på 884 og 1187 målt med alle strategier. Let til Meget svær er uændrede. Mester laves på ca. 0,34 s i Chromium (ca. 1,4 s med 4× CPU-throttling). PNG-eksporten viser en fejlbesked, hvis billedet ikke kan laves
 - [x] Review af PR #6: `hardness()` måler også hånden på væggen fra hjemmets dør (begge hænder, bedste startretning). Den nåede indgangen på nogle ark og var nemmere end motorens tal. Ekspert har nu 64 kandidater og ligger på 879, Mester på 1180 (24 ark). Let til Meget svær er uændrede
 - [x] Aldersangivelser fjernet: niveauerne har kun navne
+- [x] PR #6 (hånden på væggen og baglæns fra hjemmets dør måles, Mester 58 × 33 med 4,1 mm celler, fejlbesked ved PNG) er merget og deployet på https://puzzlebud.hojgaard.workers.dev (version 63abcc00)
+- [ ] PR #8 (åben): nye dyretegninger i labyrinten, SVG fra Antigravity
+- [ ] Opfølgning (kan vente): `backEdge`/`backward` i `hardness()` bør tage den nemmeste af to varianter, med og uden blik 3 felter frem. Det værste ark er M3HQFJ
 - [ ] Ny printtest med Ekspert og Mester, nu med målet i midten
 - [ ] Test af print på en rigtig printer i sort-hvid
 
@@ -54,19 +57,19 @@ Ejerens beslutninger fra 2026-12-05 står i `docs/DECISIONS.md`.
 - [x] TypeScript (kun syntaks, Node kan slette) i core, scripts, labyrinten og tests. `typescript` 6.0.3 er eneste devDependency, og `npm test` typetjekker med `strict`
 - [x] "Sådan laver du et nyt værktøj" omskrevet til TypeScript og locales, med eksemplet `packages/core/test/fixtures/counting`
 - [ ] Ejeren godkender de engelske børnetekster
-- [ ] Deploy (ikke en del af fasen)
+- [x] Deployet sammen med PR #6 (version 63abcc00)
 
 ## Fase 3: flere værktøjer
 
 I denne rækkefølge, hvert i sin egen `tools/<id>/`:
 
-1. Find ord (`word-search`)
-2. Prik til prik (`dot-to-dot`)
-3. Krydsord (`crossword`)
-4. Find fem fejl (`spot-the-difference`)
+1. [x] Ordjagt / Word Hunt (`word-search`), PR #7: fem niveauer (Let, Mellem, Svær, Meget svær, Ekspert), temaerne Dyr, Mad og frugt og Natur og årstider på dansk og engelsk, æ, ø og å, sortlister for fyldet, facit, print, PDF og PNG. Deployet på `/word-search/` (version 78032af7)
+2. [ ] Prik til prik (`dot-to-dot`) (næste)
+3. [ ] Krydsord (`crossword`)
+4. [ ] Find fem fejl (`spot-the-difference`)
 
 Et værktøj er færdigt, når det har en motor med tests, mindst tre niveauer, print, PDF og facit, en `tool.json`, tekster på dansk og engelsk (`locales/`), en README og en opdateret status i `docs/PUZZLES.md`.
 
 ## Fase 4: hjemmesiden
 
-`web/` bliver forsiden, der viser værktøjerne ud fra deres `tool.json` og locale-filer. Frameworket vælges her, og Astro er første kandidat (beslutning 6 i `docs/DECISIONS.md`). Indtil da er forsiden labyrinten.
+`web/` bliver forsiden, der viser værktøjerne ud fra deres `tool.json` og locale-filer. Frameworket vælges her, og Astro er første kandidat (beslutning 6 i `docs/DECISIONS.md`). Indtil da er forsiden `/` labyrinten, og den linker ikke til Ordjagt. Ordjagt nås kun via `/word-search/`.
