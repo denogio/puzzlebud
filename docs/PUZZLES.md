@@ -1,0 +1,32 @@
+# Katalog over opgavetyper
+
+Status: **klar**, **i gang**, **planlagt** eller **idé**. Navnet i parentes er værktøjets arbejdsnavn.
+
+| Opgave | Værktøj | Status | Hvad gør den sværere |
+|---|---|---|---|
+| Labyrint | Smutvej | klar | større gitter, flere udgange, flere valg, dybere blindgyder, løkker, ting i sidegange |
+| Find ord (ordsøgning) | | planlagt | større gitter, ord baglæns og på skrå, flere ord, lokkeord |
+| Prik til prik | | planlagt | flere prikker, tal over 20, tællen i spring (2, 5, 10), bogstaver |
+| Krydsord | | planlagt | billedledetråde for de mindste, ordledetråde senere, større gitter |
+| Find fem fejl | | planlagt | mindre forskelle, flere forskelle, forskelle i farve og form |
+
+## Flere forslag
+
+| Opgave | Til hvem | Idé |
+|---|---|---|
+| Sudoku for børn | 5 år og op | 4×4 med figurer, så 6×6 og 9×9 med tal |
+| Find makkeren | 3 til 5 år | træk en streg mellem ting, der hører sammen |
+| Skyggespil | 3 til 6 år | find den skygge, der passer til figuren |
+| Mal efter tal | 4 til 8 år | felter med tal, en farvenøgle, en figur der kommer frem |
+| Mønstre | 4 til 7 år | hvad kommer der næst i rækken af figurer |
+| Tælleark | 3 til 6 år | tæl tingene og sæt ring om tallet |
+| Talrækker | 6 til 10 år | find reglen og skriv det næste tal |
+| Rebus | 7 år og op | billeder og bogstaver, der danner et ord |
+| Hemmelig kode | 7 år og op | bogstaver byttet med figurer, find beskeden |
+| Nonogram (billedgåde) | 8 år og op | sorte felter ud fra tal i kanten, et billede kommer frem |
+| Spor efter | 3 til 5 år | prikkede linjer og bogstaver, der skal tegnes efter |
+| Spejltegning | 5 til 9 år | tegn den anden halvdel af en figur |
+| Ordstige | 8 år og op | skift ét bogstav ad gangen fra et ord til et andet |
+| Hvem passer ikke ind | 4 til 7 år | find den ene ting, der ikke hører til gruppen |
+
+Rækkefølgen for de næste værktøjer står i `docs/PLAN.md`.

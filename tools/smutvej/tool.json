@@ -1,0 +1,12 @@
+{
+  "key": "smutvej",
+  "name": "Smutvej",
+  "type": "labyrint",
+  "summary": "Labyrinter til print i fem sværhedsgrader, med ting at samle og facit.",
+  "ages": "4 år og op",
+  "levels": ["let", "mellem", "svaer", "meget-svaer", "ekspert"],
+  "formats": ["print", "pdf", "png"],
+  "facit": true,
+  "path": "/smutvej/",
+  "status": "klar"
+}

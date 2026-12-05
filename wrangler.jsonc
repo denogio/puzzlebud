@@ -1,0 +1,14 @@
+// Cloudflare Workers, static assets only: the built site in dist/site.
+// The account's workers.dev subdomain is "hojgaard", so this deploys to
+// https://puzzlebud.hojgaard.workers.dev
+//   npm run deploy   (builds, then `npx wrangler deploy`; log in once with `npx wrangler login`)
+{
+  "name": "puzzlebud",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist/site",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}

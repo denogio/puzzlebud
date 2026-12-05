@@ -1,0 +1,3172 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Skumringsskovens Eventyrlabyrint</title>
+  <style>
+    /* =========================================================
+       100% SELVSTÆNDIG CSS — INGEN EKSTERNE AFHÆNGIGHEDER
+       Eksplicitte farver så dark-mode WebViews aldrig bliver sorte
+       ========================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #f5f0e6 !important;
+      color: #1f2933 !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .app-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 10px 10px 28px 10px;
+    }
+
+    /* Header */
+    .hero-card {
+      background-color: #1b4332;
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(27, 67, 50, 0.18);
+      transition: background-color 0.25s ease;
+    }
+
+    .hero-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #f4a261;
+      margin: 0 0 4px 0;
+    }
+
+    .hero-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 22px;
+      line-height: 1.2;
+      margin: 0 0 6px 0;
+      color: #ffffff;
+    }
+
+    .hero-desc {
+      font-size: 13.5px;
+      margin: 0;
+      color: #e6f0eb;
+    }
+
+    /* Kontrolpanel */
+    .panel {
+      background-color: #ffffff;
+      border: 1px solid #ddd5c7;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(31, 41, 51, 0.05);
+    }
+
+    .controls-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1 1 170px;
+      min-width: 150px;
+    }
+
+    .control-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1b4332;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .select-input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1f2933;
+      background-color: #f8f6f1;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .select-input:focus {
+      outline: 2px solid #2d6a4f;
+      outline-offset: 1px;
+    }
+
+    .toggles-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #ece7dd;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background-color: #f4f7f5;
+      border: 1.5px solid #d5e2db;
+      color: #1b4332;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-pill.warm {
+      background-color: #fff7ed;
+      border-color: #fed7aa;
+      color: #9a3412;
+    }
+
+    .toggle-pill input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: #1b4332;
+      cursor: pointer;
+    }
+
+    .toggle-pill.warm input[type="checkbox"] {
+      accent-color: #c85a17;
+    }
+
+    /* Knaprækker */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background-color: #1b4332;
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background-color: #2d6a4f;
+    }
+
+    .btn-secondary {
+      background-color: #f4f7f5;
+      color: #1b4332;
+      border-color: #c7d6ce;
+    }
+    .btn-secondary:hover {
+      background-color: #e6f0eb;
+    }
+
+    .btn-warm {
+      background-color: #c85a17;
+      color: #ffffff;
+    }
+    .btn-warm:hover {
+      background-color: #b04c11;
+    }
+
+    .btn-outline-warm {
+      background-color: #fff7ed;
+      color: #9a3412;
+      border-color: #fdba74;
+    }
+    .btn-outline-warm:hover {
+      background-color: #ffedd5;
+    }
+
+    /* Status & Beskeder */
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 10px 14px;
+      background-color: #ffffff;
+      border: 1px solid #ddd5c7;
+      border-radius: 12px;
+      font-size: 13.5px;
+      color: #1f2933;
+    }
+
+    .clues-tracker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .clue-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background-color: #f1f5f9;
+      color: #64748b;
+      border: 1px solid #cbd5e1;
+    }
+
+    .clue-chip.found {
+      background-color: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
+
+    .banner {
+      display: none;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .banner.visible {
+      display: block;
+    }
+
+    .banner-victory {
+      background-color: #dcfce7;
+      color: #14532d;
+      border: 2px solid #22c55e;
+    }
+
+    .banner-info {
+      background-color: #e0f2fe;
+      color: #0c4a6e;
+      border: 1.5px solid #7dd3fc;
+    }
+
+    .banner-warn {
+      background-color: #fef3c7;
+      color: #78350f;
+      border: 1.5px solid #fcd34d;
+    }
+
+    /* Labyrint-canvas container */
+    .canvas-card {
+      background-color: #ffffff;
+      border: 2px solid #c9d6cf;
+      border-radius: 16px;
+      padding: 8px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 16px rgba(27, 67, 50, 0.08);
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      border-radius: 10px;
+      background-color: #fbfaf7;
+    }
+
+    #mazeCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: none;
+      cursor: crosshair;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .hint-text {
+      font-size: 12.5px;
+      color: #4b5563;
+      margin: 8px 4px 2px 4px;
+      text-align: center;
+    }
+
+    /* Eksport-sektion */
+    .export-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1b4332;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0 0 8px 0;
+    }
+
+    /* Fuldskærms-modal til printklar A4-side */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background-color: rgba(15, 23, 42, 0.86);
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 980px;
+      background-color: #ffffff;
+      color: #1f2933;
+      border-radius: 16px;
+      padding: 14px;
+      margin: auto;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1b4332;
+      margin: 0;
+    }
+
+    .modal-tip {
+      font-size: 12.5px;
+      color: #475569;
+      margin: 0 0 10px 0;
+    }
+
+    .modal-img-wrap {
+      width: 100%;
+      background-color: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 6px;
+      text-align: center;
+    }
+
+    #a4PreviewImg {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      background-color: #ffffff;
+    }
+
+    /* Skjult print-container (vises KUN ved @media print) */
+    #printOnlySheet {
+      display: none;
+    }
+
+    @media (min-width: 680px) {
+      .app-shell {
+        padding: 18px 20px 36px 20px;
+      }
+      .hero-title {
+        font-size: 28px;
+      }
+      .hero-desc {
+        font-size: 15px;
+      }
+    }
+
+    /* =========================================================
+       PRINT-STYLES: Skjul al UI og print KUN den skarpe A4-side
+       ========================================================= */
+    @page {
+      size: A4 landscape;
+      margin: 5mm;
+    }
+
+    @media print {
+      html, body {
+        background-color: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .app-shell,
+      .modal-backdrop {
+        display: none !important;
+      }
+      #printOnlySheet {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #printOnlyImg {
+        display: block !important;
+        width: 100% !important;
+        max-height: 200mm !important;
+        object-fit: contain !important;
+        margin: 0 auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top-header -->
+    <header class="hero-card" id="heroCard">
+      <p class="hero-kicker" id="heroKicker">Eventyr &amp; Labyrint</p>
+      <h1 class="hero-title" id="heroTitle">Eventyrlabyrint</h1>
+      <p class="hero-desc" id="storyText"></p>
+    </header>
+
+    <!-- Kontrolpanel -->
+    <section class="panel" aria-label="Indstillinger">
+      <div class="controls-grid">
+        <div class="control-group">
+          <label class="control-label" for="animalSelect">Vælg dyr (14 eventyr)</label>
+          <select id="animalSelect" class="select-input">
+            <option value="fox" selected>🦊 Ræveungen Birk (Skumringsskoven)</option>
+            <option value="cat">🐱 Kattekillingen Mille (Landsbyen)</option>
+            <option value="owl">🦉 Ugleungen Otto (Natteskoven)</option>
+            <option value="hedgehog">🦔 Pindsvineungen Prik (Efterårsskoven)</option>
+            <option value="squirrel">🐿️ Egernungen Nødde (Egetræet)</option>
+            <option value="wolf">🐺 Ulveungen Fenris (Fjeldet)</option>
+            <option value="otter">🦦 Odderungen Plask (Skovåen)</option>
+            <option value="rabbit">🐰 Kaninungen Nino (Blomsterengen)</option>
+            <option value="panda">🐼 Pandaungen Bao (Bambusskoven)</option>
+            <option value="koala">🐨 Koalaungen Koby (Eukalyptusskoven)</option>
+            <option value="lion">🦁 Løveungen Leo (Savannen)</option>
+            <option value="penguin">🐧 Pingvinungen Pip (Sydpolen)</option>
+            <option value="elephant">🐘 Elefantungen Elli (Regnskoven)</option>
+            <option value="sloth">🦥 Dovendyrsungen Bongo (Junglen)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="difficultySelect">Sværhedsgrad</label>
+          <select id="difficultySelect" class="select-input">
+            <option value="hard">Svær (31 × 21 • 4 udgange)</option>
+            <option value="veryHard" selected>Meget svær (41 × 27 • 5 udgange)</option>
+            <option value="expert">Ekspert – Mega svær (55 × 37 • 6 udgange)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="toggles-row">
+        <label class="toggle-pill">
+          <input type="checkbox" id="cluesToggle">
+          <span id="cluesToggleLabel">Skjulte spor på vejen (4 spor)</span>
+        </label>
+
+        <label class="toggle-pill warm">
+          <input type="checkbox" id="printSolutionToggle">
+          <span>Inkludér facit på print/PDF</span>
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="newMazeBtn" class="btn btn-primary">Ny labyrint</button>
+        <button type="button" id="resetPathBtn" class="btn btn-secondary">Nulstil spor</button>
+        <button type="button" id="toggleSolutionBtn" class="btn btn-outline-warm">Vis løsning</button>
+      </div>
+    </section>
+
+    <!-- Besked-bannere -->
+    <div id="victoryBanner" class="banner banner-victory" role="status"></div>
+    <div id="messageBanner" class="banner banner-info" role="status"></div>
+
+    <!-- Statuslinje -->
+    <div class="status-bar">
+      <div id="statusText"><strong>Tip:</strong> Træk med fingeren eller musen fra indgangen til venstre (eller brug piletaster / WASD).</div>
+      <div id="cluesTracker" class="clues-tracker" style="display: none;"></div>
+    </div>
+
+    <!-- Interaktiv labyrint-canvas -->
+    <section class="canvas-card" aria-label="Labyrint">
+      <div class="canvas-wrap">
+        <canvas id="mazeCanvas" width="1440" height="920"></canvas>
+      </div>
+      <p class="hint-text" id="mazeHintText">Kun ét af gemmestederne på den anden side har forbindelse hele vejen gennem labyrinten – de andre er dybe snydestier!</p>
+    </section>
+
+    <!-- Print & Eksport panel -->
+    <section class="panel" aria-label="Print og eksport">
+      <p class="export-title">Print &amp; Gem som A4-opgaveark</p>
+      <div class="btn-row" style="margin-top: 0;">
+        <button type="button" id="downloadPdfBtn" class="btn btn-warm">Download A4 PDF</button>
+        <button type="button" id="downloadPngBtn" class="btn btn-primary">Gem som PNG</button>
+        <button type="button" id="openA4ModalBtn" class="btn btn-secondary">Vis printklar A4-side</button>
+        <button type="button" id="printDirectBtn" class="btn btn-secondary">Print direkte</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Fuldskærms-modal til mobilvenlig A4-visning -->
+  <div id="a4Modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="modalTitle" class="modal-title">Printklar A4-side (liggende format)</h2>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" id="modalPrintBtn" class="btn btn-warm">Print denne side</button>
+          <button type="button" id="closeModalBtn" class="btn btn-secondary">Luk</button>
+        </div>
+      </div>
+      <p class="modal-tip">På mobil kan du zoome ind på billedet eller holde fingeren nede på arket for at gemme/dele det direkte.</p>
+      <div class="modal-img-wrap">
+        <img id="a4PreviewImg" alt="Printklar A4-labyrint">
+      </div>
+    </div>
+  </div>
+
+  <!-- Skjult container til ren @media print -->
+  <div id="printOnlySheet">
+    <img id="printOnlyImg" alt="Eventyrlabyrint A4">
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         DATA: 8 DYR MED DYNAMISKE DANSKE TEKSTER, GEMMESTEDER & SPOR
+         ========================================================= */
+      const EXIT_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+      const ANIMALS = {
+        fox: {
+          title: 'Skumringsskovens Eventyrlabyrint',
+          kicker: 'Skovens Mysterium',
+          themeBg: '#1b4332',
+          accent: '#c85a17',
+          wallColor: '#1b3b2b',
+          parent: 'Mor-ræv',
+          parentLower: 'mor-ræv',
+          child: 'Ræveungen Birk',
+          childName: 'Birk',
+          pronoun: 'ham',
+          story: 'Birk er blevet væk i Skumringsskoven! Hjælp mor-ræv med at finde den eneste rigtige vej til ham.',
+          spots: [
+            { name: 'Hul eg', type: 'oak' },
+            { name: 'Klippehule', type: 'cave' },
+            { name: 'Mosehøj', type: 'moss' },
+            { name: 'Grantykning', type: 'pine' },
+            { name: 'Rævegrav', type: 'burrow' },
+            { name: 'Bregnekrat', type: 'bush' }
+          ],
+          clues: [
+            { id: 'paw', label: 'Rævespor' },
+            { id: 'pinecone', label: 'Grankogle' },
+            { id: 'feather', label: 'Uglefjer' },
+            { id: 'berry', label: 'Skovbær' },
+            { id: 'leaf', label: 'Egeblad' }
+          ]
+        },
+        cat: {
+          title: 'Landsbyens Hemmelige Labyrint',
+          kicker: 'Landsbyens Eventyr',
+          themeBg: '#4a304d',
+          accent: '#d97706',
+          wallColor: '#3b243e',
+          parent: 'Mor-kat',
+          parentLower: 'mor-kat',
+          child: 'Kattekillingen Mille',
+          childName: 'Mille',
+          pronoun: 'hende',
+          story: 'Mille er listet væk i skumringen! Hjælp mor-kat med at finde den eneste rigtige vej til hende.',
+          spots: [
+            { name: 'Høloft', type: 'barn' },
+            { name: 'Haveskur', type: 'house' },
+            { name: 'Brændestabel', type: 'oak' },
+            { name: 'Drivhus', type: 'tent' },
+            { name: 'Bærbusk', type: 'bush' },
+            { name: 'Stentrappe', type: 'cave' }
+          ],
+          clues: [
+            { id: 'yarn', label: 'Garnnøgle' },
+            { id: 'paw', label: 'Potespor' },
+            { id: 'fish', label: 'Fiskeben' },
+            { id: 'feather', label: 'Fjer' },
+            { id: 'leaf', label: 'Haveblad' }
+          ]
+        },
+        owl: {
+          title: 'Natteskovens Stjernelabyrint',
+          kicker: 'Nattens Mysterium',
+          themeBg: '#1e293b',
+          accent: '#eab308',
+          wallColor: '#1e293b',
+          parent: 'Ugle-mor',
+          parentLower: 'ugle-mor',
+          child: 'Ugleungen Otto',
+          childName: 'Otto',
+          pronoun: 'ham',
+          story: 'Otto er fløjet vild mellem trætoppene! Hjælp ugle-mor med at finde den eneste rigtige vej til ham.',
+          spots: [
+            { name: 'Klokketårn', type: 'house' },
+            { name: 'Gammel eg', type: 'oak' },
+            { name: 'Uglebo', type: 'nest' },
+            { name: 'Måneklippe', type: 'cave' },
+            { name: 'Fyrretop', type: 'pine' },
+            { name: 'Mosestub', type: 'moss' }
+          ],
+          clues: [
+            { id: 'feather', label: 'Uglefjer' },
+            { id: 'star', label: 'Stjernestøv' },
+            { id: 'pinecone', label: 'Fyrrekogle' },
+            { id: 'acorn', label: 'Agern' },
+            { id: 'berry', label: 'Natbær' }
+          ]
+        },
+        hedgehog: {
+          title: 'Efterårsskovens Bladlabyrint',
+          kicker: 'Efterårets Eventyr',
+          themeBg: '#7c2d12',
+          accent: '#d97706',
+          wallColor: '#5c2410',
+          parent: 'Pindsvine-mor',
+          parentLower: 'pindsvine-mor',
+          child: 'Pindsvineungen Prik',
+          childName: 'Prik',
+          pronoun: 'ham',
+          story: 'Prik er trillet væk i skovbunden! Hjælp pindsvine-mor med at finde den eneste rigtige vej til ham.',
+          spots: [
+            { name: 'Bladbunke', type: 'moss' },
+            { name: 'Hul stamme', type: 'oak' },
+            { name: 'Kvasbunke', type: 'bush' },
+            { name: 'Æbletræ', type: 'pine' },
+            { name: 'Jordhule', type: 'burrow' },
+            { name: 'Stengærde', type: 'cave' }
+          ],
+          clues: [
+            { id: 'leaf', label: 'Ahornblad' },
+            { id: 'berry', label: 'Vildt æble' },
+            { id: 'acorn', label: 'Kastanje' },
+            { id: 'paw', label: 'Små spor' },
+            { id: 'pinecone', label: 'Kogle' }
+          ]
+        },
+        squirrel: {
+          title: 'Egetræets Nøddelabyrint',
+          kicker: 'Skovtoppens Eventyr',
+          themeBg: '#6b3e1e',
+          accent: '#15803d',
+          wallColor: '#4e2c14',
+          parent: 'Egern-mor',
+          parentLower: 'egern-mor',
+          child: 'Egernungen Nødde',
+          childName: 'Nødde',
+          pronoun: 'ham',
+          story: 'Nødde er hoppet væk på jagt efter nødder! Hjælp egern-mor med at finde den eneste rigtige vej til ham.',
+          spots: [
+            { name: 'Nøddehule', type: 'oak' },
+            { name: 'Kvistrede', type: 'nest' },
+            { name: 'Hasselbusk', type: 'bush' },
+            { name: 'Grantop', type: 'pine' },
+            { name: 'Trærod', type: 'burrow' },
+            { name: 'Mossten', type: 'moss' }
+          ],
+          clues: [
+            { id: 'acorn', label: 'Hasselnød' },
+            { id: 'pinecone', label: 'Grankogle' },
+            { id: 'leaf', label: 'Egeblad' },
+            { id: 'paw', label: 'Klospor' },
+            { id: 'berry', label: 'Brombær' }
+          ]
+        },
+        wolf: {
+          title: 'Fjeldets Sneklædte Labyrint',
+          kicker: 'Fjeldets Mysterium',
+          themeBg: '#2b3d4f',
+          accent: '#0284c7',
+          wallColor: '#1f2e3d',
+          parent: 'Ulve-mor',
+          parentLower: 'ulve-mor',
+          child: 'Ulveungen Fenris',
+          childName: 'Fenris',
+          pronoun: 'ham',
+          story: 'Fenris er faret vild i måneskinnet! Hjælp ulve-mor med at finde den eneste rigtige vej til ham.',
+          spots: [
+            { name: 'Isgrotte', type: 'cave' },
+            { name: 'Fjeldhule', type: 'burrow' },
+            { name: 'Snegran', type: 'pine' },
+            { name: 'Klippespalte', type: 'moss' },
+            { name: 'Vindfald', type: 'oak' },
+            { name: 'Fjeldhytte', type: 'house' }
+          ],
+          clues: [
+            { id: 'paw', label: 'Ulvespor' },
+            { id: 'star', label: 'Iskrystal' },
+            { id: 'pinecone', label: 'Fjeldkogle' },
+            { id: 'feather', label: 'Ravnefjer' },
+            { id: 'berry', label: 'Fjeld-bær' }
+          ]
+        },
+        otter: {
+          title: 'Skovåens Snoede Labyrint',
+          kicker: 'Åens Eventyr',
+          themeBg: '#134e4a',
+          accent: '#0d9488',
+          wallColor: '#113e3b',
+          parent: 'Odder-mor',
+          parentLower: 'odder-mor',
+          child: 'Odderungen Plask',
+          childName: 'Plask',
+          pronoun: 'ham',
+          story: 'Plask er svømmet for langt langs åen! Hjælp odder-mor med at finde den eneste rigtige vej til ham.',
+          spots: [
+            { name: 'Bæverdæmning', type: 'oak' },
+            { name: 'Sivkrat', type: 'bush' },
+            { name: 'Åbred-hule', type: 'burrow' },
+            { name: 'Vandsten', type: 'cave' },
+            { name: 'Åkandevig', type: 'water' },
+            { name: 'Piletræ', type: 'moss' }
+          ],
+          clues: [
+            { id: 'fish', label: 'Lille fisk' },
+            { id: 'water', label: 'Vanddråbe' },
+            { id: 'paw', label: 'Svømmespor' },
+            { id: 'leaf', label: 'Åkandeblad' },
+            { id: 'feather', label: 'Andefjer' }
+          ]
+        },
+        rabbit: {
+          title: 'Blomsterengens Labyrint',
+          kicker: 'Engens Eventyr',
+          themeBg: '#365314',
+          accent: '#ec4899',
+          wallColor: '#2a4110',
+          parent: 'Kanin-mor',
+          parentLower: 'kanin-mor',
+          child: 'Kaninungen Nino',
+          childName: 'Nino',
+          pronoun: 'ham',
+          story: 'Nino er hoppet for langt væk fra engen! Hjælp kanin-mor med at finde den eneste rigtige vej til ham.',
+          spots: [
+            { name: 'Kaninhule', type: 'burrow' },
+            { name: 'Kløverhøj', type: 'moss' },
+            { name: 'Hybenbusk', type: 'bush' },
+            { name: 'Gammel lade', type: 'barn' },
+            { name: 'Hul stub', type: 'oak' },
+            { name: 'Stenbunke', type: 'cave' }
+          ],
+          clues: [
+            { id: 'carrot', label: 'Gulerod' },
+            { id: 'leaf', label: 'Kløverblad' },
+            { id: 'paw', label: 'Hoppende spor' },
+            { id: 'berry', label: 'Jordbær' },
+            { id: 'star', label: 'Mælkebøtte' }
+          ]
+        },
+        panda: {
+          title: 'Bambusskovens Tågelabyrint',
+          kicker: 'Østens Eventyr',
+          themeBg: '#14532d',
+          accent: '#16a34a',
+          wallColor: '#163826',
+          parent: 'Panda-mor',
+          parentLower: 'panda-mor',
+          child: 'Pandaungen Bao',
+          childName: 'Bao',
+          pronoun: 'ham',
+          story: 'Bao er rullet væk i den tætte bambusskov! Hjælp panda-mor med at finde den eneste rigtige vej til ham.',
+          spots: [
+            { name: 'Bambuslund', type: 'bamboo' },
+            { name: 'Tågeklippe', type: 'cave' },
+            { name: 'Tempelruin', type: 'house' },
+            { name: 'Åkandedam', type: 'water' },
+            { name: 'Mosgrotte', type: 'moss' },
+            { name: 'Bambushytte', type: 'tent' }
+          ],
+          clues: [
+            { id: 'bamboo', label: 'Bambusskud' },
+            { id: 'paw', label: 'Pandaspor' },
+            { id: 'leaf', label: 'Bambusblad' },
+            { id: 'water', label: 'Dugdråbe' },
+            { id: 'berry', label: 'Skovbær' }
+          ]
+        },
+        koala: {
+          title: 'Eukalyptusskovens Labyrint',
+          kicker: 'Australiens Eventyr',
+          themeBg: '#1f4e5f',
+          accent: '#0d9488',
+          wallColor: '#193b47',
+          parent: 'Koala-mor',
+          parentLower: 'koala-mor',
+          child: 'Koalaungen Koby',
+          childName: 'Koby',
+          pronoun: 'ham',
+          story: 'Koby er klatret for langt væk i eukalyptusskoven! Hjælp koala-mor med at finde den eneste rigtige vej til ham.',
+          spots: [
+            { name: 'Eukalyptus', type: 'oak' },
+            { name: 'Grenrede', type: 'nest' },
+            { name: 'Rød klippe', type: 'cave' },
+            { name: 'Buskkrat', type: 'bush' },
+            { name: 'Vandhul', type: 'water' },
+            { name: 'Hul stamme', type: 'burrow' }
+          ],
+          clues: [
+            { id: 'leaf', label: 'Eukalyptusblad' },
+            { id: 'paw', label: 'Klatrespor' },
+            { id: 'feather', label: 'Papegøjefjer' },
+            { id: 'acorn', label: 'Frøkapsel' },
+            { id: 'star', label: 'Solstråle' }
+          ]
+        },
+        lion: {
+          title: 'Savannens Solskinslabyrint',
+          kicker: 'Afrikas Eventyr',
+          themeBg: '#92400e',
+          accent: '#ea580c',
+          wallColor: '#6b2f0b',
+          parent: 'Løve-mor',
+          parentLower: 'løve-mor',
+          child: 'Løveungen Leo',
+          childName: 'Leo',
+          pronoun: 'ham',
+          story: 'Leo er listet for langt ud i det høje savannegræs! Hjælp løve-mor med at finde den eneste rigtige vej til ham.',
+          spots: [
+            { name: 'Akacietræ', type: 'palm' },
+            { name: 'Solklippe', type: 'cave' },
+            { name: 'Vandhul', type: 'water' },
+            { name: 'Græskrat', type: 'bush' },
+            { name: 'Termithøj', type: 'moss' },
+            { name: 'Skyggehule', type: 'burrow' }
+          ],
+          clues: [
+            { id: 'paw', label: 'Løvespor' },
+            { id: 'star', label: 'Solsten' },
+            { id: 'leaf', label: 'Akacieblad' },
+            { id: 'feather', label: 'Strudsefjer' },
+            { id: 'water', label: 'Vanddråbe' }
+          ]
+        },
+        penguin: {
+          title: 'Sydpolens Islabyrint',
+          kicker: 'Antarktis Eventyr',
+          themeBg: '#0c4a6e',
+          accent: '#0284c7',
+          wallColor: '#163a54',
+          parent: 'Pingvin-mor',
+          parentLower: 'pingvin-mor',
+          child: 'Pingvinungen Pip',
+          childName: 'Pip',
+          pronoun: 'ham',
+          story: 'Pip er gledet på maven for langt ud på isen! Hjælp pingvin-mor med at finde den eneste rigtige vej til ham.',
+          spots: [
+            { name: 'Isbjerg', type: 'ice' },
+            { name: 'Snehule', type: 'cave' },
+            { name: 'Isflage', type: 'water' },
+            { name: 'Forskertelt', type: 'tent' },
+            { name: 'Sneklippe', type: 'moss' },
+            { name: 'Isgrotte', type: 'burrow' }
+          ],
+          clues: [
+            { id: 'fish', label: 'Lille sild' },
+            { id: 'star', label: 'Snefnug' },
+            { id: 'paw', label: 'Svømmefod' },
+            { id: 'water', label: 'Isdråbe' },
+            { id: 'feather', label: 'Dunfjer' }
+          ]
+        },
+        elephant: {
+          title: 'Regnskovens Kæmpelabyrint',
+          kicker: 'Regnskovens Eventyr',
+          themeBg: '#065f46',
+          accent: '#059669',
+          wallColor: '#0e4434',
+          parent: 'Elefant-mor',
+          parentLower: 'elefant-mor',
+          child: 'Elefantungen Elli',
+          childName: 'Elli',
+          pronoun: 'hende',
+          story: 'Elli er trampet væk efter en sommerfugl i regnskoven! Hjælp elefant-mor med at finde den eneste rigtige vej til hende.',
+          spots: [
+            { name: 'Palmelund', type: 'palm' },
+            { name: 'Vandfald', type: 'water' },
+            { name: 'Bambuskrat', type: 'bamboo' },
+            { name: 'Junglehule', type: 'cave' },
+            { name: 'Bregnehøj', type: 'bush' },
+            { name: 'Kæmpetræ', type: 'oak' }
+          ],
+          clues: [
+            { id: 'banana', label: 'Vild banan' },
+            { id: 'paw', label: 'Stort spor' },
+            { id: 'leaf', label: 'Palmeblad' },
+            { id: 'water', label: 'Regndråbe' },
+            { id: 'berry', label: 'Mango' }
+          ]
+        },
+        sloth: {
+          title: 'Junglens Trætop-labyrint',
+          kicker: 'Junglens Eventyr',
+          themeBg: '#3f6212',
+          accent: '#ca8a04',
+          wallColor: '#2d470d',
+          parent: 'Dovendyrs-mor',
+          parentLower: 'dovendyrs-mor',
+          child: 'Dovendyrsungen Bongo',
+          childName: 'Bongo',
+          pronoun: 'ham',
+          story: 'Bongo er langsomt klatret væk mellem lianerne! Hjælp dovendyrs-mor med at finde den eneste rigtige vej til ham.',
+          spots: [
+            { name: 'Lian-træ', type: 'palm' },
+            { name: 'Hængereden', type: 'nest' },
+            { name: 'Bambusgren', type: 'bamboo' },
+            { name: 'Mosklippe', type: 'moss' },
+            { name: 'Junglebusk', type: 'bush' },
+            { name: 'Træhule', type: 'oak' }
+          ],
+          clues: [
+            { id: 'leaf', label: 'Jungleblad' },
+            { id: 'banana', label: 'Frugt' },
+            { id: 'feather', label: 'Tukanfjer' },
+            { id: 'paw', label: 'Klospor' },
+            { id: 'berry', label: 'Junglebær' }
+          ]
+        }
+      };
+
+      const DIFFICULTIES = {
+        hard: { cols: 31, rows: 21, exits: 4, cluesCount: 3, newestProb: 0.70, label: 'Svær' },
+        veryHard: { cols: 41, rows: 27, exits: 5, cluesCount: 4, newestProb: 0.60, label: 'Meget svær' },
+        expert: { cols: 55, rows: 37, exits: 6, cluesCount: 5, newestProb: 0.55, label: 'Ekspert (Mega svær)' }
+      };
+
+      const DECOY_TYPES = [
+        { id: 'decoy', label: 'Snydespor' },
+        { id: 'decoy', label: 'Snydespor' },
+        { id: 'decoy', label: 'Snydespor' }
+      ];
+
+      /* =========================================================
+         APP-TILSTAND
+         ========================================================= */
+      const state = {
+        animalKey: 'fox',
+        difficultyKey: 'veryHard',
+        cluesEnabled: false,
+        showSolution: false,
+        includeSolutionOnPrint: false,
+        cols: 41,
+        rows: 27,
+        exitCount: 5,
+        grid: [],
+        startRow: 13,
+        exitRows: [2, 8, 13, 18, 24],
+        correctExitIndex: 0,
+        solutionPath: [],
+        playerPath: [],
+        clues: [],
+        decoys: [],
+        solved: false,
+        isDragging: false,
+        confetti: [],
+        confettiAnimId: null,
+        layout: null
+      };
+
+      /* =========================================================
+         DOM-ELEMENTER
+         ========================================================= */
+      const canvas = document.getElementById('mazeCanvas');
+      const ctx = canvas.getContext('2d');
+      const heroCard = document.getElementById('heroCard');
+      const heroKicker = document.getElementById('heroKicker');
+      const heroTitle = document.getElementById('heroTitle');
+      const storyTextEl = document.getElementById('storyText');
+      const animalSelect = document.getElementById('animalSelect');
+      const difficultySelect = document.getElementById('difficultySelect');
+      const cluesToggle = document.getElementById('cluesToggle');
+      const cluesToggleLabel = document.getElementById('cluesToggleLabel');
+      const printSolutionToggle = document.getElementById('printSolutionToggle');
+      const newMazeBtn = document.getElementById('newMazeBtn');
+      const resetPathBtn = document.getElementById('resetPathBtn');
+      const toggleSolutionBtn = document.getElementById('toggleSolutionBtn');
+      const victoryBanner = document.getElementById('victoryBanner');
+      const messageBanner = document.getElementById('messageBanner');
+      const statusTextEl = document.getElementById('statusText');
+      const cluesTracker = document.getElementById('cluesTracker');
+      const mazeHintText = document.getElementById('mazeHintText');
+      const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+      const downloadPngBtn = document.getElementById('downloadPngBtn');
+      const openA4ModalBtn = document.getElementById('openA4ModalBtn');
+      const printDirectBtn = document.getElementById('printDirectBtn');
+      const a4Modal = document.getElementById('a4Modal');
+      const a4PreviewImg = document.getElementById('a4PreviewImg');
+      const modalPrintBtn = document.getElementById('modalPrintBtn');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const printOnlyImg = document.getElementById('printOnlyImg');
+
+      let messageTimer = null;
+      function showMessage(text, kind) {
+        messageBanner.textContent = text;
+        messageBanner.className = 'banner visible ' + (kind === 'warn' ? 'banner-warn' : 'banner-info');
+        if (messageTimer) clearTimeout(messageTimer);
+        messageTimer = setTimeout(function () {
+          messageBanner.className = 'banner';
+        }, 5500);
+      }
+
+      /* =========================================================
+         LABYRINT-HJÆLPEFUNKTIONER (SYMMETRISKE VÆGGE & BFS)
+         ========================================================= */
+      function cellKey(c, r) {
+        return c + ',' + r;
+      }
+
+      function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      function getNeighbors(c, r, cols, rows) {
+        const res = [];
+        if (r > 0) res.push({ c: c, r: r - 1 });
+        if (c < cols - 1) res.push({ c: c + 1, r: r });
+        if (r < rows - 1) res.push({ c: c, r: r + 1 });
+        if (c > 0) res.push({ c: c - 1, r: r });
+        return res;
+      }
+
+      function openWall(grid, a, b) {
+        const dc = b.c - a.c;
+        const dr = b.r - a.r;
+        if (dc === 1 && dr === 0) {
+          grid[a.r][a.c].E = false;
+          grid[b.r][b.c].W = false;
+        } else if (dc === -1 && dr === 0) {
+          grid[a.r][a.c].W = false;
+          grid[b.r][b.c].E = false;
+        } else if (dc === 0 && dr === 1) {
+          grid[a.r][a.c].S = false;
+          grid[b.r][b.c].N = false;
+        } else if (dc === 0 && dr === -1) {
+          grid[a.r][a.c].N = false;
+          grid[b.r][b.c].S = false;
+        }
+      }
+
+      function closeWall(grid, a, b) {
+        const dc = b.c - a.c;
+        const dr = b.r - a.r;
+        if (dc === 1 && dr === 0) {
+          grid[a.r][a.c].E = true;
+          grid[b.r][b.c].W = true;
+        } else if (dc === -1 && dr === 0) {
+          grid[a.r][a.c].W = true;
+          grid[b.r][b.c].E = true;
+        } else if (dc === 0 && dr === 1) {
+          grid[a.r][a.c].S = true;
+          grid[b.r][b.c].N = true;
+        } else if (dc === 0 && dr === -1) {
+          grid[a.r][a.c].N = true;
+          grid[b.r][b.c].S = true;
+        }
+      }
+
+      function isOpenBetween(grid, a, b) {
+        const dc = b.c - a.c;
+        const dr = b.r - a.r;
+        if (dc === 1 && dr === 0) return !grid[a.r][a.c].E && !grid[b.r][b.c].W;
+        if (dc === -1 && dr === 0) return !grid[a.r][a.c].W && !grid[b.r][b.c].E;
+        if (dc === 0 && dr === 1) return !grid[a.r][a.c].S && !grid[b.r][b.c].N;
+        if (dc === 0 && dr === -1) return !grid[a.r][a.c].N && !grid[b.r][b.c].S;
+        return false;
+      }
+
+      function findPathBFS(grid, cols, rows, startC, startR, endC, endR) {
+        const queue = [{ c: startC, r: startR }];
+        const parent = new Map();
+        const startK = cellKey(startC, startR);
+        const endK = cellKey(endC, endR);
+        parent.set(startK, null);
+
+        while (queue.length > 0) {
+          const cur = queue.shift();
+          const curK = cellKey(cur.c, cur.r);
+          if (curK === endK) {
+            const path = [];
+            let p = cur;
+            while (p) {
+              path.push(p);
+              p = parent.get(cellKey(p.c, p.r));
+            }
+            path.reverse();
+            return path;
+          }
+
+          const dirs = [
+            { dc: 0, dr: -1 },
+            { dc: 1, dr: 0 },
+            { dc: 0, dr: 1 },
+            { dc: -1, dr: 0 }
+          ];
+          for (let i = 0; i < dirs.length; i++) {
+            const nc = cur.c + dirs[i].dc;
+            const nr = cur.r + dirs[i].dr;
+            if (nc >= 0 && nc < cols && nr >= 0 && nr < rows) {
+              const next = { c: nc, r: nr };
+              const nextK = cellKey(nc, nr);
+              if (!parent.has(nextK) && isOpenBetween(grid, cur, next)) {
+                parent.set(nextK, cur);
+                queue.push(next);
+              }
+            }
+          }
+        }
+        return null;
+      }
+
+      function getReachableSet(grid, cols, rows, startC, startR) {
+        const visited = new Set();
+        const queue = [{ c: startC, r: startR }];
+        visited.add(cellKey(startC, startR));
+        while (queue.length > 0) {
+          const cur = queue.shift();
+          const dirs = [
+            { dc: 0, dr: -1 },
+            { dc: 1, dr: 0 },
+            { dc: 0, dr: 1 },
+            { dc: -1, dr: 0 }
+          ];
+          for (let i = 0; i < dirs.length; i++) {
+            const nc = cur.c + dirs[i].dc;
+            const nr = cur.r + dirs[i].dr;
+            if (nc >= 0 && nc < cols && nr >= 0 && nr < rows) {
+              const next = { c: nc, r: nr };
+              if (isOpenBetween(grid, cur, next)) {
+                const k = cellKey(nc, nr);
+                if (!visited.has(k)) {
+                  visited.add(k);
+                  queue.push(next);
+                }
+              }
+            }
+          }
+        }
+        return visited;
+      }
+
+      /* Beregn BFS-afstand fra indgangen til alle celler (til at vælge en lang, snoet rute) */
+      function getDistanceMap(grid, cols, rows, startC, startR) {
+        const dist = new Map();
+        const queue = [{ c: startC, r: startR }];
+        dist.set(cellKey(startC, startR), 0);
+        let maxDist = 0;
+
+        while (queue.length > 0) {
+          const cur = queue.shift();
+          const d = dist.get(cellKey(cur.c, cur.r));
+          if (d > maxDist) maxDist = d;
+
+          const dirs = [
+            { dc: 0, dr: -1 },
+            { dc: 1, dr: 0 },
+            { dc: 0, dr: 1 },
+            { dc: -1, dr: 0 }
+          ];
+          for (let i = 0; i < dirs.length; i++) {
+            const nc = cur.c + dirs[i].dc;
+            const nr = cur.r + dirs[i].dr;
+            if (nc >= 0 && nc < cols && nr >= 0 && nr < rows) {
+              const next = { c: nc, r: nr };
+              if (isOpenBetween(grid, cur, next)) {
+                const k = cellKey(nc, nr);
+                if (!dist.has(k)) {
+                  dist.set(k, d + 1);
+                  queue.push(next);
+                }
+              }
+            }
+          }
+        }
+        return { dist: dist, maxDist: maxDist };
+      }
+
+      /* Verificerer at trueExit kan nås via symmetrisk åbne vægge og at INGEN decoyExit kan nås */
+      function verifyMaze(grid, cols, rows, startRow, exitRows, correctExitIndex) {
+        const numExits = exitRows.length;
+        // 1. Tjek at indgang og alle udgange er åbne på yderkanten
+        if (grid[startRow][0].W !== false) return null;
+        for (let i = 0; i < numExits; i++) {
+          if (grid[exitRows[i]][cols - 1].E !== false) return null;
+        }
+
+        // 2. Kør ny BFS fra indgangen til trueExit
+        const trueRow = exitRows[correctExitIndex];
+        const verifiedPath = findPathBFS(grid, cols, rows, 0, startRow, cols - 1, trueRow);
+        if (!verifiedPath || verifiedPath.length < cols) return null;
+
+        // 3. Bekræft at hvert trin i løsningsstien har symmetrisk åbne vægge
+        for (let i = 0; i < verifiedPath.length - 1; i++) {
+          if (!isOpenBetween(grid, verifiedPath[i], verifiedPath[i + 1])) {
+            return null;
+          }
+        }
+
+        // 4. Bekræft via samlet BFS-mængde at INGEN af de falske udgange kan nås
+        const reachable = getReachableSet(grid, cols, rows, 0, startRow);
+        if (!reachable.has(cellKey(cols - 1, trueRow))) return null;
+        for (let i = 0; i < numExits; i++) {
+          if (i === correctExitIndex) continue;
+          if (reachable.has(cellKey(cols - 1, exitRows[i]))) {
+            return null;
+          }
+        }
+
+        return verifiedPath;
+      }
+
+      function computeExitRows(rows, count) {
+        const list = [];
+        for (let i = 0; i < count; i++) {
+          const frac = (i + 0.5) / count;
+          let r = Math.round(frac * (rows - 1));
+          r = Math.max(1, Math.min(rows - 2, r));
+          if (list.length > 0 && r <= list[list.length - 1]) {
+            r = Math.min(rows - 2, list[list.length - 1] + 1);
+          }
+          list.push(r);
+        }
+        return list;
+      }
+
+      function generateMaze() {
+        stopConfetti();
+
+        const diff = DIFFICULTIES[state.difficultyKey];
+        const cols = diff.cols;
+        const rows = diff.rows;
+        const numExits = diff.exits;
+        const newestProb = diff.newestProb;
+
+        state.cols = cols;
+        state.rows = rows;
+        state.exitCount = numExits;
+        state.startRow = Math.floor(rows / 2);
+        state.exitRows = computeExitRows(rows, numExits);
+
+        updateDynamicTexts();
+
+        let finalGrid = null;
+        let finalSolution = null;
+        let finalCorrectIdx = 0;
+        let attempts = 0;
+
+        while (attempts < 25) {
+          attempts++;
+
+          // 1. Opret gitter med alle vægge lukkede { N, E, S, W }
+          const grid = [];
+          for (let r = 0; r < rows; r++) {
+            const row = [];
+            for (let c = 0; c < cols; c++) {
+              row.push({ N: true, E: true, S: true, W: true, visited: false });
+            }
+            grid.push(row);
+          }
+
+          // 2. Growing Tree-algoritme med sværhedsgradens balance mellem nyeste & tilfældig celle
+          const active = [{ c: 0, r: state.startRow }];
+          grid[state.startRow][0].visited = true;
+
+          while (active.length > 0) {
+            const idx = Math.random() < newestProb
+              ? active.length - 1
+              : Math.floor(Math.random() * active.length);
+            const cur = active[idx];
+
+            const unvisited = shuffle(getNeighbors(cur.c, cur.r, cols, rows)).filter(function (n) {
+              return !grid[n.r][n.c].visited;
+            });
+
+            if (unvisited.length > 0) {
+              const next = unvisited[0];
+              openWall(grid, cur, next);
+              grid[next.r][next.c].visited = true;
+              active.push({ c: next.c, r: next.r });
+            } else {
+              active.splice(idx, 1);
+            }
+          }
+
+          // 3. Åbn indgang på venstre kant og alle udgange på højre kant
+          grid[state.startRow][0].W = false;
+          for (let i = 0; i < numExits; i++) {
+            grid[state.exitRows[i]][cols - 1].E = false;
+          }
+
+          // 4. Vælg en rigtig udgang med lang og snoet løsningssti (min. 40% af maxDist i labyrinten)
+          const distInfo = getDistanceMap(grid, cols, rows, 0, state.startRow);
+          const exitDists = state.exitRows.map(function (er, i) {
+            return { idx: i, d: distInfo.dist.get(cellKey(cols - 1, er)) || 0 };
+          });
+          exitDists.sort(function (a, b) { return b.d - a.d; });
+
+          // Vælg blandt de 2 længste udgange, så løsningen altid er lang, snoet og uforudsigelig
+          const longCandidates = exitDists.filter(function (x) {
+            return x.d >= distInfo.maxDist * 0.42;
+          });
+          const pool = longCandidates.length > 0 ? longCandidates.slice(0, 2) : [exitDists[0]];
+          const chosen = pool[Math.floor(Math.random() * pool.length)];
+          const correctExitIndex = chosen.idx;
+
+          // Hvis ruten stadig er for kort på tidlige forsøg, prøv igen for en endnu mere drilsk labyrint
+          if (attempts < 12 && chosen.d < distInfo.maxDist * 0.40) {
+            continue;
+          }
+
+          // 5. Find den unikke sti fra indgangen til trueExit og beskyt alle celler på stien
+          const trueRow = state.exitRows[correctExitIndex];
+          const baseSolution = findPathBFS(grid, cols, rows, 0, state.startRow, cols - 1, trueRow);
+          if (!baseSolution) continue;
+
+          const protectedCells = new Set(baseSolution.map(function (p) {
+            return cellKey(p.c, p.r);
+          }));
+
+          // 6. For hver af de falske udgange: luk præcis ÉN væg på det ubeskyttede segment
+          //    ca. 45-75% ude mod den falske udgang (ALDRIG mellem to protectedCells)
+          for (let i = 0; i < numExits; i++) {
+            if (i === correctExitIndex) continue;
+            const decoyRow = state.exitRows[i];
+            const decoyPath = findPathBFS(grid, cols, rows, 0, state.startRow, cols - 1, decoyRow);
+            if (!decoyPath || decoyPath.length < 2) continue;
+
+            // Find sidste punkt på stien som er i protectedCells (forgreningspunktet)
+            let branchIdx = 0;
+            for (let k = 0; k < decoyPath.length; k++) {
+              if (protectedCells.has(cellKey(decoyPath[k].c, decoyPath[k].r))) {
+                branchIdx = k;
+              }
+            }
+
+            // Segmentet efter forgreningspunktet: fra branchIdx til decoyPath.length - 1
+            const segLen = (decoyPath.length - 1) - branchIdx;
+            if (segLen >= 1) {
+              const ratio = 0.45 + Math.random() * 0.30; // 45% - 75% ude mod den falske udgang
+              let offset = Math.floor(segLen * ratio);
+              if (offset >= segLen) offset = segLen - 1;
+              const cutA = decoyPath[branchIdx + offset];
+              const cutB = decoyPath[branchIdx + offset + 1];
+
+              // Dobbelttjek: luk ALDRIG en væg mellem to celler i protectedCells
+              if (!(protectedCells.has(cellKey(cutA.c, cutA.r)) && protectedCells.has(cellKey(cutB.c, cutB.r)))) {
+                closeWall(grid, cutA, cutB);
+              }
+            }
+          }
+
+          // 7. Automatisk BFS-verifikation
+          const verified = verifyMaze(grid, cols, rows, state.startRow, state.exitRows, correctExitIndex);
+          if (verified) {
+            finalGrid = grid;
+            finalSolution = verified;
+            finalCorrectIdx = correctExitIndex;
+            break;
+          }
+        }
+
+        state.grid = finalGrid;
+        state.solutionPath = finalSolution || [];
+        state.correctExitIndex = finalCorrectIdx;
+        state.playerPath = [{ c: 0, r: state.startRow }];
+        state.solved = false;
+        state.showSolution = false;
+        toggleSolutionBtn.textContent = 'Vis løsning';
+        victoryBanner.className = 'banner';
+
+        // 8. Placer skjulte spor langs den verificerede løsningssti
+        placeCluesAndDecoys();
+
+        updateCluesUI();
+        drawInteractiveCanvas();
+      }
+
+      function placeCluesAndDecoys() {
+        const diff = DIFFICULTIES[state.difficultyKey];
+        const animal = ANIMALS[state.animalKey];
+        const sol = state.solutionPath;
+        const solSet = new Set(sol.map(function (p) { return cellKey(p.c, p.r); }));
+        const clues = [];
+        const count = diff.cluesCount;
+
+        if (sol.length >= count + 4) {
+          for (let i = 0; i < count; i++) {
+            const frac = (i + 1) / (count + 1);
+            const pt = sol[Math.floor(sol.length * frac)];
+            const clueDef = animal.clues[i % animal.clues.length];
+            clues.push({
+              c: pt.c,
+              r: pt.r,
+              id: clueDef.id,
+              label: clueDef.label,
+              found: false
+            });
+          }
+        }
+        state.clues = clues;
+
+        // Find blindgyder der kan nås fra indgangen, men ikke ligger på løsningsstien
+        const reachable = getReachableSet(state.grid, state.cols, state.rows, 0, state.startRow);
+        const deadEnds = [];
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            const k = cellKey(c, r);
+            if (!reachable.has(k) || solSet.has(k)) continue;
+            const cell = state.grid[r][c];
+            let wallCount = 0;
+            if (cell.N) wallCount++;
+            if (cell.E) wallCount++;
+            if (cell.S) wallCount++;
+            if (cell.W) wallCount++;
+            if (wallCount === 3) {
+              deadEnds.push({ c: c, r: r });
+            }
+          }
+        }
+
+        shuffle(deadEnds);
+        const decoys = [];
+        for (let i = 0; i < Math.min(DECOY_TYPES.length, deadEnds.length); i++) {
+          decoys.push({
+            c: deadEnds[i].c,
+            r: deadEnds[i].r,
+            id: DECOY_TYPES[i].id,
+            label: DECOY_TYPES[i].label
+          });
+        }
+        state.decoys = decoys;
+      }
+
+      /* =========================================================
+         VEKTOR-ILLUSTRATIONER (REN CANVAS 2D — SKARPT I ALLE STR.)
+         ========================================================= */
+      function drawRoundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.lineTo(x + w - r, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + r);
+        c.lineTo(x + w, y + h - r);
+        c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        c.lineTo(x + r, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - r);
+        c.lineTo(x, y + r);
+        c.quadraticCurveTo(x, y, x + r, y);
+        c.closePath();
+      }
+
+      function drawPineTree(c, cx, cy, s) {
+        c.save();
+        c.translate(cx, cy);
+        // Stamme
+        c.fillStyle = '#6b4423';
+        c.fillRect(-s * 0.12, s * 0.25, s * 0.24, s * 0.35);
+        // Tre lag gran
+        c.fillStyle = '#2d6a4f';
+        for (let i = 0; i < 3; i++) {
+          const yTop = -s * 0.65 + i * s * 0.26;
+          const halfW = s * (0.3 + i * 0.14);
+          c.beginPath();
+          c.moveTo(0, yTop);
+          c.lineTo(halfW, yTop + s * 0.38);
+          c.lineTo(-halfW, yTop + s * 0.38);
+          c.closePath();
+          c.fill();
+        }
+        // Sne-top
+        c.fillStyle = '#ffffff';
+        c.beginPath();
+        c.moveTo(0, -s * 0.65);
+        c.lineTo(s * 0.15, -s * 0.45);
+        c.lineTo(0, -s * 0.49);
+        c.lineTo(-s * 0.15, -s * 0.45);
+        c.closePath();
+        c.fill();
+        c.restore();
+      }
+
+      function drawAnimal(c, type, cx, cy, size, isBaby) {
+        c.save();
+        c.translate(cx, cy);
+        const s = isBaby ? size * 0.78 : size;
+
+        if (type === 'fox') {
+          // Hale
+          c.fillStyle = '#d96b27';
+          c.beginPath();
+          c.ellipse(-s * 0.42, s * 0.16, s * 0.34, s * 0.16, -0.35, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = '#ffffff';
+          c.beginPath();
+          c.arc(-s * 0.66, s * 0.06, s * 0.12, 0, Math.PI * 2);
+          c.fill();
+
+          // Krop
+          c.fillStyle = '#e07a32';
+          c.beginPath();
+          c.ellipse(0, s * 0.2, s * 0.32, s * 0.24, 0, 0, Math.PI * 2);
+          c.fill();
+          // Hvid brystplet
+          c.fillStyle = '#fff8f0';
+          c.beginPath();
+          c.ellipse(s * 0.06, s * 0.22, s * 0.14, s * 0.15, 0, 0, Math.PI * 2);
+          c.fill();
+
+          // Ører
+          c.fillStyle = '#c85a17';
+          c.beginPath();
+          c.moveTo(-s * 0.24, -s * 0.14);
+          c.lineTo(-s * 0.32, -s * 0.48);
+          c.lineTo(-s * 0.04, -s * 0.26);
+          c.closePath();
+          c.fill();
+          c.beginPath();
+          c.moveTo(s * 0.24, -s * 0.14);
+          c.lineTo(s * 0.32, -s * 0.48);
+          c.lineTo(s * 0.04, -s * 0.26);
+          c.closePath();
+          c.fill();
+
+          // Hoved
+          c.fillStyle = '#e07a32';
+          c.beginPath();
+          c.arc(0, -s * 0.1, s * 0.28, 0, Math.PI * 2);
+          c.fill();
+
+          // Hvide kinder
+          c.fillStyle = '#ffffff';
+          c.beginPath();
+          c.arc(-s * 0.13, -s * 0.02, s * 0.13, 0, Math.PI * 2);
+          c.arc(s * 0.13, -s * 0.02, s * 0.13, 0, Math.PI * 2);
+          c.fill();
+
+          // Øjne & snude
+          c.fillStyle = '#1f2933';
+          c.beginPath();
+          c.arc(-s * 0.1, -s * 0.12, s * 0.042, 0, Math.PI * 2);
+          c.arc(s * 0.1, -s * 0.12, s * 0.042, 0, Math.PI * 2);
+          c.fill();
+          c.beginPath();
+          c.arc(0, 0, s * 0.055, 0, Math.PI * 2);
+          c.fill();
+        } else if (type === 'cat') {
+          // Hale
+          c.strokeStyle = '#d49a6a';
+          c.lineWidth = Math.max(2, s * 0.12);
+          c.lineCap = 'round';
+          c.beginPath();
+          c.moveTo(-s * 0.26, s * 0.22);
+          c.quadraticCurveTo(-s * 0.58, s * 0.12, -s * 0.46, -s * 0.16);
+          c.stroke();
+
+          // Krop
+          c.fillStyle = '#e5b887';
+          c.beginPath();
+          c.ellipse(0, s * 0.2, s * 0.3, s * 0.24, 0, 0, Math.PI * 2);
+          c.fill();
+
+          // Ører
+          c.fillStyle = '#d49a6a';
+          c.beginPath();
+          c.moveTo(-s * 0.24, -s * 0.16);
+          c.lineTo(-s * 0.28, -s * 0.46);
+          c.lineTo(-s * 0.04, -s * 0.28);
+          c.closePath();
+          c.fill();
+          c.beginPath();
+          c.moveTo(s * 0.24, -s * 0.16);
+          c.lineTo(s * 0.28, -s * 0.46);
+          c.lineTo(s * 0.04, -s * 0.28);
+          c.closePath();
+          c.fill();
+
+          // Hoved
+          c.fillStyle = '#e5b887';
+          c.beginPath();
+          c.arc(0, -s * 0.1, s * 0.27, 0, Math.PI * 2);
+          c.fill();
+
+          // Øjne & lyserød næse
+          c.fillStyle = '#1f2933';
+          c.beginPath();
+          c.arc(-s * 0.1, -s * 0.12, s * 0.042, 0, Math.PI * 2);
+          c.arc(s * 0.1, -s * 0.12, s * 0.042, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = '#e07a9a';
+          c.beginPath();
+          c.arc(0, -s * 0.03, s * 0.045, 0, Math.PI * 2);
+          c.fill();
+
+          // Knurhår
+          c.strokeStyle = '#6b4f3a';
+          c.lineWidth = Math.max(1, s * 0.025);
+          c.beginPath();
+          c.moveTo(-s * 0.14, -s * 0.02);
+          c.lineTo(-s * 0.34, -s * 0.06);
+          c.moveTo(-s * 0.14, s * 0.02);
+          c.lineTo(-s * 0.34, s * 0.05);
+          c.moveTo(s * 0.14, -s * 0.02);
+          c.lineTo(s * 0.34, -s * 0.06);
+          c.moveTo(s * 0.14, s * 0.02);
+          c.lineTo(s * 0.34, s * 0.05);
+          c.stroke();
+        } else if (type === 'owl') {
+          // Ugle
+          c.fillStyle = '#7c5c43';
+          c.beginPath();
+          c.ellipse(0, s * 0.06, s * 0.32, s * 0.38, 0, 0, Math.PI * 2);
+          c.fill();
+
+          // Mave
+          c.fillStyle = '#efe4d4';
+          c.beginPath();
+          c.ellipse(0, s * 0.16, s * 0.2, s * 0.22, 0, 0, Math.PI * 2);
+          c.fill();
+
+          // Øreduske
+          c.fillStyle = '#5c402c';
+          c.beginPath();
+          c.moveTo(-s * 0.24, -s * 0.22);
+          c.lineTo(-s * 0.32, -s * 0.44);
+          c.lineTo(-s * 0.08, -s * 0.3);
+          c.closePath();
+          c.fill();
+          c.beginPath();
+          c.moveTo(s * 0.24, -s * 0.22);
+          c.lineTo(s * 0.32, -s * 0.44);
+          c.lineTo(s * 0.08, -s * 0.3);
+          c.closePath();
+          c.fill();
+
+          // Store øjne
+          c.fillStyle = '#fef3c7';
+          c.beginPath();
+          c.arc(-s * 0.12, -s * 0.1, s * 0.12, 0, Math.PI * 2);
+          c.arc(s * 0.12, -s * 0.1, s * 0.12, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = '#1f2933';
+          c.beginPath();
+          c.arc(-s * 0.12, -s * 0.1, s * 0.055, 0, Math.PI * 2);
+          c.arc(s * 0.12, -s * 0.1, s * 0.055, 0, Math.PI * 2);
+          c.fill();
+
+          // Næb
+          c.fillStyle = '#f59e0b';
+          c.beginPath();
+          c.moveTo(0, -s * 0.06);
+          c.lineTo(s * 0.07, s * 0.04);
+          c.lineTo(-s * 0.07, s * 0.04);
+          c.closePath();
+          c.fill();
+        } else if (type === 'hedgehog') {
+          // Pigge (mørkebrun ryg)
+          c.fillStyle = '#5c4033';
+          c.beginPath();
+          c.arc(-s * 0.05, s * 0.06, s * 0.38, Math.PI * 0.9, Math.PI * 2.1);
+          c.fill();
+          // Små pig-takker
+          for (let a = -2.4; a <= -0.3; a += 0.35) {
+            c.beginPath();
+            c.moveTo(-s * 0.05 + Math.cos(a) * s * 0.32, s * 0.06 + Math.sin(a) * s * 0.32);
+            c.lineTo(-s * 0.05 + Math.cos(a) * s * 0.48, s * 0.06 + Math.sin(a) * s * 0.48);
+            c.lineTo(-s * 0.05 + Math.cos(a + 0.2) * s * 0.32, s * 0.06 + Math.sin(a + 0.2) * s * 0.32);
+            c.fill();
+          }
+          // Lys krop/snude
+          c.fillStyle = '#e6ccb2';
+          c.beginPath();
+          c.ellipse(s * 0.14, s * 0.12, s * 0.28, s * 0.2, 0.1, 0, Math.PI * 2);
+          c.fill();
+          // Øre
+          c.fillStyle = '#ddb892';
+          c.beginPath();
+          c.arc(s * 0.04, -s * 0.04, s * 0.08, 0, Math.PI * 2);
+          c.fill();
+          // Øje & snude
+          c.fillStyle = '#1f2933';
+          c.beginPath();
+          c.arc(s * 0.22, s * 0.06, s * 0.042, 0, Math.PI * 2);
+          c.arc(s * 0.42, s * 0.12, s * 0.055, 0, Math.PI * 2);
+          c.fill();
+        } else if (type === 'squirrel') {
+          // Stor busket hale
+          c.fillStyle = '#b45309';
+          c.beginPath();
+          c.ellipse(-s * 0.32, -s * 0.02, s * 0.22, s * 0.38, -0.35, 0, Math.PI * 2);
+          c.fill();
+          // Krop
+          c.fillStyle = '#c2410c';
+          c.beginPath();
+          c.ellipse(s * 0.04, s * 0.18, s * 0.24, s * 0.26, 0, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = '#fef3c7';
+          c.beginPath();
+          c.ellipse(s * 0.12, s * 0.2, s * 0.12, s * 0.16, 0, 0, Math.PI * 2);
+          c.fill();
+          // Ører
+          c.fillStyle = '#9a3412';
+          c.beginPath();
+          c.arc(-s * 0.04, -s * 0.3, s * 0.09, 0, Math.PI * 2);
+          c.arc(s * 0.18, -s * 0.3, s * 0.09, 0, Math.PI * 2);
+          c.fill();
+          // Hoved
+          c.fillStyle = '#c2410c';
+          c.beginPath();
+          c.arc(s * 0.08, -s * 0.12, s * 0.22, 0, Math.PI * 2);
+          c.fill();
+          // Øjne & snude
+          c.fillStyle = '#1f2933';
+          c.beginPath();
+          c.arc(s * 0.02, -s * 0.14, s * 0.04, 0, Math.PI * 2);
+          c.arc(s * 0.2, -s * 0.14, s * 0.04, 0, Math.PI * 2);
+          c.arc(s * 0.14, -s * 0.05, s * 0.042, 0, Math.PI * 2);
+          c.fill();
+        } else if (type === 'wolf') {
+          // Hale
+          c.fillStyle = '#64748b';
+          c.beginPath();
+          c.ellipse(-s * 0.4, s * 0.18, s * 0.3, s * 0.14, -0.3, 0, Math.PI * 2);
+          c.fill();
+          // Krop
+          c.fillStyle = '#475569';
+          c.beginPath();
+          c.ellipse(0, s * 0.2, s * 0.3, s * 0.24, 0, 0, Math.PI * 2);
+          c.fill();
+          // Ører
+          c.fillStyle = '#334155';
+          c.beginPath();
+          c.moveTo(-s * 0.24, -s * 0.14);
+          c.lineTo(-s * 0.3, -s * 0.48);
+          c.lineTo(-s * 0.04, -s * 0.26);
+          c.closePath();
+          c.fill();
+          c.beginPath();
+          c.moveTo(s * 0.24, -s * 0.14);
+          c.lineTo(s * 0.3, -s * 0.48);
+          c.lineTo(s * 0.04, -s * 0.26);
+          c.closePath();
+          c.fill();
+          // Hoved
+          c.fillStyle = '#64748b';
+          c.beginPath();
+          c.arc(0, -s * 0.1, s * 0.28, 0, Math.PI * 2);
+          c.fill();
+          // Lys maske
+          c.fillStyle = '#e2e8f0';
+          c.beginPath();
+          c.arc(-s * 0.12, -s * 0.02, s * 0.13, 0, Math.PI * 2);
+          c.arc(s * 0.12, -s * 0.02, s * 0.13, 0, Math.PI * 2);
+          c.fill();
+          // Øjne & snude
+          c.fillStyle = '#f59e0b';
+          c.beginPath();
+          c.arc(-s * 0.1, -s * 0.12, s * 0.048, 0, Math.PI * 2);
+          c.arc(s * 0.1, -s * 0.12, s * 0.048, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = '#0f172a';
+          c.beginPath();
+          c.arc(-s * 0.1, -s * 0.12, s * 0.024, 0, Math.PI * 2);
+          c.arc(s * 0.1, -s * 0.12, s * 0.024, 0, Math.PI * 2);
+          c.arc(0, 0, s * 0.055, 0, Math.PI * 2);
+          c.fill();
+        } else if (type === 'otter') {
+          // Hale
+          c.fillStyle = '#785138';
+          c.beginPath();
+          c.ellipse(-s * 0.36, s * 0.24, s * 0.32, s * 0.12, 0.2, 0, Math.PI * 2);
+          c.fill();
+          // Krop
+          c.fillStyle = '#8b5e3c';
+          c.beginPath();
+          c.ellipse(0, s * 0.16, s * 0.28, s * 0.26, 0, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = '#e6ccb2';
+          c.beginPath();
+          c.ellipse(0, s * 0.18, s * 0.16, s * 0.18, 0, 0, Math.PI * 2);
+          c.fill();
+          // Små runde ører
+          c.fillStyle = '#6f4a2e';
+          c.beginPath();
+          c.arc(-s * 0.22, -s * 0.22, s * 0.08, 0, Math.PI * 2);
+          c.arc(s * 0.22, -s * 0.22, s * 0.08, 0, Math.PI * 2);
+          c.fill();
+          // Hoved
+          c.fillStyle = '#8b5e3c';
+          c.beginPath();
+          c.arc(0, -s * 0.1, s * 0.26, 0, Math.PI * 2);
+          c.fill();
+          // Lys snude
+          c.fillStyle = '#f3e5d8';
+          c.beginPath();
+          c.ellipse(0, -s * 0.02, s * 0.16, s * 0.11, 0, 0, Math.PI * 2);
+          c.fill();
+          // Øjne & næse
+          c.fillStyle = '#1f2933';
+          c.beginPath();
+          c.arc(-s * 0.1, -s * 0.14, s * 0.04, 0, Math.PI * 2);
+          c.arc(s * 0.1, -s * 0.14, s * 0.04, 0, Math.PI * 2);
+          c.arc(0, -s * 0.05, s * 0.055, 0, Math.PI * 2);
+          c.fill();
+        } else if (type === 'rabbit') {
+          // Lyserød kanin (Nino & kanin-mor)
+          c.fillStyle = '#f472b6';
+          // Lange ører
+          c.beginPath();
+          c.ellipse(-s * 0.12, -s * 0.42, s * 0.08, s * 0.26, -0.12, 0, Math.PI * 2);
+          c.ellipse(s * 0.12, -s * 0.42, s * 0.08, s * 0.26, 0.12, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = '#fce7f3';
+          c.beginPath();
+          c.ellipse(-s * 0.12, -s * 0.42, s * 0.04, s * 0.18, -0.12, 0, Math.PI * 2);
+          c.ellipse(s * 0.12, -s * 0.42, s * 0.04, s * 0.18, 0.12, 0, Math.PI * 2);
+          c.fill();
+          // Krop
+          c.fillStyle = '#f9a8d4';
+          c.beginPath();
+          c.ellipse(0, s * 0.2, s * 0.28, s * 0.24, 0, 0, Math.PI * 2);
+          c.fill();
+          // Hoved
+          c.beginPath();
+          c.arc(0, -s * 0.08, s * 0.25, 0, Math.PI * 2);
+          c.fill();
+          // Øjne & lyserød næse
+          c.fillStyle = '#1f2933';
+          c.beginPath();
+          c.arc(-s * 0.1, -s * 0.1, s * 0.04, 0, Math.PI * 2);
+          c.arc(s * 0.1, -s * 0.1, s * 0.04, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = '#db2777';
+          c.beginPath();
+          c.arc(0, -s * 0.02, s * 0.045, 0, Math.PI * 2);
+          c.fill();
+        } else if (type === 'panda') {
+          // Panda: hvid krop, sorte skuldre/ben, sorte runde ører & øjenpletter
+          c.fillStyle = '#1f2937';
+          c.beginPath();
+          c.ellipse(-s * 0.2, s * 0.22, s * 0.14, s * 0.2, 0.2, 0, Math.PI * 2);
+          c.ellipse(s * 0.2, s * 0.22, s * 0.14, s * 0.2, -0.2, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = '#ffffff';
+          c.strokeStyle = '#1f2937';
+          c.lineWidth = Math.max(1.2, s * 0.03);
+          c.beginPath();
+          c.ellipse(0, s * 0.2, s * 0.24, s * 0.22, 0, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+          // Sorte ører
+          c.fillStyle = '#1f2937';
+          c.beginPath();
+          c.arc(-s * 0.22, -s * 0.28, s * 0.11, 0, Math.PI * 2);
+          c.arc(s * 0.22, -s * 0.28, s * 0.11, 0, Math.PI * 2);
+          c.fill();
+          // Hvidt hoved
+          c.fillStyle = '#ffffff';
+          c.beginPath();
+          c.arc(0, -s * 0.08, s * 0.28, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+          // Sorte øjenpletter
+          c.fillStyle = '#1f2937';
+          c.beginPath();
+          c.ellipse(-s * 0.11, -s * 0.1, s * 0.09, s * 0.07, -0.25, 0, Math.PI * 2);
+          c.ellipse(s * 0.11, -s * 0.1, s * 0.09, s * 0.07, 0.25, 0, Math.PI * 2);
+          c.fill();
+          // Øjne & snude
+          c.fillStyle = '#ffffff';
+          c.beginPath();
+          c.arc(-s * 0.1, -s * 0.11, s * 0.028, 0, Math.PI * 2);
+          c.arc(s * 0.1, -s * 0.11, s * 0.028, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = '#1f2937';
+          c.beginPath();
+          c.ellipse(0, 0, s * 0.06, s * 0.04, 0, 0, Math.PI * 2);
+          c.fill();
+        } else if (type === 'koala') {
+          // Koala: store lodne runde ører, grå pels og stor sort oval næse
+          c.fillStyle = '#94a3b8';
+          c.beginPath();
+          c.ellipse(0, s * 0.22, s * 0.28, s * 0.22, 0, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = '#e2e8f0';
+          c.beginPath();
+          c.ellipse(0, s * 0.24, s * 0.15, s * 0.15, 0, 0, Math.PI * 2);
+          c.fill();
+          // Store ører
+          c.fillStyle = '#94a3b8';
+          c.beginPath();
+          c.arc(-s * 0.28, -s * 0.14, s * 0.16, 0, Math.PI * 2);
+          c.arc(s * 0.28, -s * 0.14, s * 0.16, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = '#f1f5f9';
+          c.beginPath();
+          c.arc(-s * 0.28, -s * 0.14, s * 0.09, 0, Math.PI * 2);
+          c.arc(s * 0.28, -s * 0.14, s * 0.09, 0, Math.PI * 2);
+          c.fill();
+          // Hoved
+          c.fillStyle = '#94a3b8';
+          c.beginPath();
+          c.arc(0, -s * 0.08, s * 0.26, 0, Math.PI * 2);
+          c.fill();
+          // Øjne & karakteristisk stor sort næse
+          c.fillStyle = '#1f2933';
+          c.beginPath();
+          c.arc(-s * 0.11, -s * 0.11, s * 0.038, 0, Math.PI * 2);
+          c.arc(s * 0.11, -s * 0.11, s * 0.038, 0, Math.PI * 2);
+          c.fill();
+          c.beginPath();
+          c.ellipse(0, -s * 0.02, s * 0.075, s * 0.11, 0, 0, Math.PI * 2);
+          c.fill();
+        } else if (type === 'lion') {
+          // Løve: gylden pels, varm manke (større på voksen)
+          c.fillStyle = '#eab308';
+          c.beginPath();
+          c.ellipse(0, s * 0.22, s * 0.3, s * 0.22, 0, 0, Math.PI * 2);
+          c.fill();
+          // Manke (varm brun/orange krans)
+          c.fillStyle = '#b45309';
+          c.beginPath();
+          c.arc(0, -s * 0.08, isBaby ? s * 0.3 : s * 0.36, 0, Math.PI * 2);
+          c.fill();
+          // Runde ører
+          c.fillStyle = '#d97706';
+          c.beginPath();
+          c.arc(-s * 0.22, -s * 0.28, s * 0.09, 0, Math.PI * 2);
+          c.arc(s * 0.22, -s * 0.28, s * 0.09, 0, Math.PI * 2);
+          c.fill();
+          // Ansigt
+          c.fillStyle = '#facc15';
+          c.beginPath();
+          c.arc(0, -s * 0.08, s * 0.24, 0, Math.PI * 2);
+          c.fill();
+          // Lys snude
+          c.fillStyle = '#fef9c3';
+          c.beginPath();
+          c.ellipse(0, 0, s * 0.12, s * 0.09, 0, 0, Math.PI * 2);
+          c.fill();
+          // Øjne & trekantet næse
+          c.fillStyle = '#1f2933';
+          c.beginPath();
+          c.arc(-s * 0.09, -s * 0.12, s * 0.038, 0, Math.PI * 2);
+          c.arc(s * 0.09, -s * 0.12, s * 0.038, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = '#78350f';
+          c.beginPath();
+          c.moveTo(-s * 0.06, -s * 0.04);
+          c.lineTo(s * 0.06, -s * 0.04);
+          c.lineTo(0, s * 0.03);
+          c.closePath();
+          c.fill();
+        } else if (type === 'penguin') {
+          // Pingvin: sort ryg/luffer, hvid mave, orange næb og fødder
+          c.fillStyle = '#f97316';
+          c.beginPath();
+          c.ellipse(-s * 0.12, s * 0.42, s * 0.11, s * 0.06, 0, 0, Math.PI * 2);
+          c.ellipse(s * 0.12, s * 0.42, s * 0.11, s * 0.06, 0, 0, Math.PI * 2);
+          c.fill();
+          // Krop
+          c.fillStyle = '#1e293b';
+          c.beginPath();
+          c.ellipse(0, s * 0.06, s * 0.3, s * 0.38, 0, 0, Math.PI * 2);
+          c.fill();
+          // Luffer
+          c.beginPath();
+          c.ellipse(-s * 0.3, s * 0.1, s * 0.08, s * 0.22, 0.25, 0, Math.PI * 2);
+          c.ellipse(s * 0.3, s * 0.1, s * 0.08, s * 0.22, -0.25, 0, Math.PI * 2);
+          c.fill();
+          // Hvid mave & kinder
+          c.fillStyle = '#ffffff';
+          c.beginPath();
+          c.ellipse(0, s * 0.14, s * 0.2, s * 0.26, 0, 0, Math.PI * 2);
+          c.fill();
+          c.beginPath();
+          c.arc(-s * 0.08, -s * 0.12, s * 0.1, 0, Math.PI * 2);
+          c.arc(s * 0.08, -s * 0.12, s * 0.1, 0, Math.PI * 2);
+          c.fill();
+          // Øjne & orange næb
+          c.fillStyle = '#0f172a';
+          c.beginPath();
+          c.arc(-s * 0.09, -s * 0.14, s * 0.038, 0, Math.PI * 2);
+          c.arc(s * 0.09, -s * 0.14, s * 0.038, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = '#f97316';
+          c.beginPath();
+          c.moveTo(-s * 0.08, -s * 0.08);
+          c.lineTo(s * 0.08, -s * 0.08);
+          c.lineTo(0, s * 0.04);
+          c.closePath();
+          c.fill();
+        } else if (type === 'elephant') {
+          // Elefant: store bløde ører, grå krop og buet snabel
+          c.fillStyle = '#64748b';
+          c.beginPath();
+          c.ellipse(-s * 0.3, -s * 0.06, s * 0.18, s * 0.24, -0.15, 0, Math.PI * 2);
+          c.ellipse(s * 0.3, -s * 0.06, s * 0.18, s * 0.24, 0.15, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = '#cbd5e1';
+          c.beginPath();
+          c.ellipse(-s * 0.3, -s * 0.06, s * 0.1, s * 0.15, -0.15, 0, Math.PI * 2);
+          c.ellipse(s * 0.3, -s * 0.06, s * 0.1, s * 0.15, 0.15, 0, Math.PI * 2);
+          c.fill();
+          // Krop
+          c.fillStyle = '#94a3b8';
+          c.beginPath();
+          c.ellipse(0, s * 0.22, s * 0.28, s * 0.22, 0, 0, Math.PI * 2);
+          c.fill();
+          // Hoved
+          c.beginPath();
+          c.arc(0, -s * 0.08, s * 0.26, 0, Math.PI * 2);
+          c.fill();
+          // Snabel
+          c.strokeStyle = '#94a3b8';
+          c.lineWidth = Math.max(3, s * 0.12);
+          c.lineCap = 'round';
+          c.beginPath();
+          c.moveTo(0, -s * 0.02);
+          c.quadraticCurveTo(0, s * 0.24, s * 0.18, s * 0.22);
+          c.stroke();
+          // Øjne
+          c.fillStyle = '#0f172a';
+          c.beginPath();
+          c.arc(-s * 0.1, -s * 0.12, s * 0.038, 0, Math.PI * 2);
+          c.arc(s * 0.1, -s * 0.12, s * 0.038, 0, Math.PI * 2);
+          c.fill();
+        } else {
+          // Dovendyr (sloth): brun pels, lys ansigtsmaske og mørke øjenstriber
+          c.fillStyle = '#785a46';
+          c.beginPath();
+          c.ellipse(0, s * 0.2, s * 0.3, s * 0.24, 0, 0, Math.PI * 2);
+          c.fill();
+          // Hoved
+          c.beginPath();
+          c.arc(0, -s * 0.08, s * 0.28, 0, Math.PI * 2);
+          c.fill();
+          // Lys maske
+          c.fillStyle = '#f3e8d8';
+          c.beginPath();
+          c.ellipse(0, -s * 0.06, s * 0.23, s * 0.19, 0, 0, Math.PI * 2);
+          c.fill();
+          // Mørke øjenmasker
+          c.fillStyle = '#5c4033';
+          c.beginPath();
+          c.ellipse(-s * 0.12, -s * 0.08, s * 0.09, s * 0.06, 0.25, 0, Math.PI * 2);
+          c.ellipse(s * 0.12, -s * 0.08, s * 0.09, s * 0.06, -0.25, 0, Math.PI * 2);
+          c.fill();
+          // Øjne, snude og smil
+          c.fillStyle = '#1f2933';
+          c.beginPath();
+          c.arc(-s * 0.11, -s * 0.08, s * 0.032, 0, Math.PI * 2);
+          c.arc(s * 0.11, -s * 0.08, s * 0.032, 0, Math.PI * 2);
+          c.arc(0, -s * 0.02, s * 0.045, 0, Math.PI * 2);
+          c.fill();
+        }
+        c.restore();
+      }
+
+      function drawHidingSpotIcon(c, type, cx, cy, s) {
+        c.save();
+        c.translate(cx, cy);
+
+        if (type === 'oak') {
+          // Hul eg / træstamme
+          c.fillStyle = '#2d6a4f';
+          c.beginPath();
+          c.arc(0, -s * 0.24, s * 0.34, 0, Math.PI * 2);
+          c.arc(-s * 0.24, -s * 0.14, s * 0.22, 0, Math.PI * 2);
+          c.arc(s * 0.24, -s * 0.14, s * 0.22, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = '#7c4d2b';
+          c.fillRect(-s * 0.2, -s * 0.05, s * 0.4, s * 0.48);
+          c.fillStyle = '#1f1a17';
+          c.beginPath();
+          c.ellipse(0, s * 0.24, s * 0.11, s * 0.16, 0, 0, Math.PI * 2);
+          c.fill();
+        } else if (type === 'cave') {
+          // Klippehule / isgrotte
+          c.fillStyle = '#64748b';
+          c.beginPath();
+          c.moveTo(-s * 0.48, s * 0.4);
+          c.lineTo(-s * 0.32, -s * 0.28);
+          c.lineTo(0, -s * 0.42);
+          c.lineTo(s * 0.34, -s * 0.22);
+          c.lineTo(s * 0.48, s * 0.4);
+          c.closePath();
+          c.fill();
+          c.fillStyle = '#1e293b';
+          c.beginPath();
+          c.arc(0, s * 0.4, s * 0.24, Math.PI, 0);
+          c.fill();
+        } else if (type === 'tent') {
+          // Drivhus / telt
+          c.fillStyle = '#0f766e';
+          c.beginPath();
+          c.moveTo(0, -s * 0.38);
+          c.lineTo(s * 0.46, s * 0.4);
+          c.lineTo(-s * 0.46, s * 0.4);
+          c.closePath();
+          c.fill();
+          c.fillStyle = '#134e4a';
+          c.beginPath();
+          c.moveTo(0, -s * 0.04);
+          c.lineTo(s * 0.18, s * 0.4);
+          c.lineTo(-s * 0.18, s * 0.4);
+          c.closePath();
+          c.fill();
+        } else if (type === 'pine') {
+          // Grantykning
+          drawPineTree(c, -s * 0.18, s * 0.04, s * 0.55);
+          drawPineTree(c, s * 0.2, s * 0.08, s * 0.52);
+          drawPineTree(c, 0, -s * 0.06, s * 0.65);
+        } else if (type === 'barn' || type === 'house') {
+          // Lade / haveskur / hytte
+          c.fillStyle = type === 'barn' ? '#b91c1c' : '#92400e';
+          c.fillRect(-s * 0.34, -s * 0.05, s * 0.68, s * 0.46);
+          c.fillStyle = '#475569';
+          c.beginPath();
+          c.moveTo(-s * 0.44, -s * 0.04);
+          c.lineTo(0, -s * 0.42);
+          c.lineTo(s * 0.44, -s * 0.04);
+          c.closePath();
+          c.fill();
+          c.fillStyle = '#1e293b';
+          c.fillRect(-s * 0.12, s * 0.12, s * 0.24, s * 0.29);
+        } else if (type === 'burrow') {
+          // Jordhule / rævegrav / kaninhule
+          c.fillStyle = '#854d0e';
+          c.beginPath();
+          c.arc(0, s * 0.38, s * 0.46, Math.PI, 0);
+          c.fill();
+          c.fillStyle = '#1c1917';
+          c.beginPath();
+          c.ellipse(0, s * 0.32, s * 0.24, s * 0.16, 0, 0, Math.PI * 2);
+          c.fill();
+        } else if (type === 'nest') {
+          // Rede / uglebo
+          c.fillStyle = '#78350f';
+          c.beginPath();
+          c.ellipse(0, s * 0.18, s * 0.44, s * 0.24, 0, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = '#451a03';
+          c.beginPath();
+          c.ellipse(0, s * 0.12, s * 0.28, s * 0.12, 0, 0, Math.PI * 2);
+          c.fill();
+        } else if (type === 'water') {
+          // Åkandevig
+          c.fillStyle = '#0ea5e9';
+          c.beginPath();
+          c.ellipse(0, s * 0.22, s * 0.46, s * 0.2, 0, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = '#22c55e';
+          c.beginPath();
+          c.arc(-s * 0.14, s * 0.18, s * 0.14, 0.3, Math.PI * 1.9);
+          c.fill();
+          c.fillStyle = '#f472b6';
+          c.beginPath();
+          c.arc(s * 0.14, s * 0.14, s * 0.1, 0, Math.PI * 2);
+          c.fill();
+        } else if (type === 'bush') {
+          // Krat / busk
+          c.fillStyle = '#15803d';
+          c.beginPath();
+          c.arc(-s * 0.2, s * 0.14, s * 0.26, 0, Math.PI * 2);
+          c.arc(s * 0.2, s * 0.14, s * 0.26, 0, Math.PI * 2);
+          c.arc(0, -s * 0.04, s * 0.28, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = '#dc2626';
+          c.beginPath();
+          c.arc(-s * 0.12, s * 0.08, s * 0.06, 0, Math.PI * 2);
+          c.arc(s * 0.16, s * 0.16, s * 0.06, 0, Math.PI * 2);
+          c.arc(s * 0.04, -s * 0.08, s * 0.06, 0, Math.PI * 2);
+          c.fill();
+        } else if (type === 'bamboo') {
+          // Bambuslund
+          c.strokeStyle = '#15803d';
+          c.lineWidth = Math.max(2.5, s * 0.11);
+          c.lineCap = 'round';
+          c.beginPath();
+          c.moveTo(-s * 0.22, s * 0.42);
+          c.lineTo(-s * 0.18, -s * 0.36);
+          c.moveTo(0, s * 0.42);
+          c.lineTo(0, -s * 0.42);
+          c.moveTo(s * 0.22, s * 0.42);
+          c.lineTo(s * 0.18, -s * 0.32);
+          c.stroke();
+          c.fillStyle = '#4ade80';
+          c.beginPath();
+          c.ellipse(-s * 0.3, -s * 0.15, s * 0.14, s * 0.06, -0.5, 0, Math.PI * 2);
+          c.ellipse(s * 0.28, -s * 0.1, s * 0.14, s * 0.06, 0.5, 0, Math.PI * 2);
+          c.fill();
+        } else if (type === 'palm') {
+          // Palme / savannetræ
+          c.strokeStyle = '#854d0e';
+          c.lineWidth = Math.max(2.5, s * 0.13);
+          c.lineCap = 'round';
+          c.beginPath();
+          c.moveTo(-s * 0.05, s * 0.42);
+          c.quadraticCurveTo(s * 0.06, 0, 0, -s * 0.18);
+          c.stroke();
+          c.fillStyle = '#16a34a';
+          for (let a = -2.6; a <= -0.5; a += 0.7) {
+            c.beginPath();
+            c.ellipse(Math.cos(a) * s * 0.24, -s * 0.2 + Math.sin(a) * s * 0.14, s * 0.24, s * 0.08, a, 0, Math.PI * 2);
+            c.fill();
+          }
+        } else if (type === 'ice') {
+          // Isbjerg
+          c.fillStyle = '#bae6fd';
+          c.beginPath();
+          c.moveTo(-s * 0.46, s * 0.4);
+          c.lineTo(-s * 0.2, -s * 0.34);
+          c.lineTo(0, -s * 0.14);
+          c.lineTo(s * 0.18, -s * 0.42);
+          c.lineTo(s * 0.46, s * 0.4);
+          c.closePath();
+          c.fill();
+          c.fillStyle = '#38bdf8';
+          c.beginPath();
+          c.moveTo(0, -s * 0.14);
+          c.lineTo(s * 0.18, -s * 0.42);
+          c.lineTo(s * 0.46, s * 0.4);
+          c.lineTo(s * 0.05, s * 0.4);
+          c.closePath();
+          c.fill();
+        } else {
+          // Mosehøj
+          c.fillStyle = '#4d7c0f';
+          c.beginPath();
+          c.arc(0, s * 0.38, s * 0.46, Math.PI, 0);
+          c.fill();
+          c.fillStyle = '#1f2933';
+          c.beginPath();
+          c.arc(0, s * 0.38, s * 0.22, Math.PI, 0);
+          c.fill();
+          c.fillStyle = '#84cc16';
+          c.beginPath();
+          c.arc(-s * 0.26, s * 0.06, s * 0.08, 0, Math.PI * 2);
+          c.arc(s * 0.26, s * 0.08, s * 0.08, 0, Math.PI * 2);
+          c.fill();
+        }
+
+        c.restore();
+      }
+
+      function drawClueMarker(c, id, cx, cy, r, found) {
+        c.save();
+        c.translate(cx, cy);
+        c.fillStyle = found ? '#bbf7d0' : '#fef3c7';
+        c.strokeStyle = found ? '#15803d' : '#b45309';
+        c.lineWidth = Math.max(1.2, r * 0.18);
+        c.beginPath();
+        c.arc(0, 0, r, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+
+        if (id === 'feather') {
+          c.strokeStyle = '#c85a17';
+          c.lineWidth = Math.max(1.2, r * 0.22);
+          c.beginPath();
+          c.moveTo(-r * 0.45, r * 0.45);
+          c.quadraticCurveTo(0, -r * 0.1, r * 0.48, -r * 0.48);
+          c.stroke();
+        } else if (id === 'pinecone' || id === 'acorn') {
+          c.fillStyle = '#7c4d2b';
+          c.beginPath();
+          c.ellipse(0, 0, r * 0.36, r * 0.5, 0.2, 0, Math.PI * 2);
+          c.fill();
+        } else if (id === 'paw') {
+          c.fillStyle = '#9a3412';
+          c.beginPath();
+          c.arc(0, r * 0.15, r * 0.26, 0, Math.PI * 2);
+          c.arc(-r * 0.28, -r * 0.18, r * 0.12, 0, Math.PI * 2);
+          c.arc(0, -r * 0.28, r * 0.12, 0, Math.PI * 2);
+          c.arc(r * 0.28, -r * 0.18, r * 0.12, 0, Math.PI * 2);
+          c.fill();
+        } else if (id === 'berry' || id === 'yarn') {
+          c.fillStyle = id === 'yarn' ? '#db2777' : '#dc2626';
+          c.beginPath();
+          c.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+          c.fill();
+        } else if (id === 'leaf') {
+          c.fillStyle = '#15803d';
+          c.beginPath();
+          c.ellipse(0, 0, r * 0.48, r * 0.28, -0.5, 0, Math.PI * 2);
+          c.fill();
+        } else if (id === 'fish' || id === 'water') {
+          c.fillStyle = '#0284c7';
+          c.beginPath();
+          c.ellipse(0, 0, r * 0.45, r * 0.26, 0, 0, Math.PI * 2);
+          c.fill();
+        } else if (id === 'carrot') {
+          c.fillStyle = '#ea580c';
+          c.beginPath();
+          c.moveTo(-r * 0.35, -r * 0.25);
+          c.lineTo(r * 0.42, r * 0.35);
+          c.lineTo(-r * 0.1, r * 0.35);
+          c.closePath();
+          c.fill();
+        } else if (id === 'star') {
+          c.fillStyle = '#eab308';
+          c.beginPath();
+          c.arc(0, 0, r * 0.38, 0, Math.PI * 2);
+          c.fill();
+        } else if (id === 'bamboo') {
+          c.strokeStyle = '#15803d';
+          c.lineWidth = Math.max(1.5, r * 0.28);
+          c.beginPath();
+          c.moveTo(-r * 0.2, r * 0.45);
+          c.lineTo(r * 0.2, -r * 0.45);
+          c.stroke();
+        } else if (id === 'banana') {
+          c.strokeStyle = '#eab308';
+          c.lineWidth = Math.max(1.8, r * 0.32);
+          c.lineCap = 'round';
+          c.beginPath();
+          c.arc(0, 0, r * 0.38, 0.3, Math.PI * 1.1);
+          c.stroke();
+        } else {
+          // Snydespor
+          c.fillStyle = '#64748b';
+          c.beginPath();
+          c.arc(0, 0, r * 0.3, 0, Math.PI * 2);
+          c.fill();
+        }
+        c.restore();
+      }
+
+      /* =========================================================
+         FÆLLES TEGNERUTINE TIL BÅDE INTERAKTIV CANVAS & A4-EKSPORT
+         ========================================================= */
+      function drawMaze(targetCtx, mazeX, mazeY, cellSize, isPrint) {
+        const animal = ANIMALS[state.animalKey];
+        const mazeW = cellSize * state.cols;
+        const mazeH = cellSize * state.rows;
+
+        // Tydelige lyse stier (#fffdf8 på skærm, ren hvid på print)
+        targetCtx.fillStyle = isPrint ? '#ffffff' : '#fffdf8';
+        targetCtx.fillRect(mazeX, mazeY, mazeW, mazeH);
+
+        // Smart skalering af vægtykkelse så selv 55×37 på Ekspert er knivskarp til blyant på A4
+        const wallW = isPrint
+          ? Math.max(2.2, Math.min(4.8, cellSize * 0.115))
+          : Math.max(1.5, Math.min(3.5, cellSize * 0.115));
+
+        targetCtx.strokeStyle = isPrint ? '#111827' : animal.wallColor;
+        targetCtx.lineWidth = wallW;
+        targetCtx.lineCap = 'square';
+        targetCtx.beginPath();
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            const cell = state.grid[r][c];
+            const x = mazeX + c * cellSize;
+            const y = mazeY + r * cellSize;
+            if (cell.N) {
+              targetCtx.moveTo(x, y);
+              targetCtx.lineTo(x + cellSize, y);
+            }
+            if (cell.E) {
+              targetCtx.moveTo(x + cellSize, y);
+              targetCtx.lineTo(x + cellSize, y + cellSize);
+            }
+            if (cell.S) {
+              targetCtx.moveTo(x, y + cellSize);
+              targetCtx.lineTo(x + cellSize, y + cellSize);
+            }
+            if (cell.W) {
+              targetCtx.moveTo(x, y);
+              targetCtx.lineTo(x, y + cellSize);
+            }
+          }
+        }
+        targetCtx.stroke();
+      }
+
+      function renderScene(targetCtx, width, height, options) {
+        const isPrint = !!options.isPrint;
+        const showSol = !!options.showSolution;
+        const showPlayer = !!options.showPlayer;
+        const animal = ANIMALS[state.animalKey];
+        const numExits = state.exitCount;
+        const lastLetter = EXIT_LETTERS[numExits - 1];
+
+        // Baggrund
+        targetCtx.fillStyle = isPrint ? '#ffffff' : '#f5f0e6';
+        targetCtx.fillRect(0, 0, width, height);
+
+        // Kompakt layout så labyrinten udnytter 80-85% af A4-arket
+        const padX = isPrint ? 42 : Math.round(width * 0.016);
+        const topHeaderH = isPrint ? 96 : Math.round(height * 0.02);
+        const bottomFooterH = isPrint ? 64 : Math.round(height * 0.02);
+
+        if (isPrint) {
+          // Slank top-header
+          targetCtx.fillStyle = animal.themeBg;
+          targetCtx.font = 'bold 42px Georgia, serif';
+          targetCtx.textAlign = 'left';
+          targetCtx.textBaseline = 'middle';
+          targetCtx.fillText(animal.title, padX, 44);
+
+          targetCtx.fillStyle = '#475569';
+          targetCtx.font = '24px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+          targetCtx.textAlign = 'right';
+          targetCtx.fillText(
+            animal.story + ' • ' + DIFFICULTIES[state.difficultyKey].label,
+            width - padX,
+            46
+          );
+
+          // Diskret skillelinje
+          targetCtx.strokeStyle = '#cbd5e1';
+          targetCtx.lineWidth = 2;
+          targetCtx.beginPath();
+          targetCtx.moveTo(padX, topHeaderH - 14);
+          targetCtx.lineTo(width - padX, topHeaderH - 14);
+          targetCtx.stroke();
+        }
+
+        // Slanke sidekolonner så labyrinten får maksimal bredde
+        const leftColW = isPrint ? Math.round(width * 0.078) : Math.round(width * 0.095);
+        const rightColW = isPrint ? Math.round(width * 0.112) : Math.round(width * 0.125);
+        const gapX = isPrint ? 24 : 14;
+
+        const mazeAvailW = width - padX * 2 - leftColW - rightColW - gapX * 2;
+        const mazeAvailH = height - topHeaderH - bottomFooterH;
+
+        const cellSize = Math.min(mazeAvailW / state.cols, mazeAvailH / state.rows);
+        const mazeW = cellSize * state.cols;
+        const mazeH = cellSize * state.rows;
+        const mazeX = padX + leftColW + gapX + (mazeAvailW - mazeW) / 2;
+        const mazeY = topHeaderH + (mazeAvailH - mazeH) / 2;
+
+        // Gem layout til interaktiv touch/mus
+        if (!isPrint) {
+          state.layout = { mazeX: mazeX, mazeY: mazeY, cellSize: cellSize, mazeW: mazeW, mazeH: mazeH };
+        }
+
+        // Venstre side: Forældredyr ved indgangen
+        const startCenterY = mazeY + (state.startRow + 0.5) * cellSize;
+        const startBoxH = Math.min(mazeH * 0.34, leftColW * 1.25);
+        drawRoundRect(targetCtx, padX, startCenterY - startBoxH / 2, leftColW, startBoxH, isPrint ? 16 : 12);
+        targetCtx.fillStyle = isPrint ? '#f8faf9' : '#e8f0ec';
+        targetCtx.fill();
+        targetCtx.strokeStyle = animal.themeBg;
+        targetCtx.lineWidth = isPrint ? 3 : 2;
+        targetCtx.stroke();
+
+        drawAnimal(targetCtx, state.animalKey, padX + leftColW * 0.5, startCenterY - startBoxH * 0.08, Math.min(leftColW * 0.68, startBoxH * 0.58), false);
+
+        targetCtx.fillStyle = animal.themeBg;
+        targetCtx.font = 'bold ' + Math.max(10, Math.round(leftColW * 0.135)) + 'px -apple-system, Arial, sans-serif';
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillText(animal.parent, padX + leftColW * 0.5, startCenterY + startBoxH * 0.36);
+
+        // Tydelig grøn pil fra start ind i den åbne indgang
+        const arrowStartX = padX + leftColW + 2;
+        const arrowEndX = mazeX - 2;
+        targetCtx.strokeStyle = '#15803d';
+        targetCtx.fillStyle = '#15803d';
+        targetCtx.lineWidth = isPrint ? 5 : 3;
+        targetCtx.beginPath();
+        targetCtx.moveTo(arrowStartX, startCenterY);
+        targetCtx.lineTo(arrowEndX - (isPrint ? 10 : 6), startCenterY);
+        targetCtx.stroke();
+        targetCtx.beginPath();
+        targetCtx.moveTo(arrowEndX, startCenterY);
+        targetCtx.lineTo(arrowEndX - (isPrint ? 13 : 8), startCenterY - (isPrint ? 8 : 5));
+        targetCtx.lineTo(arrowEndX - (isPrint ? 13 : 8), startCenterY + (isPrint ? 8 : 5));
+        targetCtx.closePath();
+        targetCtx.fill();
+
+        // Tegn selve labyrinten (baggrund + vægge) via den fælles drawMaze()-funktion
+        drawMaze(targetCtx, mazeX, mazeY, cellSize, isPrint);
+
+        // Tegn skjulte spor & snydespor hvis slået til
+        if (state.cluesEnabled) {
+          const markerR = Math.max(3.5, cellSize * 0.34);
+          for (let i = 0; i < state.clues.length; i++) {
+            const cl = state.clues[i];
+            const cx = mazeX + (cl.c + 0.5) * cellSize;
+            const cy = mazeY + (cl.r + 0.5) * cellSize;
+            drawClueMarker(targetCtx, cl.id, cx, cy, markerR, !isPrint && cl.found);
+          }
+          for (let i = 0; i < state.decoys.length; i++) {
+            const dc = state.decoys[i];
+            const cx = mazeX + (dc.c + 0.5) * cellSize;
+            const cy = mazeY + (dc.r + 0.5) * cellSize;
+            drawClueMarker(targetCtx, dc.id, cx, cy, markerR * 0.85, false);
+          }
+        }
+
+        // Tegn løsningssti (tydelig stiplet linje fra indgang helt ud gennem den rigtige udgang)
+        if (showSol && state.solutionPath.length > 1) {
+          targetCtx.save();
+          targetCtx.strokeStyle = animal.accent;
+          targetCtx.lineWidth = Math.max(2, cellSize * 0.28);
+          targetCtx.setLineDash([cellSize * 0.4, cellSize * 0.25]);
+          targetCtx.lineCap = 'round';
+          targetCtx.lineJoin = 'round';
+          targetCtx.beginPath();
+          targetCtx.moveTo(mazeX, startCenterY);
+          for (let i = 0; i < state.solutionPath.length; i++) {
+            const p = state.solutionPath[i];
+            targetCtx.lineTo(mazeX + (p.c + 0.5) * cellSize, mazeY + (p.r + 0.5) * cellSize);
+          }
+          const lastSol = state.solutionPath[state.solutionPath.length - 1];
+          targetCtx.lineTo(mazeX + mazeW + cellSize * 0.5, mazeY + (lastSol.r + 0.5) * cellSize);
+          targetCtx.stroke();
+          targetCtx.restore();
+        }
+
+        // Tegn spillerens egen sti (kun på interaktiv skærm)
+        if (showPlayer && state.playerPath.length > 0) {
+          targetCtx.save();
+          targetCtx.strokeStyle = '#15803d';
+          targetCtx.lineWidth = Math.max(2.5, cellSize * 0.34);
+          targetCtx.lineCap = 'round';
+          targetCtx.lineJoin = 'round';
+          targetCtx.beginPath();
+          for (let i = 0; i < state.playerPath.length; i++) {
+            const p = state.playerPath[i];
+            const px = mazeX + (p.c + 0.5) * cellSize;
+            const py = mazeY + (p.r + 0.5) * cellSize;
+            if (i === 0) targetCtx.moveTo(px, py);
+            else targetCtx.lineTo(px, py);
+          }
+          targetCtx.stroke();
+
+          const head = state.playerPath[state.playerPath.length - 1];
+          const hx = mazeX + (head.c + 0.5) * cellSize;
+          const hy = mazeY + (head.r + 0.5) * cellSize;
+          targetCtx.fillStyle = animal.accent;
+          targetCtx.beginPath();
+          targetCtx.arc(hx, hy, Math.max(3.5, cellSize * 0.34), 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.strokeStyle = '#ffffff';
+          targetCtx.lineWidth = 1.5;
+          targetCtx.stroke();
+          targetCtx.restore();
+        }
+
+        // Højre side: 4, 5 eller 6 illustrerede gemmesteder (A–D, A–E eller A–F)
+        const rightX = mazeX + mazeW + gapX;
+        const cardW = width - padX - rightX;
+        const cardGap = isPrint ? 16 : 10;
+        const maxCardH = (mazeH - (numExits - 1) * cardGap) / numExits;
+        const cardH = Math.min(maxCardH, cardW * 0.82);
+        const totalCardsH = numExits * cardH + (numExits - 1) * cardGap;
+        const cardsStartY = mazeY + (mazeH - totalCardsH) / 2;
+
+        for (let i = 0; i < numExits; i++) {
+          const spot = animal.spots[i];
+          const letter = EXIT_LETTERS[i];
+          const exitY = mazeY + (state.exitRows[i] + 0.5) * cellSize;
+          const cy = cardsStartY + i * (cardH + cardGap) + cardH / 2;
+          const isCorrect = i === state.correctExitIndex;
+          const revealBaby = isCorrect && (showSol || (!isPrint && state.solved));
+
+          // Forbindelsesstreg fra udgang til kort
+          targetCtx.strokeStyle = revealBaby ? '#15803d' : '#94a3b8';
+          targetCtx.lineWidth = isPrint ? 3.5 : 2;
+          targetCtx.beginPath();
+          targetCtx.moveTo(mazeX + mazeW + 2, exitY);
+          targetCtx.lineTo(rightX - 2, cy);
+          targetCtx.stroke();
+
+          // Gemmested-kort
+          drawRoundRect(targetCtx, rightX, cy - cardH / 2, cardW, cardH, isPrint ? 14 : 10);
+          targetCtx.fillStyle = revealBaby ? '#dcfce7' : '#ffffff';
+          targetCtx.fill();
+          targetCtx.strokeStyle = revealBaby ? '#15803d' : '#cbd5e1';
+          targetCtx.lineWidth = revealBaby ? (isPrint ? 4 : 2.5) : (isPrint ? 2.5 : 1.5);
+          targetCtx.stroke();
+
+          // Bogstav-badge (A–F)
+          const badgeR = Math.max(9, Math.min(cardH * 0.2, cardW * 0.13));
+          const badgeX = rightX + badgeR + cardW * 0.05;
+          const badgeY = cy - cardH * 0.12;
+          targetCtx.fillStyle = revealBaby ? '#15803d' : animal.themeBg;
+          targetCtx.beginPath();
+          targetCtx.arc(badgeX, badgeY, badgeR, 0, Math.PI * 2);
+          targetCtx.fill();
+
+          targetCtx.fillStyle = '#ffffff';
+          targetCtx.font = 'bold ' + Math.round(badgeR * 1.15) + 'px -apple-system, Arial, sans-serif';
+          targetCtx.textAlign = 'center';
+          targetCtx.textBaseline = 'middle';
+          targetCtx.fillText(letter, badgeX, badgeY + 1);
+
+          // Illustration af gemmestedet
+          const iconX = rightX + cardW * 0.64;
+          const iconY = cy - cardH * 0.1;
+          drawHidingSpotIcon(targetCtx, spot.type, iconX, iconY, Math.min(cardH * 0.56, cardW * 0.36));
+
+          // Vis dyreungen hvis løst / facit
+          if (revealBaby) {
+            drawAnimal(targetCtx, state.animalKey, iconX + cardW * 0.16, iconY - cardH * 0.06, Math.min(cardH * 0.44, cardW * 0.28), true);
+          }
+
+          // Navn på gemmestedet
+          targetCtx.fillStyle = animal.themeBg;
+          targetCtx.font = 'bold ' + Math.max(9, Math.min(Math.round(cardH * 0.17), Math.round(cardW * 0.11))) + 'px -apple-system, Arial, sans-serif';
+          targetCtx.textAlign = 'center';
+          targetCtx.textBaseline = 'middle';
+          targetCtx.fillText(spot.name, rightX + cardW * 0.5, cy + cardH * 0.34);
+        }
+
+        // Kompakt print-bundlinje med svarfelt
+        if (isPrint) {
+          const footerY = height - bottomFooterH * 0.45;
+          targetCtx.fillStyle = animal.themeBg;
+          targetCtx.font = 'bold 28px -apple-system, Arial, sans-serif';
+          targetCtx.textAlign = 'center';
+          targetCtx.textBaseline = 'middle';
+          const correctSpot = animal.spots[state.correctExitIndex];
+          const lettersList = EXIT_LETTERS.slice(0, numExits).join('   ');
+          const answerText = showSol
+            ? 'Facit: ' + animal.child + ' gemmer sig ved ' + EXIT_LETTERS[state.correctExitIndex] + ' (' + correctSpot.name + ').'
+            : 'Hvor gemmer ' + animal.child + ' sig? Sæt ring om det rigtige gemmested:   ' + lettersList;
+          targetCtx.fillText(answerText, width / 2, footerY);
+        }
+
+        // Konfetti ovenpå hvis vundet (kun interaktiv)
+        if (!isPrint && state.confetti.length > 0) {
+          for (let i = 0; i < state.confetti.length; i++) {
+            const p = state.confetti[i];
+            targetCtx.save();
+            targetCtx.translate(p.x, p.y);
+            targetCtx.rotate(p.rot);
+            targetCtx.fillStyle = p.color;
+            targetCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            targetCtx.restore();
+          }
+        }
+      }
+
+      function drawInteractiveCanvas() {
+        renderScene(ctx, canvas.width, canvas.height, {
+          isPrint: false,
+          showSolution: state.showSolution,
+          showPlayer: true
+        });
+      }
+
+      /* =========================================================
+         INTERAKTIV STYRING (TOUCH, MUS & TASTATUR)
+         ========================================================= */
+      function getCellFromPointer(clientX, clientY) {
+        if (!state.layout) return null;
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const x = (clientX - rect.left) * scaleX;
+        const y = (clientY - rect.top) * scaleY;
+
+        const c = Math.floor((x - state.layout.mazeX) / state.layout.cellSize);
+        const r = Math.floor((y - state.layout.mazeY) / state.layout.cellSize);
+        if (c >= 0 && c < state.cols && r >= 0 && r < state.rows) {
+          return { c: c, r: r };
+        }
+        return null;
+      }
+
+      function canMoveBetween(a, b) {
+        return isOpenBetween(state.grid, a, b);
+      }
+
+      function stepToCell(target) {
+        if (!target || state.solved) return;
+        const path = state.playerPath;
+        if (path.length === 0) return;
+        const head = path[path.length - 1];
+        if (head.c === target.c && head.r === target.r) return;
+
+        // Backtracking: hvis spilleren trækker tilbage til et tidligere felt
+        for (let i = path.length - 2; i >= Math.max(0, path.length - 6); i--) {
+          if (path[i].c === target.c && path[i].r === target.r) {
+            state.playerPath = path.slice(0, i + 1);
+            checkCluesAndVictory();
+            drawInteractiveCanvas();
+            return;
+          }
+        }
+
+        // Direkte nabofelt
+        if (canMoveBetween(head, target)) {
+          path.push(target);
+          checkCluesAndVictory();
+          drawInteractiveCanvas();
+          return;
+        }
+
+        // Blød kort-afstands BFS (op til 4 felter) så hurtig finger-træk på mobil føles flydende
+        const dist = Math.abs(head.c - target.c) + Math.abs(head.r - target.r);
+        if (dist <= 4) {
+          const miniPath = findPathBFS(state.grid, state.cols, state.rows, head.c, head.r, target.c, target.r);
+          if (miniPath && miniPath.length <= 5) {
+            for (let i = 1; i < miniPath.length; i++) {
+              const step = miniPath[i];
+              // Undgå at lave løkke tilbage over sidste felt
+              if (path.length >= 2 && path[path.length - 2].c === step.c && path[path.length - 2].r === step.r) {
+                path.pop();
+              } else {
+                path.push(step);
+              }
+            }
+            checkCluesAndVictory();
+            drawInteractiveCanvas();
+          }
+        }
+      }
+
+      function checkCluesAndVictory() {
+        const visitedSet = new Set(state.playerPath.map(function (p) { return cellKey(p.c, p.r); }));
+        for (let i = 0; i < state.clues.length; i++) {
+          const cl = state.clues[i];
+          cl.found = visitedSet.has(cellKey(cl.c, cl.r));
+        }
+        updateCluesUI();
+
+        const head = state.playerPath[state.playerPath.length - 1];
+        const correctRow = state.exitRows[state.correctExitIndex];
+        if (head && head.c === state.cols - 1 && head.r === correctRow) {
+          state.solved = true;
+          const animal = ANIMALS[state.animalKey];
+          const spot = animal.spots[state.correctExitIndex];
+          victoryBanner.textContent = 'Tillykke! Du hjalp ' + animal.parentLower + ' med at finde ' + animal.child + ' ved ' + spot.name + ' (' + EXIT_LETTERS[state.correctExitIndex] + ')!';
+          victoryBanner.className = 'banner visible banner-victory';
+          startConfetti();
+        }
+      }
+
+      function updateCluesUI() {
+        if (!state.cluesEnabled) {
+          cluesTracker.style.display = 'none';
+          return;
+        }
+        cluesTracker.style.display = 'flex';
+        cluesTracker.innerHTML = '';
+        for (let i = 0; i < state.clues.length; i++) {
+          const cl = state.clues[i];
+          const span = document.createElement('span');
+          span.className = 'clue-chip' + (cl.found ? ' found' : '');
+          span.textContent = (cl.found ? '✓ ' : '○ ') + cl.label;
+          cluesTracker.appendChild(span);
+        }
+      }
+
+      /* Konfetti-animation ved sejr */
+      function startConfetti() {
+        stopConfetti();
+        const colors = ['#c85a17', '#2d6a4f', '#f4a261', '#e9c46a', '#2a9d8f'];
+        state.confetti = [];
+        for (let i = 0; i < 70; i++) {
+          state.confetti.push({
+            x: Math.random() * canvas.width,
+            y: -Math.random() * 180,
+            vx: (Math.random() - 0.5) * 3,
+            vy: 2.5 + Math.random() * 4,
+            w: 8 + Math.random() * 7,
+            h: 5 + Math.random() * 5,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.2,
+            color: colors[i % colors.length]
+          });
+        }
+        let frames = 0;
+        function tick() {
+          frames++;
+          for (let i = 0; i < state.confetti.length; i++) {
+            const p = state.confetti[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+          }
+          drawInteractiveCanvas();
+          if (frames < 150) {
+            state.confettiAnimId = requestAnimationFrame(tick);
+          } else {
+            state.confetti = [];
+            drawInteractiveCanvas();
+          }
+        }
+        state.confettiAnimId = requestAnimationFrame(tick);
+      }
+
+      function stopConfetti() {
+        if (state.confettiAnimId) {
+          cancelAnimationFrame(state.confettiAnimId);
+          state.confettiAnimId = null;
+        }
+        state.confetti = [];
+      }
+
+      /* Pointer & Touch events på canvas */
+      canvas.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        state.isDragging = true;
+        if (canvas.setPointerCapture) {
+          try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        const cell = getCellFromPointer(e.clientX, e.clientY);
+        if (cell) stepToCell(cell);
+      });
+
+      canvas.addEventListener('pointermove', function (e) {
+        if (!state.isDragging) return;
+        e.preventDefault();
+        const cell = getCellFromPointer(e.clientX, e.clientY);
+        if (cell) stepToCell(cell);
+      });
+
+      function endDrag() {
+        state.isDragging = false;
+      }
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      /* Tastaturstyring (Piletaster + WASD) */
+      window.addEventListener('keydown', function (e) {
+        if (a4Modal.classList.contains('open')) {
+          if (e.key === 'Escape') closeA4Modal();
+          return;
+        }
+        if (state.playerPath.length === 0 || state.solved) return;
+        const head = state.playerPath[state.playerPath.length - 1];
+        let next = null;
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') next = { c: head.c, r: head.r - 1 };
+        else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') next = { c: head.c, r: head.r + 1 };
+        else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') next = { c: head.c - 1, r: head.r };
+        else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') next = { c: head.c + 1, r: head.r };
+
+        if (next && next.c >= 0 && next.c < state.cols && next.r >= 0 && next.r < state.rows) {
+          e.preventDefault();
+          stepToCell(next);
+        }
+      });
+
+      /* =========================================================
+         HØJOPLØSELIG A4-EKSPORT (2480 × 1754 px) + REN JS PDF
+         ========================================================= */
+      function renderA4Canvas() {
+        const off = document.createElement('canvas');
+        off.width = 2480;
+        off.height = 1754;
+        const octx = off.getContext('2d');
+        renderScene(octx, off.width, off.height, {
+          isPrint: true,
+          showSolution: state.includeSolutionOnPrint,
+          showPlayer: false
+        });
+        return off;
+      }
+
+      function createPdfFromJpegDataUrl(dataUrl, imgW, imgH) {
+        const base64 = dataUrl.split(',')[1];
+        const binStr = atob(base64);
+        const jpegBytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) {
+          jpegBytes[i] = binStr.charCodeAt(i);
+        }
+
+        // A4 liggende i PDF-punkter (841.89 × 595.28 pt)
+        const pageW = 841.89;
+        const pageH = 595.28;
+        const enc = new TextEncoder();
+        const chunks = [];
+        const offsets = [0];
+        let length = 0;
+
+        function pushStr(str) {
+          const bytes = enc.encode(str);
+          chunks.push(bytes);
+          length += bytes.length;
+        }
+        function pushBytes(bytes) {
+          chunks.push(bytes);
+          length += bytes.length;
+        }
+
+        pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+
+        // 1: Catalog
+        offsets.push(length);
+        pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+        // 2: Pages
+        offsets.push(length);
+        pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+
+        // 3: Page
+        offsets.push(length);
+        pushStr(
+          '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' +
+          pageW + ' ' + pageH +
+          '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n'
+        );
+
+        // 4: Image XObject (JPEG)
+        offsets.push(length);
+        pushStr(
+          '4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + imgW +
+          ' /Height ' + imgH +
+          ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' +
+          jpegBytes.length + ' >>\nstream\n'
+        );
+        pushBytes(jpegBytes);
+        pushStr('\nendstream\nendobj\n');
+
+        // 5: Content stream
+        const contentStream = 'q\n' + pageW + ' 0 0 ' + pageH + ' 0 0 cm\n/Im0 Do\nQ\n';
+        offsets.push(length);
+        pushStr(
+          '5 0 obj\n<< /Length ' + contentStream.length + ' >>\nstream\n' +
+          contentStream + 'endstream\nendobj\n'
+        );
+
+        // Cross-reference table
+        const xrefPos = length;
+        pushStr('xref\n0 6\n0000000000 65535 f \n');
+        for (let i = 1; i <= 5; i++) {
+          const off = String(offsets[i]).padStart(10, '0');
+          pushStr(off + ' 00000 n \n');
+        }
+        pushStr(
+          'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' +
+          xrefPos + '\n%%EOF'
+        );
+
+        return new Blob(chunks, { type: 'application/pdf' });
+      }
+
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 1000);
+      }
+
+      function openA4Modal() {
+        const off = renderA4Canvas();
+        const pngUrl = off.toDataURL('image/png');
+        a4PreviewImg.src = pngUrl;
+        printOnlyImg.src = pngUrl;
+        a4Modal.classList.add('open');
+      }
+
+      function closeA4Modal() {
+        a4Modal.classList.remove('open');
+      }
+
+      function triggerDirectPrint() {
+        const off = renderA4Canvas();
+        const pngUrl = off.toDataURL('image/png');
+        printOnlyImg.src = pngUrl;
+
+        let opened = false;
+        const onBefore = function () { opened = true; };
+        window.addEventListener('beforeprint', onBefore, { once: true });
+
+        setTimeout(function () {
+          try {
+            window.print();
+          } catch (err) {}
+          setTimeout(function () {
+            window.removeEventListener('beforeprint', onBefore);
+            if (!opened && window.self !== window.top) {
+              showMessage('Direkte print kan være blokeret i mobil-preview. Brug "Vis printklar A4-side" eller "Download A4 PDF" i stedet.', 'warn');
+            }
+          }, 400);
+        }, 120);
+      }
+
+      /* =========================================================
+         DYNAMISK TEMA & TEKSTER FOR DET VALGTE DYR
+         ========================================================= */
+      function applyAnimalTheme() {
+        const animal = ANIMALS[state.animalKey];
+        heroCard.style.backgroundColor = animal.themeBg;
+        heroKicker.textContent = animal.kicker;
+        heroTitle.textContent = animal.title;
+        storyTextEl.textContent = animal.story;
+        document.title = animal.title;
+        updateDynamicTexts();
+      }
+
+      function updateDynamicTexts() {
+        const animal = ANIMALS[state.animalKey];
+        const diff = DIFFICULTIES[state.difficultyKey];
+        const numExits = diff.exits;
+        const lastLetter = EXIT_LETTERS[numExits - 1];
+
+        cluesToggleLabel.textContent = 'Skjulte spor på vejen (' + diff.cluesCount + ' spor)';
+        statusTextEl.innerHTML = '<strong>Tip:</strong> Træk fra ' + animal.parent + ' til venstre gennem labyrinten for at finde ' + animal.child + ' (eller brug piletaster / WASD).';
+        mazeHintText.textContent = 'Kun ét af de ' + numExits + ' gemmesteder (A–' + lastLetter + ') fører hele vejen til ' + animal.childName + ' – de andre ' + (numExits - 1) + ' er dybe snydestier!';
+
+        if (state.solved) {
+          const spot = animal.spots[state.correctExitIndex];
+          victoryBanner.textContent = 'Tillykke! Du hjalp ' + animal.parentLower + ' med at finde ' + animal.child + ' ved ' + spot.name + ' (' + EXIT_LETTERS[state.correctExitIndex] + ')!';
+        }
+      }
+
+      /* =========================================================
+         EVENT LISTENERS TIL KNAPPER & INDSTILLINGER
+         ========================================================= */
+      animalSelect.addEventListener('change', function () {
+        state.animalKey = animalSelect.value;
+        applyAnimalTheme();
+        placeCluesAndDecoys();
+        updateCluesUI();
+        drawInteractiveCanvas();
+      });
+
+      difficultySelect.addEventListener('change', function () {
+        state.difficultyKey = difficultySelect.value;
+        generateMaze();
+      });
+
+      cluesToggle.addEventListener('change', function () {
+        state.cluesEnabled = cluesToggle.checked;
+        updateCluesUI();
+        drawInteractiveCanvas();
+      });
+
+      printSolutionToggle.addEventListener('change', function () {
+        state.includeSolutionOnPrint = printSolutionToggle.checked;
+      });
+
+      newMazeBtn.addEventListener('click', function () {
+        generateMaze();
+      });
+
+      resetPathBtn.addEventListener('click', function () {
+        stopConfetti();
+        state.playerPath = [{ c: 0, r: state.startRow }];
+        state.solved = false;
+        victoryBanner.className = 'banner';
+        checkCluesAndVictory();
+        drawInteractiveCanvas();
+      });
+
+      toggleSolutionBtn.addEventListener('click', function () {
+        state.showSolution = !state.showSolution;
+        toggleSolutionBtn.textContent = state.showSolution ? 'Skjul løsning' : 'Vis løsning';
+        drawInteractiveCanvas();
+      });
+
+      downloadPdfBtn.addEventListener('click', function () {
+        try {
+          const off = renderA4Canvas();
+          const jpegUrl = off.toDataURL('image/jpeg', 0.92);
+          const pdfBlob = createPdfFromJpegDataUrl(jpegUrl, off.width, off.height);
+          triggerDownload(pdfBlob, 'skumringsskoven_labyrint.pdf');
+          showMessage('A4-PDF (skumringsskoven_labyrint.pdf) er genereret og klar!', 'info');
+        } catch (err) {
+          showMessage('Kunne ikke downloade PDF her. Prøv "Vis printklar A4-side" i stedet.', 'warn');
+        }
+      });
+
+      downloadPngBtn.addEventListener('click', function () {
+        try {
+          const off = renderA4Canvas();
+          if (off.toBlob) {
+            off.toBlob(function (blob) {
+              if (blob) {
+                triggerDownload(blob, 'skumringsskoven_labyrint.png');
+                showMessage('A4-billede (skumringsskoven_labyrint.png) er downloadet!', 'info');
+              } else {
+                openA4Modal();
+              }
+            }, 'image/png');
+          } else {
+            openA4Modal();
+          }
+        } catch (err) {
+          openA4Modal();
+        }
+      });
+
+      openA4ModalBtn.addEventListener('click', openA4Modal);
+      closeModalBtn.addEventListener('click', closeA4Modal);
+      a4Modal.addEventListener('click', function (e) {
+        if (e.target === a4Modal) closeA4Modal();
+      });
+      modalPrintBtn.addEventListener('click', triggerDirectPrint);
+      printDirectBtn.addEventListener('click', triggerDirectPrint);
+
+      /* =========================================================
+         START MED EN FRISK LABYRINT MED DET SAMME
+         ========================================================= */
+      function initApp() {
+        applyAnimalTheme();
+        generateMaze();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
