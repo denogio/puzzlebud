@@ -27,7 +27,8 @@
 
 import { randomSeed } from './rng.js';
 import { hashFor, parseHash } from './url.js';
-import { PRINT_PX, A4_MM } from './sheet.js';
+import { PRINT_PX, PRINT_DPI, A4_MM } from './sheet.js';
+import { pngWithDpi } from './png.js';
 import { pdfFromJpeg, jpegDataUrlToBytes, A4_LANDSCAPE_PT } from './pdf.js';
 
 // The sheet's colours and faces, read from the design tokens.
@@ -278,8 +279,9 @@ export function startTool(def) {
 
   function exportPng() {
     if (!app.puzzle) return;
-    printCanvas().toBlob((blob) => {
-      download(blob, fileName('png'));
+    printCanvas().toBlob(async (blob) => {
+      const png = pngWithDpi(new Uint8Array(await blob.arrayBuffer()), PRINT_DPI);
+      download(new Blob([png], { type: 'image/png' }), fileName('png'));
       app.say('Billedet er hentet i 300 dpi.');
     }, 'image/png');
   }

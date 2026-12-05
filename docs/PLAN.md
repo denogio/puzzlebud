@@ -16,11 +16,12 @@ Opdateres efter hver milepæl.
 - [x] Printtest 2026-12-05: to drenge på 10 og 12 løste et Ekspert-ark på under et minut. De løste baglæns, og mange korte blindgyder blev afvist med det samme
 - [x] Sværhed målt fra begge ender (`hardness()`, senere udvidet med flere strategier): en løser forfra og en baglæns, der afviser korte blindgyder med øjet. Arket er så svært som den nemmeste retning. Den sværeste kandidat beholdes, og målet vælger 2, 3 eller 4 udgange på niveau 3 til 6
 - [x] Niveau 3 til 5 skruet op (længere vildspor, færre korte blindgyder, mere braid, store og forgrenede lommer bag de falske udgange). Det nye Ekspert er ca. 2 gange så svært som det gamle, målt med den nemmeste strategi
-- [x] Niveau 6, "Mester" (navnet godkendt af ejeren 2026-12-05): 50 × 34 med celler på 3,8 mm, ca. 1,5 gange så svært som Ekspert
+- [x] Niveau 6, "Mester" (navnet godkendt af ejeren 2026-12-05): 50 × 34 med celler på 3,8 mm, ca. 1,5 gange så svært som Ekspert (senere 52 × 33 med 4,1 mm og målet i midten)
 - [x] Review-rettelser: mindstestørrelse og gafler i hver falsk lomme pr. niveau. `hardness()` måler også hånden på væggen (venstre og højre) og en tilfældig løser, og den nemmeste strategi tæller
-- [ ] Hånden på væggen virker altid, fordi indgang og udgang ligger på ydervæggen. Det kræver en beslutning om placeringen (se PR #3)
+- [x] Hånden på væggen virker altid, når indgang og udgang ligger på ydervæggen. Ejeren besluttede 2026-12-05: på Ekspert og Mester ligger målet inde i labyrinten (dyrets hjem nær midten), og væggene rundt om hjemmet hænger ikke sammen med ydervæggen. Hånden på væggen når aldrig frem, og der er ingen falske udgange på de to niveauer. Ekspert gik fra 556 til 798 og Mester fra 823 til 1115, målt med den nemmeste strategi. Let til Meget svær er uændrede
+- [x] Re-review-rettelser: celler på Mester mindst 4,0 mm (nu 52 × 33 med 4,1 mm), og PNG-eksporten skriver 300 dpi ind i filen (en pHYs-blok, `packages/core/src/png.js`)
 - [x] Aldersangivelser fjernet: niveauerne har kun navne
-- [ ] Ny printtest med Ekspert og Mester
+- [ ] Ny printtest med Ekspert og Mester, nu med målet i midten
 - [ ] Test af print på en rigtig printer i sort-hvid
 
 ## Fase 2: fælles skabelon (færdig)
