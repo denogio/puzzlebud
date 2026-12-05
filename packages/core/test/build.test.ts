@@ -45,7 +45,11 @@ test('an old address adds its language only when the link names none, and keeps 
 
 test('every tool with a tool.json is found; legacy/ and folders without one are not', async () => {
   const tools = await findTools(join(root, 'tools'));
-  assert.deepEqual(tools.map((d) => d.split('/').at(-1)), ['maze']);
+  // The real tools: the known ones are there, in order, and a new tool does not break this.
+  const names = tools.map((d) => d.split('/').at(-1)!);
+  for (const id of ['maze', 'word-search']) assert.ok(names.includes(id), `${id} is found`);
+  assert.deepEqual(names, [...names].sort(), 'the tools come back sorted');
+  assert.ok(!names.includes('legacy'), 'legacy/ is not a tool');
   assert.deepEqual((await findTools(FIXTURES)).map((d) => d.split('/').at(-1)), ['counting']);
 });
 
