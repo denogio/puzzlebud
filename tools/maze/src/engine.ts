@@ -128,7 +128,7 @@ export interface Measure {
   depth: Int32Array;
 }
 
-export type Strategy = 'forward' | 'backward' | 'wallLeft' | 'wallRight' | 'random';
+export type Strategy = 'forward' | 'backward' | 'wallLeft' | 'wallRight' | 'random' | 'backEdge' | 'backRandom';
 
 export interface Hardness {
   forward: number;
@@ -136,6 +136,8 @@ export interface Hardness {
   wallLeft: number;
   wallRight: number;
   random: number;
+  backEdge?: number;   // sheets with a home only
+  backRandom?: number; // sheets with a home only
   hardness: number;
   easiest: Strategy;
   choices: number;
@@ -891,23 +893,54 @@ function shortDeadEnds(maze: Grid, keep: (i: number) => boolean): Uint8Array {
 const RANDOM_RUNS = 3;
 
 export function hardness(maze: Walkable): Hardness {
+  return measureHardness(maze, -Infinity)!;
+}
+
+// hardness(), but it gives up (null) as soon as the sheet can no longer
+// score above `beat`: once one strategy is that cheap, the easiest one is too.
+// generate() uses this to drop most candidates after a strategy or two; the
+// winner is measured in full. A candidate it drops would have lost anyway, so
+// the sheets are exactly the ones a full measure would pick.
+function measureHardness(maze: Walkable, beat: number): Hardness | null {
   const { cols, rows } = maze;
   const size = cols * rows;
   const sol = maze.solution;
   const target = goalCell(maze);
+  const home = maze.home;
+  let least = Infinity;
+  const lost = (v: number) => { least = Math.min(least, v); return Math.round(least) <= beat; };
+  const zero = () => 0;
+  const towardStart = (i: number) => manhattan(maze, i, maze.entrance);
+  const atStart = (i: number) => i === maze.entrance;
+
+  // From the home's door back to the entrance (only on sheets with a home).
+  // The entrance is an opening in the west edge, and the room itself is no
+  // search (the solver sees the door), so these walks start outside it.
+  //   backEdge    heading for the west edge, where the entrance is
+  //   backRandom  short-sighted, options in random order (as `random`)
+  let backEdge: number | undefined, backRandom: number | undefined;
+  if (home) {
+    const room = new Uint8Array(size);
+    for (const i of homeCells(maze)) room[i] = 1;
+    backEdge = walker(maze, home.door, (i) => i % cols, atStart, Uint8Array.from(room)).cost;
+    if (lost(backEdge)) return null;
+    backRandom = 0;
+    for (let run = 1; run <= RANDOM_RUNS; run++) {
+      backRandom += walker(maze, home.door, zero, atStart, Uint8Array.from(room), createRng(run)).cost / RANDOM_RUNS;
+    }
+    if (lost(backRandom)) return null;
+  }
 
   // Forwards: from the entrance, heading east (any exit it reaches is the true
   // one), or heading for the home inside the maze.
-  const zero = () => 0;
   const fwdWalked = new Uint8Array(size);
-  const towardGoal = maze.home ? (i: number) => manhattan(maze, i, target) : (i: number) => cols - 1 - (i % cols);
-  const fwd = walker(maze, maze.entrance, towardGoal, (i) => i === target, fwdWalked);
+  const towardGoal = home ? (i: number) => manhattan(maze, i, target) : (i: number) => cols - 1 - (i % cols);
+  const forward = walker(maze, maze.entrance, towardGoal, (i) => i === target, fwdWalked).cost;
+  if (lost(forward)) return null;
 
-  // Backwards: from each exit, heading for the entrance. A decoy is rejected
-  // only when its pocket is searched out; on average half of them are tried
-  // before the true exit.
-  const towardStart = (i: number) => manhattan(maze, i, maze.entrance);
-  const atStart = (i: number) => i === maze.entrance;
+  // Backwards: from each exit (or from the home), heading for the entrance. A
+  // decoy is rejected only when its pocket is searched out; on average half
+  // of them are tried before the true exit.
   const bwdWalked = new Uint8Array(size);
   let decoyWork = 0;
   for (const x of maze.exits) {
@@ -915,17 +948,20 @@ export function hardness(maze: Walkable): Hardness {
     decoyWork += walker(maze, x.cell, towardStart, atStart, bwdWalked).cost;
   }
   const back = walker(maze, target, towardStart, atStart, bwdWalked);
-  const forward = fwd.cost;
   const backward = back.cost + decoyWork / 2;
+  if (lost(backward)) return null;
   const short = shortDeadEnds(maze, (i) => i === maze.entrance || i === target);
   const wallLeft = wallWalker(maze, 'left', short);
   const wallRight = wallWalker(maze, 'right', short);
+  if (lost(Math.min(wallLeft, wallRight))) return null;
   let random = 0;
   for (let run = 1; run <= RANDOM_RUNS; run++) {
     random += walker(maze, maze.entrance, zero, (i) => i === target, new Uint8Array(size), createRng(run)).cost / RANDOM_RUNS;
   }
-  const by: Record<Strategy, number> = { forward, backward, wallLeft, wallRight, random };
-  const easiest = (Object.keys(by) as Strategy[]).reduce((a, k) => (by[k] < by[a] ? k : a));
+  if (lost(random)) return null;
+  const by: Partial<Record<Strategy, number>> = { forward, backward, wallLeft, wallRight, random };
+  if (home) { by.backEdge = backEdge; by.backRandom = backRandom; }
+  const easiest = (Object.keys(by) as Strategy[]).reduce((a, k) => (by[k]! < by[a]! ? k : a));
 
   // Real decisions on the route: a junction where the eye cannot dismiss a
   // side option.
@@ -953,7 +989,9 @@ export function hardness(maze: Walkable): Hardness {
     wallLeft,
     wallRight,
     random: Math.round(random),
-    hardness: Math.round(by[easiest]),
+    // Only on sheets with a home, so the sheets with exits keep their stats.
+    ...(home ? { backEdge: Math.round(backEdge!), backRandom: Math.round(backRandom!) } : {}),
+    hardness: Math.round(by[easiest]!),
     easiest,
     choices,
     decoyWork,
@@ -964,8 +1002,11 @@ export function hardness(maze: Walkable): Hardness {
 // Candidates are ranked by hardness; the errands to the items add a little,
 // as every step in and out of a side passage is work the route does not count.
 export function score(maze: Walkable, h: Hardness = hardness(maze)): number {
-  const detourWork = maze.tour ? maze.tour.length - maze.solution.length : 0;
-  return h.hardness + 0.25 * detourWork;
+  return h.hardness + detourWork(maze);
+}
+
+function detourWork(maze: Walkable): number {
+  return 0.25 * (maze.tour ? maze.tour.length - maze.solution.length : 0);
 }
 
 // ---------------------------------------------------------------- checking
@@ -1185,7 +1226,9 @@ export function generate(level: Level, seed: number): Maze {
     if (checkPockets(maze, level).length) continue;
     withItems(maze, level, crng);
     if (verifyItems(maze, level).length) continue;
-    const h = hardness(maze);
+    // Only a candidate that can still beat the best so far is measured in full.
+    const h = measureHardness(maze, bestScore - detourWork(maze));
+    if (!h) continue;
     const s = score(maze, h);
     if (s > bestScore) { best = maze; bestScore = s; bestH = h; }
   }
