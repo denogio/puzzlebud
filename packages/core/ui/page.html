@@ -1,67 +1,73 @@
 <!doctype html>
-<html lang="da">
+<html lang="{{lang}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{title}}</title>
-  <meta name="description" content="{{description}}">
+  <title>{{t:page.title}}</title>
+  <meta name="description" content="{{t:page.description}}" data-i18n-content="page.description">
   <link rel="icon" href="{{icon}}">
   {{styles}}
 </head>
 <body>
   <header class="bar">
     <div class="bar__inner container">
-      <a class="wordmark" href="./" aria-label="{{name}}, forsiden">{{name}}</a>
-      <p class="bar__by">{{tagline}}</p>
+      <a class="wordmark" href="./" aria-label="{{t:core.home}}" data-i18n="tool.name" data-i18n-aria-label="core.home">{{t:tool.name}}</a>
+      <p class="bar__by" data-i18n="page.tagline">{{t:page.tagline}}</p>
       <div class="bar__actions">
-        <button class="btn btn--primary" type="button" id="printBtn">Print arket</button>
-        <button class="btn" type="button" id="pdfBtn">Hent PDF</button>
-        <button class="btn" type="button" id="pngBtn">Hent billede</button>
+        <button class="btn btn--primary" type="button" id="printBtn" data-i18n="core.print">{{t:core.print}}</button>
+        <button class="btn" type="button" id="pdfBtn" data-i18n="core.pdf">{{t:core.pdf}}</button>
+        <button class="btn" type="button" id="pngBtn" data-i18n="core.png">{{t:core.png}}</button>
       </div>
     </div>
   </header>
 
   <main class="desk container">
     <section class="stage" aria-labelledby="stageTitle">
-      <h1 class="visually-hidden" id="stageTitle">{{sheetName}}</h1>
+      <h1 class="visually-hidden" id="stageTitle" data-i18n="page.sheetName">{{t:page.sheetName}}</h1>
       <div class="tools" id="tools">
-        <button class="btn" type="button" id="newBtn">{{newLabel}}</button>
-        <button class="btn" type="button" id="solveBtn" aria-pressed="false">Vis løsning</button>
-        <p class="status" id="status" role="status">{{intro}}</p>
+        <button class="btn" type="button" id="newBtn" data-i18n="page.newSheet">{{t:page.newSheet}}</button>
+        <button class="btn" type="button" id="solveBtn" aria-pressed="false">{{t:core.showSolution}}</button>
+        <p class="status" id="status" role="status"></p>
       </div>
       <div class="frame" id="frame">
-        <canvas id="sheet" tabindex="0" role="application" aria-label="{{canvasLabel}}" aria-describedby="status"></canvas>
+        <canvas id="sheet" tabindex="0" role="application" aria-label="{{t:page.canvasLabel}}" data-i18n-aria-label="page.canvasLabel" aria-describedby="status"></canvas>
         <noscript><p class="noscript">{{noscript}}</p></noscript>
       </div>
     </section>
 
-    <dl class="ledger" id="ledger" aria-label="Målt på dette ark"></dl>
+    <dl class="ledger" id="ledger" aria-label="{{t:core.measured}}" data-i18n-aria-label="core.measured"></dl>
 
-    <aside class="rail" aria-label="Indstillinger for arket">
+    <aside class="rail" aria-label="{{t:core.settings}}" data-i18n-aria-label="core.settings">
       <form id="controls" class="sheetform">
         <fieldset class="group">
-          <legend>Sværhedsgrad</legend>
+          <legend data-i18n="core.level">{{t:core.level}}</legend>
           <div class="levels" id="levels"></div>
         </fieldset>
 
         <fieldset class="group" id="onSheet">
-          <legend>På arket</legend>
-          <label class="check check--facit" id="facitCheck"><input type="checkbox" id="facitToggle"> <span>Print med facit</span></label>
+          <legend data-i18n="core.onSheet">{{t:core.onSheet}}</legend>
+          <label class="check check--facit" id="facitCheck"><input type="checkbox" id="facitToggle"> <span data-i18n="core.printFacit">{{t:core.printFacit}}</span></label>
         </fieldset>
 
         <div class="group">
-          <label class="group__label" for="code">Arkkode</label>
+          <label class="group__label" for="code" data-i18n="core.code">{{t:core.code}}</label>
           <div class="code">
             <input class="input" id="code" name="code" autocomplete="off" spellcheck="false" maxlength="8" inputmode="text" aria-describedby="codeHelp">
-            <button class="btn" type="submit" id="codeBtn">Hent</button>
+            <button class="btn" type="submit" id="codeBtn" data-i18n="core.codeGet">{{t:core.codeGet}}</button>
           </div>
-          <p class="help" id="codeHelp">Står nederst på arket. Samme kode giver samme ark og samme facit.</p>
+          <p class="help" id="codeHelp" data-i18n="core.codeHelp">{{t:core.codeHelp}}</p>
+        </div>
+
+        <div class="group">
+          <label class="group__label" for="lang" data-i18n="language.label">{{t:language.label}}</label>
+          <select class="select" id="lang" name="lang">{{languages}}</select>
         </div>
       </form>
     </aside>
   </main>
 
   <canvas id="printSheet" class="print-sheet" aria-hidden="true"></canvas>
+  <script type="application/json" id="locales">{{locales}}</script>
   {{script}}
 </body>
 </html>

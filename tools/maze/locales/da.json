@@ -1,0 +1,367 @@
+{
+  "tool": {
+    "name": "Smutvej"
+  },
+  "page": {
+    "title": "Smutvej: labyrinter til print",
+    "description": "Lav en labyrint til print i seks sværhedsgrader, fra Let til Mester. Gratis, A4, med facit.",
+    "tagline": "en labyrint til print, fra PuzzleBud",
+    "sheetName": "Labyrinten",
+    "newSheet": "Ny labyrint",
+    "canvasLabel": "Labyrinten. Tegn vejen med musen, fingeren eller piletasterne."
+  },
+  "level": {
+    "easy": "Let",
+    "medium": "Mellem",
+    "hard": "Svær",
+    "very-hard": "Meget svær",
+    "expert": "Ekspert",
+    "master": "Mester"
+  },
+  "option": {
+    "story": "Historie",
+    "storyChoice": "{parent} leder efter {child}",
+    "items": "Ting at samle på vejen"
+  },
+  "stat": {
+    "route": "Felter på vejen",
+    "decisions": "Valg undervejs",
+    "deadEnd": "Længste blindgyde",
+    "exits": "Udgange",
+    "loops": "Løkker"
+  },
+  "action": {
+    "erase": "Visk ud"
+  },
+  "play": {
+    "intro": "Træk en streg fra {parent} ind i labyrinten. Piletasterne og WASD virker også.",
+    "foundHome": "Fundet! {child} gemte sig ved {spot}.",
+    "foundExit": "Fundet! {child} gemte sig ved {letter}, {spot}.",
+    "collected": {
+      "one": "Du samlede {got} af {count} ting.",
+      "other": "Du samlede {got} af {count} ting."
+    }
+  },
+  "sheet": {
+    "findHome": "Find vejen til {child}",
+    "findExit": "Hvor gemmer {child} sig?",
+    "solutionHome": "Facit: {spot}",
+    "solutionExit": "Facit: {letter}, {spot}",
+    "hiding": "{child} gemmer sig ved {spot}.",
+    "drawHome": "Tegn vejen ind til gemmestedet i midten.",
+    "drawExit": "Tegn vejen, og sæt ring om bogstavet.",
+    "collect": "Saml på vejen",
+    "collectAllHome": "Hent dem alle, før du når frem",
+    "collectAllExit": "Hent dem alle, før du går ud"
+  },
+  "story": {
+    "fox": {
+      "title": "Skumringsskovens Eventyrlabyrint",
+      "story": "Birk er blevet væk i Skumringsskoven! Hjælp mor-ræv med at finde den eneste rigtige vej til ham.",
+      "parent": "Mor-ræv",
+      "parentLower": "mor-ræv",
+      "childName": "Birk",
+      "spot": {
+        "oak": "Hul eg",
+        "cave": "Klippehule",
+        "moss": "Mosehøj",
+        "pine": "Grantykning",
+        "burrow": "Rævegrav",
+        "bush": "Bregnekrat"
+      },
+      "item": {
+        "paw": "Rævespor",
+        "pinecone": "Grankogle",
+        "feather": "Uglefjer",
+        "berry": "Skovbær",
+        "leaf": "Egeblad"
+      }
+    },
+    "cat": {
+      "title": "Landsbyens Hemmelige Labyrint",
+      "story": "Mille er listet væk i skumringen! Hjælp mor-kat med at finde den eneste rigtige vej til hende.",
+      "parent": "Mor-kat",
+      "parentLower": "mor-kat",
+      "childName": "Mille",
+      "spot": {
+        "barn": "Høloft",
+        "house": "Haveskur",
+        "oak": "Brændestabel",
+        "tent": "Drivhus",
+        "bush": "Bærbusk",
+        "cave": "Stentrappe"
+      },
+      "item": {
+        "yarn": "Garnnøgle",
+        "paw": "Potespor",
+        "fish": "Fiskeben",
+        "feather": "Fjer",
+        "leaf": "Haveblad"
+      }
+    },
+    "owl": {
+      "title": "Natteskovens Stjernelabyrint",
+      "story": "Otto er fløjet vild mellem trætoppene! Hjælp ugle-mor med at finde den eneste rigtige vej til ham.",
+      "parent": "Ugle-mor",
+      "parentLower": "ugle-mor",
+      "childName": "Otto",
+      "spot": {
+        "house": "Klokketårn",
+        "oak": "Gammel eg",
+        "nest": "Uglebo",
+        "cave": "Måneklippe",
+        "pine": "Fyrretop",
+        "moss": "Mosestub"
+      },
+      "item": {
+        "feather": "Uglefjer",
+        "star": "Stjernestøv",
+        "pinecone": "Fyrrekogle",
+        "acorn": "Agern",
+        "berry": "Natbær"
+      }
+    },
+    "hedgehog": {
+      "title": "Efterårsskovens Bladlabyrint",
+      "story": "Prik er trillet væk i skovbunden! Hjælp pindsvine-mor med at finde den eneste rigtige vej til ham.",
+      "parent": "Pindsvine-mor",
+      "parentLower": "pindsvine-mor",
+      "childName": "Prik",
+      "spot": {
+        "moss": "Bladbunke",
+        "oak": "Hul stamme",
+        "bush": "Kvasbunke",
+        "pine": "Æbletræ",
+        "burrow": "Jordhule",
+        "cave": "Stengærde"
+      },
+      "item": {
+        "leaf": "Ahornblad",
+        "berry": "Vildt æble",
+        "acorn": "Kastanje",
+        "paw": "Små spor",
+        "pinecone": "Kogle"
+      }
+    },
+    "squirrel": {
+      "title": "Egetræets Nøddelabyrint",
+      "story": "Nødde er hoppet væk på jagt efter nødder! Hjælp egern-mor med at finde den eneste rigtige vej til ham.",
+      "parent": "Egern-mor",
+      "parentLower": "egern-mor",
+      "childName": "Nødde",
+      "spot": {
+        "oak": "Nøddehule",
+        "nest": "Kvistrede",
+        "bush": "Hasselbusk",
+        "pine": "Grantop",
+        "burrow": "Trærod",
+        "moss": "Mossten"
+      },
+      "item": {
+        "acorn": "Hasselnød",
+        "pinecone": "Grankogle",
+        "leaf": "Egeblad",
+        "paw": "Klospor",
+        "berry": "Brombær"
+      }
+    },
+    "wolf": {
+      "title": "Fjeldets Sneklædte Labyrint",
+      "story": "Fenris er faret vild i måneskinnet! Hjælp ulve-mor med at finde den eneste rigtige vej til ham.",
+      "parent": "Ulve-mor",
+      "parentLower": "ulve-mor",
+      "childName": "Fenris",
+      "spot": {
+        "cave": "Isgrotte",
+        "burrow": "Fjeldhule",
+        "pine": "Snegran",
+        "moss": "Klippespalte",
+        "oak": "Vindfald",
+        "house": "Fjeldhytte"
+      },
+      "item": {
+        "paw": "Ulvespor",
+        "star": "Iskrystal",
+        "pinecone": "Fjeldkogle",
+        "feather": "Ravnefjer",
+        "berry": "Fjeld-bær"
+      }
+    },
+    "otter": {
+      "title": "Skovåens Snoede Labyrint",
+      "story": "Plask er svømmet for langt langs åen! Hjælp odder-mor med at finde den eneste rigtige vej til ham.",
+      "parent": "Odder-mor",
+      "parentLower": "odder-mor",
+      "childName": "Plask",
+      "spot": {
+        "oak": "Bæverdæmning",
+        "bush": "Sivkrat",
+        "burrow": "Åbred-hule",
+        "cave": "Vandsten",
+        "water": "Åkandevig",
+        "moss": "Piletræ"
+      },
+      "item": {
+        "fish": "Lille fisk",
+        "water": "Vanddråbe",
+        "paw": "Svømmespor",
+        "leaf": "Åkandeblad",
+        "feather": "Andefjer"
+      }
+    },
+    "rabbit": {
+      "title": "Blomsterengens Labyrint",
+      "story": "Nino er hoppet for langt væk fra engen! Hjælp kanin-mor med at finde den eneste rigtige vej til ham.",
+      "parent": "Kanin-mor",
+      "parentLower": "kanin-mor",
+      "childName": "Nino",
+      "spot": {
+        "burrow": "Kaninhule",
+        "moss": "Kløverhøj",
+        "bush": "Hybenbusk",
+        "barn": "Gammel lade",
+        "oak": "Hul stub",
+        "cave": "Stenbunke"
+      },
+      "item": {
+        "carrot": "Gulerod",
+        "leaf": "Kløverblad",
+        "paw": "Hoppende spor",
+        "berry": "Jordbær",
+        "star": "Mælkebøtte"
+      }
+    },
+    "panda": {
+      "title": "Bambusskovens Tågelabyrint",
+      "story": "Bao er rullet væk i den tætte bambusskov! Hjælp panda-mor med at finde den eneste rigtige vej til ham.",
+      "parent": "Panda-mor",
+      "parentLower": "panda-mor",
+      "childName": "Bao",
+      "spot": {
+        "bamboo": "Bambuslund",
+        "cave": "Tågeklippe",
+        "house": "Tempelruin",
+        "water": "Åkandedam",
+        "moss": "Mosgrotte",
+        "tent": "Bambushytte"
+      },
+      "item": {
+        "bamboo": "Bambusskud",
+        "paw": "Pandaspor",
+        "leaf": "Bambusblad",
+        "water": "Dugdråbe",
+        "berry": "Skovbær"
+      }
+    },
+    "koala": {
+      "title": "Eukalyptusskovens Labyrint",
+      "story": "Koby er klatret for langt væk i eukalyptusskoven! Hjælp koala-mor med at finde den eneste rigtige vej til ham.",
+      "parent": "Koala-mor",
+      "parentLower": "koala-mor",
+      "childName": "Koby",
+      "spot": {
+        "oak": "Eukalyptus",
+        "nest": "Grenrede",
+        "cave": "Rød klippe",
+        "bush": "Buskkrat",
+        "water": "Vandhul",
+        "burrow": "Hul stamme"
+      },
+      "item": {
+        "leaf": "Eukalyptusblad",
+        "paw": "Klatrespor",
+        "feather": "Papegøjefjer",
+        "acorn": "Frøkapsel",
+        "star": "Solstråle"
+      }
+    },
+    "lion": {
+      "title": "Savannens Solskinslabyrint",
+      "story": "Leo er listet for langt ud i det høje savannegræs! Hjælp løve-mor med at finde den eneste rigtige vej til ham.",
+      "parent": "Løve-mor",
+      "parentLower": "løve-mor",
+      "childName": "Leo",
+      "spot": {
+        "palm": "Akacietræ",
+        "cave": "Solklippe",
+        "water": "Vandhul",
+        "bush": "Græskrat",
+        "moss": "Termithøj",
+        "burrow": "Skyggehule"
+      },
+      "item": {
+        "paw": "Løvespor",
+        "star": "Solsten",
+        "leaf": "Akacieblad",
+        "feather": "Strudsefjer",
+        "water": "Vanddråbe"
+      }
+    },
+    "penguin": {
+      "title": "Sydpolens Islabyrint",
+      "story": "Pip er gledet på maven for langt ud på isen! Hjælp pingvin-mor med at finde den eneste rigtige vej til ham.",
+      "parent": "Pingvin-mor",
+      "parentLower": "pingvin-mor",
+      "childName": "Pip",
+      "spot": {
+        "ice": "Isbjerg",
+        "cave": "Snehule",
+        "water": "Isflage",
+        "tent": "Forskertelt",
+        "moss": "Sneklippe",
+        "burrow": "Isgrotte"
+      },
+      "item": {
+        "fish": "Lille sild",
+        "star": "Snefnug",
+        "paw": "Svømmefod",
+        "water": "Isdråbe",
+        "feather": "Dunfjer"
+      }
+    },
+    "elephant": {
+      "title": "Regnskovens Kæmpelabyrint",
+      "story": "Elli er trampet væk efter en sommerfugl i regnskoven! Hjælp elefant-mor med at finde den eneste rigtige vej til hende.",
+      "parent": "Elefant-mor",
+      "parentLower": "elefant-mor",
+      "childName": "Elli",
+      "spot": {
+        "palm": "Palmelund",
+        "water": "Vandfald",
+        "bamboo": "Bambuskrat",
+        "cave": "Junglehule",
+        "bush": "Bregnehøj",
+        "oak": "Kæmpetræ"
+      },
+      "item": {
+        "banana": "Vild banan",
+        "paw": "Stort spor",
+        "leaf": "Palmeblad",
+        "water": "Regndråbe",
+        "berry": "Mango"
+      }
+    },
+    "sloth": {
+      "title": "Junglens Trætop-labyrint",
+      "story": "Bongo er langsomt klatret væk mellem lianerne! Hjælp dovendyrs-mor med at finde den eneste rigtige vej til ham.",
+      "parent": "Dovendyrs-mor",
+      "parentLower": "dovendyrs-mor",
+      "childName": "Bongo",
+      "spot": {
+        "palm": "Lian-træ",
+        "nest": "Hængereden",
+        "bamboo": "Bambusgren",
+        "moss": "Mosklippe",
+        "bush": "Junglebusk",
+        "oak": "Træhule"
+      },
+      "item": {
+        "leaf": "Jungleblad",
+        "banana": "Frugt",
+        "feather": "Tukanfjer",
+        "paw": "Klospor",
+        "berry": "Junglebær"
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "language": {
+    "name": "English",
+    "label": "Language"
+  },
+  "core": {
+    "home": "{name}, home page",
+    "print": "Print the sheet",
+    "pdf": "Download PDF",
+    "png": "Download image",
+    "newSheet": "New sheet",
+    "showSolution": "Show solution",
+    "hideSolution": "Hide solution",
+    "measured": "Measured on this sheet",
+    "settings": "Sheet settings",
+    "level": "Difficulty",
+    "onSheet": "On the sheet",
+    "printFacit": "Print with solution",
+    "code": "Sheet code",
+    "codeGet": "Open",
+    "codeHelp": "It is at the bottom of the sheet. The same code gives the same sheet and the same solution.",
+    "codeUnknown": "I don't know that code. It has six characters and is at the bottom of the sheet.",
+    "codeLoaded": "Sheet {code} is open.",
+    "pdfDone": "PDF downloaded. A4 landscape, ready to print.",
+    "pngDone": "The image is downloaded at 300 dpi.",
+    "noscript": "{name} draws its sheets in the browser. Turn on JavaScript to make a sheet."
+  },
+  "frame": {
+    "name": "Name",
+    "facit": "SOLUTION",
+    "code": "Sheet {code} · {lang}"
+  }
+}

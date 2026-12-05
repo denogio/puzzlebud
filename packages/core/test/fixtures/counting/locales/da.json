@@ -1,0 +1,20 @@
+{
+  "tool": { "name": "Tælleark" },
+  "page": {
+    "title": "Tælleark: tæl prikkerne",
+    "description": "Et eksempel på et PuzzleBud-værktøj.",
+    "tagline": "et eksempel fra PuzzleBud",
+    "sheetName": "Tællearket",
+    "newSheet": "Nyt ark",
+    "canvasLabel": "Tællearket med kasser fulde af prikker."
+  },
+  "level": { "easy": "Let", "hard": "Svær" },
+  "age": { "easy": "3 til 4 år", "hard": "5 til 6 år" },
+  "stat": { "dots": "Prikker i alt" },
+  "sheet": {
+    "title": "Tæl prikkerne",
+    "subtitle": "Skriv tallet i hjørnet af hver kasse.",
+    "task": "Hvor mange prikker?",
+    "intro": "Tæl prikkerne i hver kasse."
+  }
+}

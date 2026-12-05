@@ -1,0 +1,10 @@
+{
+  "id": "counting",
+  "type": "example",
+  "levels": ["easy", "hard"],
+  "formats": ["print", "pdf", "png"],
+  "facit": true,
+  "path": "/counting/",
+  "status": "example",
+  "entry": "src/app.ts"
+}

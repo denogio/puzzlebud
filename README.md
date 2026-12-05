@@ -2,18 +2,18 @@
 
 Opgaveark til børn i flere sværhedsgrader, mest til print: labyrinter, ordsøgning, prik til prik, krydsord og flere.
 
-Første værktøj: **Smutvej**, labyrinter fra 4 år til ekspert (`tools/smutvej/`).
+Første værktøj: labyrinten, **Smutvej** på dansk og **Wayfinder** på engelsk, i seks sværhedsgrader fra Let til Mester (`tools/maze/`). Siderne findes på dansk og engelsk.
 
 ## Kom i gang
 
 ```
-npm run dev      # http://localhost:5173/tools/smutvej/
-npm test         # motorer og fælles kode
-npm run build    # dist/smutvej.html (virker offline) og dist/site/
+npm run dev      # http://localhost:5173/tools/maze/ (?lang=da eller ?lang=en)
+npm test         # typetjek (tsc, strict) og tests af motorer og fælles kode
+npm run build    # dist/maze.html (virker offline, alle sprog) og dist/site/
 npm run deploy   # bygger og deployer til puzzlebud.hojgaard.workers.dev
 ```
 
-Node 20 eller nyere. Ingen afhængigheder; `deploy` henter wrangler med npx og kræver `npx wrangler login` første gang.
+Node 24 eller nyere (Node fjerner selv TypeScript-typerne). Kør `npm ci` én gang: den eneste afhængighed er `typescript` til typetjek. `deploy` henter wrangler med npx og kræver `npx wrangler login` første gang.
 
 ## Læs mere
 
@@ -21,3 +21,4 @@ Node 20 eller nyere. Ingen afhængigheder; `deploy` henter wrangler med npx og k
 - `docs/PLAN.md`: faserne og det næste skridt
 - `docs/PUZZLES.md`: kataloget over opgavetyper
 - `docs/ARCHITECTURE.md`: hvordan et værktøj er bygget
+- `docs/DECISIONS.md`: ejerens beslutninger og hvorfor

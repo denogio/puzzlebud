@@ -1,0 +1,367 @@
+{
+  "tool": {
+    "name": "Wayfinder"
+  },
+  "page": {
+    "title": "Wayfinder: printable mazes",
+    "description": "Make a printable maze in six levels, from Easy to Master. Free, A4, with a solution sheet.",
+    "tagline": "a printable maze from PuzzleBud",
+    "sheetName": "The maze",
+    "newSheet": "New maze",
+    "canvasLabel": "The maze. Draw the way with the mouse, your finger or the arrow keys."
+  },
+  "level": {
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard",
+    "very-hard": "Very hard",
+    "expert": "Expert",
+    "master": "Master"
+  },
+  "option": {
+    "story": "Story",
+    "storyChoice": "{parent} is looking for {child}",
+    "items": "Things to collect on the way"
+  },
+  "stat": {
+    "route": "Squares on the way",
+    "decisions": "Choices on the way",
+    "deadEnd": "Longest dead end",
+    "exits": "Exits",
+    "loops": "Loops"
+  },
+  "action": {
+    "erase": "Rub out"
+  },
+  "play": {
+    "intro": "Draw a line from {parent} into the maze. The arrow keys and WASD work too.",
+    "foundHome": "Found! {child} was hiding by the {spot}.",
+    "foundExit": "Found! {child} was hiding at {letter}, by the {spot}.",
+    "collected": {
+      "one": "You collected {got} of {count} thing.",
+      "other": "You collected {got} of {count} things."
+    }
+  },
+  "sheet": {
+    "findHome": "Find the way to {child}",
+    "findExit": "Where is {child} hiding?",
+    "solutionHome": "Solution: {spot}",
+    "solutionExit": "Solution: {letter}, {spot}",
+    "hiding": "{child} is hiding by the {spot}.",
+    "drawHome": "Draw the way to the hiding place in the middle.",
+    "drawExit": "Draw the way, then draw a ring around the letter.",
+    "collect": "Collect on the way",
+    "collectAllHome": "Get them all before you arrive",
+    "collectAllExit": "Get them all before you go out"
+  },
+  "story": {
+    "fox": {
+      "title": "The Twilight Forest Adventure Maze",
+      "story": "Rowan is lost in the Twilight Forest! Help Mother Fox find the one true way to him.",
+      "parent": "Mother Fox",
+      "parentLower": "Mother Fox",
+      "childName": "Rowan",
+      "spot": {
+        "oak": "Hollow oak",
+        "cave": "Rock cave",
+        "moss": "Mossy mound",
+        "pine": "Spruce thicket",
+        "burrow": "Fox den",
+        "bush": "Fern patch"
+      },
+      "item": {
+        "paw": "Fox tracks",
+        "pinecone": "Spruce cone",
+        "feather": "Owl feather",
+        "berry": "Wild berry",
+        "leaf": "Oak leaf"
+      }
+    },
+    "cat": {
+      "title": "The Village's Secret Maze",
+      "story": "Millie has slipped away in the twilight! Help Mother Cat find the one true way to her.",
+      "parent": "Mother Cat",
+      "parentLower": "Mother Cat",
+      "childName": "Millie",
+      "spot": {
+        "barn": "Hayloft",
+        "house": "Garden shed",
+        "oak": "Woodpile",
+        "tent": "Greenhouse",
+        "bush": "Berry bush",
+        "cave": "Stone steps"
+      },
+      "item": {
+        "yarn": "Ball of yarn",
+        "paw": "Paw prints",
+        "fish": "Fish bone",
+        "feather": "Feather",
+        "leaf": "Garden leaf"
+      }
+    },
+    "owl": {
+      "title": "The Night Forest Star Maze",
+      "story": "Otto has flown off among the treetops! Help Mother Owl find the one true way to him.",
+      "parent": "Mother Owl",
+      "parentLower": "Mother Owl",
+      "childName": "Otto",
+      "spot": {
+        "house": "Bell tower",
+        "oak": "Old oak",
+        "nest": "Owl's nest",
+        "cave": "Moon rock",
+        "pine": "Pine top",
+        "moss": "Mossy stump"
+      },
+      "item": {
+        "feather": "Owl feather",
+        "star": "Stardust",
+        "pinecone": "Pine cone",
+        "acorn": "Acorn",
+        "berry": "Night berry"
+      }
+    },
+    "hedgehog": {
+      "title": "The Autumn Forest Leaf Maze",
+      "story": "Prickles has rolled away across the forest floor! Help Mother Hedgehog find the one true way to him.",
+      "parent": "Mother Hedgehog",
+      "parentLower": "Mother Hedgehog",
+      "childName": "Prickles",
+      "spot": {
+        "moss": "Leaf pile",
+        "oak": "Hollow log",
+        "bush": "Brush pile",
+        "pine": "Apple tree",
+        "burrow": "Burrow",
+        "cave": "Stone wall"
+      },
+      "item": {
+        "leaf": "Maple leaf",
+        "berry": "Crab apple",
+        "acorn": "Chestnut",
+        "paw": "Little tracks",
+        "pinecone": "Pine cone"
+      }
+    },
+    "squirrel": {
+      "title": "The Oak Tree Nut Maze",
+      "story": "Nutmeg has hopped off to hunt for nuts! Help Mother Squirrel find the one true way to him.",
+      "parent": "Mother Squirrel",
+      "parentLower": "Mother Squirrel",
+      "childName": "Nutmeg",
+      "spot": {
+        "oak": "Nut hole",
+        "nest": "Twig nest",
+        "bush": "Hazel bush",
+        "pine": "Spruce top",
+        "burrow": "Tree root",
+        "moss": "Mossy stone"
+      },
+      "item": {
+        "acorn": "Hazelnut",
+        "pinecone": "Spruce cone",
+        "leaf": "Oak leaf",
+        "paw": "Claw tracks",
+        "berry": "Blackberry"
+      }
+    },
+    "wolf": {
+      "title": "The Snowy Mountain Maze",
+      "story": "Fenris got lost in the moonlight! Help Mother Wolf find the one true way to him.",
+      "parent": "Mother Wolf",
+      "parentLower": "Mother Wolf",
+      "childName": "Fenris",
+      "spot": {
+        "cave": "Ice grotto",
+        "burrow": "Mountain den",
+        "pine": "Snowy spruce",
+        "moss": "Rock crack",
+        "oak": "Fallen tree",
+        "house": "Mountain hut"
+      },
+      "item": {
+        "paw": "Wolf tracks",
+        "star": "Ice crystal",
+        "pinecone": "Mountain cone",
+        "feather": "Raven feather",
+        "berry": "Mountain berry"
+      }
+    },
+    "otter": {
+      "title": "The Winding River Maze",
+      "story": "Splash has swum too far down the river! Help Mother Otter find the one true way to him.",
+      "parent": "Mother Otter",
+      "parentLower": "Mother Otter",
+      "childName": "Splash",
+      "spot": {
+        "oak": "Beaver dam",
+        "bush": "Reed bed",
+        "burrow": "Riverbank den",
+        "cave": "River stone",
+        "water": "Lily pond",
+        "moss": "Willow tree"
+      },
+      "item": {
+        "fish": "Little fish",
+        "water": "Water drop",
+        "paw": "Swim tracks",
+        "leaf": "Lily pad",
+        "feather": "Duck feather"
+      }
+    },
+    "rabbit": {
+      "title": "The Flower Meadow Maze",
+      "story": "Nino has hopped too far from the meadow! Help Mother Rabbit find the one true way to him.",
+      "parent": "Mother Rabbit",
+      "parentLower": "Mother Rabbit",
+      "childName": "Nino",
+      "spot": {
+        "burrow": "Rabbit hole",
+        "moss": "Clover hill",
+        "bush": "Rosehip bush",
+        "barn": "Old barn",
+        "oak": "Hollow stump",
+        "cave": "Stone pile"
+      },
+      "item": {
+        "carrot": "Carrot",
+        "leaf": "Clover leaf",
+        "paw": "Hopping tracks",
+        "berry": "Strawberry",
+        "star": "Dandelion"
+      }
+    },
+    "panda": {
+      "title": "The Misty Bamboo Forest Maze",
+      "story": "Bao has rolled away into the thick bamboo forest! Help Mother Panda find the one true way to him.",
+      "parent": "Mother Panda",
+      "parentLower": "Mother Panda",
+      "childName": "Bao",
+      "spot": {
+        "bamboo": "Bamboo grove",
+        "cave": "Misty cliff",
+        "house": "Temple ruin",
+        "water": "Lily pond",
+        "moss": "Mossy grotto",
+        "tent": "Bamboo hut"
+      },
+      "item": {
+        "bamboo": "Bamboo shoot",
+        "paw": "Panda tracks",
+        "leaf": "Bamboo leaf",
+        "water": "Dewdrop",
+        "berry": "Wild berry"
+      }
+    },
+    "koala": {
+      "title": "The Eucalyptus Forest Maze",
+      "story": "Koby has climbed too far into the eucalyptus forest! Help Mother Koala find the one true way to him.",
+      "parent": "Mother Koala",
+      "parentLower": "Mother Koala",
+      "childName": "Koby",
+      "spot": {
+        "oak": "Eucalyptus",
+        "nest": "Branch nest",
+        "cave": "Red rock",
+        "bush": "Scrub",
+        "water": "Water hole",
+        "burrow": "Hollow trunk"
+      },
+      "item": {
+        "leaf": "Eucalyptus leaf",
+        "paw": "Climbing tracks",
+        "feather": "Parrot feather",
+        "acorn": "Seed pod",
+        "star": "Sunbeam"
+      }
+    },
+    "lion": {
+      "title": "The Sunny Savanna Maze",
+      "story": "Leo has crept too far into the tall savanna grass! Help Mother Lion find the one true way to him.",
+      "parent": "Mother Lion",
+      "parentLower": "Mother Lion",
+      "childName": "Leo",
+      "spot": {
+        "palm": "Acacia tree",
+        "cave": "Sun rock",
+        "water": "Water hole",
+        "bush": "Tall grass",
+        "moss": "Termite mound",
+        "burrow": "Shady den"
+      },
+      "item": {
+        "paw": "Lion tracks",
+        "star": "Sunstone",
+        "leaf": "Acacia leaf",
+        "feather": "Ostrich feather",
+        "water": "Water drop"
+      }
+    },
+    "penguin": {
+      "title": "The South Pole Ice Maze",
+      "story": "Pip has slid on his tummy too far out on the ice! Help Mother Penguin find the one true way to him.",
+      "parent": "Mother Penguin",
+      "parentLower": "Mother Penguin",
+      "childName": "Pip",
+      "spot": {
+        "ice": "Iceberg",
+        "cave": "Snow cave",
+        "water": "Ice floe",
+        "tent": "Explorer's tent",
+        "moss": "Snowy cliff",
+        "burrow": "Ice grotto"
+      },
+      "item": {
+        "fish": "Little herring",
+        "star": "Snowflake",
+        "paw": "Webbed foot",
+        "water": "Icicle drop",
+        "feather": "Down feather"
+      }
+    },
+    "elephant": {
+      "title": "The Giant Rainforest Maze",
+      "story": "Ellie has stomped off after a butterfly in the rainforest! Help Mother Elephant find the one true way to her.",
+      "parent": "Mother Elephant",
+      "parentLower": "Mother Elephant",
+      "childName": "Ellie",
+      "spot": {
+        "palm": "Palm grove",
+        "water": "Waterfall",
+        "bamboo": "Bamboo thicket",
+        "cave": "Jungle cave",
+        "bush": "Fern hill",
+        "oak": "Giant tree"
+      },
+      "item": {
+        "banana": "Wild banana",
+        "paw": "Big tracks",
+        "leaf": "Palm leaf",
+        "water": "Raindrop",
+        "berry": "Mango"
+      }
+    },
+    "sloth": {
+      "title": "The Jungle Treetop Maze",
+      "story": "Bongo has slowly climbed away among the vines! Help Mother Sloth find the one true way to him.",
+      "parent": "Mother Sloth",
+      "parentLower": "Mother Sloth",
+      "childName": "Bongo",
+      "spot": {
+        "palm": "Vine tree",
+        "nest": "Hanging nest",
+        "bamboo": "Bamboo branch",
+        "moss": "Mossy rock",
+        "bush": "Jungle bush",
+        "oak": "Tree hollow"
+      },
+      "item": {
+        "leaf": "Jungle leaf",
+        "banana": "Fruit",
+        "feather": "Toucan feather",
+        "paw": "Claw tracks",
+        "berry": "Jungle berry"
+      }
+    }
+  }
+}

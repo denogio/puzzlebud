@@ -1,0 +1,24 @@
+{
+  // Type check only: Node strips the types itself (node file.ts, and
+  // module.stripTypeScriptTypes in the build), so nothing is emitted.
+  // erasableSyntaxOnly keeps us to syntax Node can strip: no enums,
+  // namespaces or parameter properties.
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": [],
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true
+  },
+  "include": ["types/**/*.d.ts", "packages/*/src/**/*.ts", "packages/*/test/**/*.ts", "scripts/**/*.ts", "tools/*/src/**/*.ts", "tools/*/test/**/*.ts"],
+  "exclude": ["node_modules", "dist", "tools/*/legacy"]
+}

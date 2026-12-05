@@ -4,7 +4,7 @@ Opdateres efter hver milepæl.
 
 ## Fase 1: Smutvej (i gang)
 
-- [x] Repo-struktur: `packages/core`, `packages/design`, `tools/smutvej`, `scripts`, `docs`
+- [x] Repo-struktur: `packages/core`, `packages/design`, `tools/smutvej` (nu `tools/maze`), `scripts`, `docs`
 - [x] Motoren omskrevet: Growing Tree, de bedste af mange kandidater, afskårne falske udgange, løkker på ekspert, målt sværhedsgrad
 - [x] Fem niveauer fra Let til Ekspert, med tests der viser, at de bliver sværere
 - [x] "Saml på vejen": på ruten som hjælp (niveau 1 og 2), i sidegange som omveje (niveau 3 til 6), lokkeduer i andre blindgyder, sværhedsgraden målt på hele turen
@@ -19,7 +19,7 @@ Opdateres efter hver milepæl.
 - [x] Niveau 6, "Mester" (navnet godkendt af ejeren 2026-12-05): 50 × 34 med celler på 3,8 mm, ca. 1,5 gange så svært som Ekspert (senere 52 × 33 med 4,1 mm og målet i midten)
 - [x] Review-rettelser: mindstestørrelse og gafler i hver falsk lomme pr. niveau. `hardness()` måler også hånden på væggen (venstre og højre) og en tilfældig løser, og den nemmeste strategi tæller
 - [x] Hånden på væggen virker altid, når indgang og udgang ligger på ydervæggen. Ejeren besluttede 2026-12-05: på Ekspert og Mester ligger målet inde i labyrinten (dyrets hjem nær midten), og væggene rundt om hjemmet hænger ikke sammen med ydervæggen. Hånden på væggen når aldrig frem, og der er ingen falske udgange på de to niveauer. Ekspert gik fra 556 til 798 og Mester fra 823 til 1115, målt med den nemmeste strategi. Let til Meget svær er uændrede
-- [x] Re-review-rettelser: celler på Mester mindst 4,0 mm (nu 52 × 33 med 4,1 mm), og PNG-eksporten skriver 300 dpi ind i filen (en pHYs-blok, `packages/core/src/png.js`)
+- [x] Re-review-rettelser: celler på Mester mindst 4,0 mm (nu 52 × 33 med 4,1 mm), og PNG-eksporten skriver 300 dpi ind i filen (en pHYs-blok, `packages/core/src/png.ts`)
 - [x] Aldersangivelser fjernet: niveauerne har kun navne
 - [ ] Ny printtest med Ekspert og Mester, nu med målet i midten
 - [ ] Test af print på en rigtig printer i sort-hvid
@@ -28,29 +28,43 @@ Opdateres efter hver milepæl.
 
 Flyt det, alle værktøjer har brug for, ind i `packages/core`:
 
-- [x] arket (A4, sidehoved med titel og navnelinje, sidefod med kode og adresse): `core/src/sheet.js`
-- [x] print, PDF og PNG, og facit som et ark for sig: `core/src/app.js`, `core/src/pdf.js`
-- [x] arkkoder med værktøj, niveau og seed: `core/src/code.js`
-- [x] URL-tilstand (`#ark=...`): `core/src/url.js`
+- [x] arket (A4, sidehoved med titel og navnelinje, sidefod med kode og adresse): `core/src/sheet.ts`
+- [x] print, PDF og PNG, og facit som et ark for sig: `core/src/app.ts`, `core/src/pdf.ts`
+- [x] arkkoder med værktøj, niveau og seed: `core/src/code.ts`
+- [x] URL-tilstand (`#ark=...`): `core/src/url.ts`
 - [x] skærmens layout (arket i midten, indstillinger i siden, mobilrækkefølge): `core/ui/`
 - [x] skrifter lokalt: Jost og Karla i `packages/design/fonts` (OFL), bygget ind i hver HTML-fil, og arket tegnes først, når de er indlæst
 - [x] build finder alle `tools/*/tool.json` og laver én selvstændig HTML-fil pr. værktøj, der virker offline. Den fejler, hvis en fil henter noget fra nettet
 - [x] Smutvej bruger det fælles. En regressionstest låser motorens output og tegningen for faste koder på alle niveauer
-- [x] "Sådan laver du et nyt værktøj" i `docs/ARCHITECTURE.md`, med eksemplet `packages/core/test/fixtures/taelle`
+- [x] "Sådan laver du et nyt værktøj" i `docs/ARCHITECTURE.md`, med eksemplet `packages/core/test/fixtures/taelle` (nu `counting`)
 
 Mål: et nyt værktøj skriver kun sin motor, sine niveauer og sin tegning.
 
+## Fase 2b: engelske kode-id'er, oversættelse og TypeScript (færdig)
+
+Ejerens beslutninger fra 2026-12-05 står i `docs/DECISIONS.md`.
+
+- [x] Neutrale engelske id'er: `tools/maze/`, `/maze/`, `dist/maze.html`, niveauerne `easy` til `master`. Den gamle adresse `/smutvej/` sender videre til `/maze/`
+- [x] Alle tekster i JSON: `packages/core/locales/` og `tools/maze/locales/`, dansk og engelsk. Koden bruger `t('key', params)`, flertal og tal går gennem `Intl`. Ingen i18n-afhængighed
+- [x] Sproget vælges fra `?lang=` eller `#…&lang=`, browserens sprog og ellers engelsk. Synlig sprogvælger. Alle sprog ligger i den ene HTML-fil
+- [x] Sidefoden siger `Ark CODE · da`, og linket bærer `lang`. Arkkoden er uændret. Regressionstesten viser, at de danske ark er de samme som før, og at sproget ikke flytter noget på arket
+- [x] Engelsk navn: **Wayfinder**. Engelske historier, gemmesteder og ting til alle 14 dyr
+- [x] TypeScript (kun syntaks, Node kan slette) i core, scripts, labyrinten og tests. `typescript` 6.0.3 er eneste devDependency, og `npm test` typetjekker med `strict`
+- [x] "Sådan laver du et nyt værktøj" omskrevet til TypeScript og locales, med eksemplet `packages/core/test/fixtures/counting`
+- [ ] Ejeren godkender de engelske børnetekster
+- [ ] Deploy (ikke en del af fasen)
+
 ## Fase 3: flere værktøjer
 
-I denne rækkefølge, hvert i sin egen `tools/<navn>/`:
+I denne rækkefølge, hvert i sin egen `tools/<id>/`:
 
-1. Find ord
-2. Prik til prik
-3. Krydsord
-4. Find fem fejl
+1. Find ord (`word-search`)
+2. Prik til prik (`dot-to-dot`)
+3. Krydsord (`crossword`)
+4. Find fem fejl (`spot-the-difference`)
 
-Et værktøj er færdigt, når det har en motor med tests, mindst tre niveauer, print, PDF og facit, en `tool.json`, en README og en opdateret status i `docs/PUZZLES.md`.
+Et værktøj er færdigt, når det har en motor med tests, mindst tre niveauer, print, PDF og facit, en `tool.json`, tekster på dansk og engelsk (`locales/`), en README og en opdateret status i `docs/PUZZLES.md`.
 
 ## Fase 4: hjemmesiden
 
-`web/` bliver forsiden, der viser værktøjerne ud fra deres `tool.json`. Indtil da er forsiden Smutvej.
+`web/` bliver forsiden, der viser værktøjerne ud fra deres `tool.json` og locale-filer. Frameworket vælges her, og Astro er første kandidat (beslutning 6 i `docs/DECISIONS.md`). Indtil da er forsiden labyrinten.
