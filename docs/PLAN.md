@@ -24,9 +24,8 @@ Opdateres efter hver milepæl.
 - [x] Review af PR #6: `hardness()` måler også hånden på væggen fra hjemmets dør (begge hænder, bedste startretning). Den nåede indgangen på nogle ark og var nemmere end motorens tal. Ekspert har nu 64 kandidater og ligger på 879, Mester på 1180 (24 ark). Let til Meget svær er uændrede
 - [x] Aldersangivelser fjernet: niveauerne har kun navne
 - [x] PR #6 (hånden på væggen og baglæns fra hjemmets dør måles, Mester 58 × 33 med 4,1 mm celler, fejlbesked ved PNG) er merget og deployet på https://puzzlebud.hojgaard.workers.dev (version 63abcc00)
-- [ ] PR #8 (åben): nye dyretegninger i labyrinten, SVG fra Antigravity
-- [ ] Opfølgning (kan vente): `backEdge`/`backward` i `hardness()` bør tage den nemmeste af to varianter, med og uden blik 3 felter frem. Det værste ark er M3HQFJ
-- [ ] Ny printtest med Ekspert og Mester, nu med målet i midten. Printkoderne efter PR #6 er G6DPR3 (Ekspert) og M6Y44A (Mester)
+- [x] PR #8 er merget og deployet (version f0b37195): nye dyretegninger i labyrinten, SVG fra Antigravity. Print, PDF og PNG er rent sort-hvide, og skærmen beholder designets farver. Ting og gemmesteder er stregtegninger på både skærm og print (ejerens valg). Labyrinterne er uændrede
+- [ ] Ny printtest med Ekspert og Mester, nu med målet i midten. Printkoderne G6DPR3 (Ekspert) og M6Y44A (Mester) gælder stadig efter PR #8
 - [ ] Test af print på en rigtig printer i sort-hvid
 
 ## Fase 2: fælles skabelon (færdig)
@@ -47,7 +46,7 @@ Mål: et nyt værktøj skriver kun sin motor, sine niveauer og sin tegning.
 
 ## Fase 2b: engelske kode-id'er, oversættelse og TypeScript (færdig)
 
-Ejerens beslutninger fra 2026-12-05 står i `docs/DECISIONS.md`.
+Ejerens beslutninger fra 2026-12-05 står i `docs/DECISIONS.md`. Nr. 9: kun print, PDF og PNG skal være rent sort-hvide. Skærmen må have farver, men indhold og layout skal være det samme som i print.
 
 - [x] Neutrale engelske id'er: `tools/maze/`, `/maze/`, `dist/maze.html`, niveauerne `easy` til `master`. Den gamle adresse `/smutvej/` sender videre til `/maze/`
 - [x] Alle tekster i JSON: `packages/core/locales/` og `tools/maze/locales/`, dansk og engelsk. Koden bruger `t('key', params)`, flertal og tal går gennem `Intl`. Ingen i18n-afhængighed
@@ -64,12 +63,24 @@ Ejerens beslutninger fra 2026-12-05 står i `docs/DECISIONS.md`.
 I denne rækkefølge, hvert i sin egen `tools/<id>/`:
 
 1. [x] Ordjagt / Word Hunt (`word-search`), PR #7: fem niveauer (Let, Mellem, Svær, Meget svær, Ekspert), temaerne Dyr, Mad og frugt og Natur og årstider på dansk og engelsk, æ, ø og å, sortlister for fyldet, facit, print, PDF og PNG. Deployet på `/word-search/` (version 78032af7)
-2. [ ] Prik til prik (`dot-to-dot`) (næste)
-3. [ ] Krydsord (`crossword`)
+2. [ ] Kryds og tværs / Crossword (`crossword`) (i gang), PR #10: fem niveauer. Ledetrådene rettes efter et review, og ejeren skal godkende ord og ledetråde. Let og Mellem bruger billedledetråde, som er skjult, indtil 40 tegninger fra Antigravity er godkendt og bygget ind
+3. [ ] Prik til prik (`dot-to-dot`) (næste)
 4. [ ] Find fem fejl (`spot-the-difference`)
+
+Ejeren har valgt Kryds og tværs før Prik til prik.
 
 Et værktøj er færdigt, når det har en motor med tests, mindst tre niveauer, print, PDF og facit, en `tool.json`, tekster på dansk og engelsk (`locales/`), en README og en opdateret status i `docs/PUZZLES.md`.
 
 ## Fase 4: hjemmesiden
 
 `web/` bliver forsiden, der viser værktøjerne ud fra deres `tool.json` og locale-filer. Frameworket vælges her, og Astro er første kandidat (beslutning 6 i `docs/DECISIONS.md`). Indtil da er forsiden `/` labyrinten, og den linker ikke til Ordjagt. Ordjagt nås kun via `/word-search/`.
+
+## Kendte opfølgninger (kan vente)
+
+- [ ] core: saml `monoPalette` (crossword) og `inkOnPaper` (maze) i `packages/core`
+- [ ] core: print-CSS giver en svag off-white kant, når man printer med baggrundsgrafik slået til
+- [ ] maze: halen på »g« i »Hul eg« rører rammen på udgangskortet
+- [ ] maze: små ting på Ekspert og Mester
+- [ ] maze: de små unger (odder, dovendyr og panda)
+- [ ] maze: `backEdge`/`backward` i `hardness()` bør tage den nemmeste af to varianter, med og uden blik 3 felter frem. Det værste ark er M3HQFJ
+- [ ] Ordjagt: tjek at printet er rent sort-hvidt
