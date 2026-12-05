@@ -1,7 +1,3 @@
-/* The shared screen of every PuzzleBud tool: the bar with the print actions, the
-   sheet in the middle, the settings in the rail, the measured figures below,
-   and on narrow screens sheet, settings, figures in that order. Moved from
-   Smutvej in Phase 2; the Hallmark notes below are from its design. */
 /* Hallmark · shape: app screen · genre: playful · theme: Werkstatt (deal 3/3, seed printable-maze-worksheet-generator-b1d0·b1e0cbe3·2026-12-05·r1) · redesign: full
  * nav: a top bar, the wordmark and the three print actions · signature: the A4 sheet itself, drawn live and played on, the same drawing that prints · states: loading (sheet draws in under 60ms), invalid code, solved, solution shown · werkstatt: colourway emo-kid (the user's palette: slate ink, turquoise start and route, deep red facit, lime found)
  * axes: light/geometric-sans/cool · posture: full-palette · contrast: pass · v2.0.0 */
@@ -9,6 +5,10 @@
 /* finish-review: subagent, fix, 7 findings: 1 resolved (rail selection ink, checks keep one meaning each), 2 resolved (narrow order sheet, rail, figures), 3 resolved (container 1760, sheet height-bound), 4 answered (figures stay Karla 600: app scope keeps the display face off data; set larger, one baseline, label shortened to Udgange), 5 resolved (loops shown only when above zero), 6 partial (narrow buttons share rows equally, wrap at 320 instead of a fixed grid), 7 resolved (hint names WASD) */
 /* suite nav (2026-12-05): a paper-2 strip above the bar lists every tool, built from tools/*/tool.json; links are Karla 600 sentence case with Werkstatt's 2px underline thickening to 3px, the current tool an ink cell like the chosen level; wraps on narrow screens, screen only */
 /* waive 80: the animals and hiding places are the user's own canvas artwork from v1, kept and printed as the sheet's content */
+/* The shared screen of every PuzzleBud tool: the bar with the print actions, the
+   sheet in the middle, the settings in the rail, the measured figures below,
+   and on narrow screens sheet, settings, figures in that order. Moved from
+   Smutvej in Phase 2; the Hallmark notes above are from its design. */
 @import url("../../design/tokens.css");
 @import url("../../design/base.css");
 @import url("./fonts.css");
