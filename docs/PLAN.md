@@ -26,7 +26,7 @@ Opdateres efter hver milepæl.
 - [x] PR #6 (hånden på væggen og baglæns fra hjemmets dør måles, Mester 58 × 33 med 4,1 mm celler, fejlbesked ved PNG) er merget og deployet på https://puzzlebud.hojgaard.workers.dev (version 63abcc00)
 - [ ] PR #8 (åben): nye dyretegninger i labyrinten, SVG fra Antigravity
 - [ ] Opfølgning (kan vente): `backEdge`/`backward` i `hardness()` bør tage den nemmeste af to varianter, med og uden blik 3 felter frem. Det værste ark er M3HQFJ
-- [ ] Ny printtest med Ekspert og Mester, nu med målet i midten
+- [ ] Ny printtest med Ekspert og Mester, nu med målet i midten. Printkoderne efter PR #6 er G6DPR3 (Ekspert) og M6Y44A (Mester)
 - [ ] Test af print på en rigtig printer i sort-hvid
 
 ## Fase 2: fælles skabelon (færdig)
@@ -56,8 +56,8 @@ Ejerens beslutninger fra 2026-12-05 står i `docs/DECISIONS.md`.
 - [x] Engelsk navn: **Wayfinder**. Engelske historier, gemmesteder og ting til alle 14 dyr
 - [x] TypeScript (kun syntaks, Node kan slette) i core, scripts, labyrinten og tests. `typescript` 6.0.3 er eneste devDependency, og `npm test` typetjekker med `strict`
 - [x] "Sådan laver du et nyt værktøj" omskrevet til TypeScript og locales, med eksemplet `packages/core/test/fixtures/counting`
-- [ ] Ejeren godkender de engelske børnetekster
-- [x] Deployet sammen med PR #6 (version 63abcc00)
+- [x] Ejeren har godkendt de engelske børnetekster (2026-12-05)
+- [x] Deployet for sig selv efter PR #5 (version d4c70e27)
 
 ## Fase 3: flere værktøjer
 
