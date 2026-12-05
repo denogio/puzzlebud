@@ -202,8 +202,9 @@ export function isOpen(maze: Grid, a: number, b: number): boolean {
 // Inner degree: open sides that lead to another cell (the entrance and the
 // exits are openings to the outside and do not count).
 function degree(maze: Grid, i: number): number {
+  const nb = neighbourTable(maze.cols, maze.rows);
   let n = 0;
-  for (const d of DIRS) if ((maze.cells[i] & d) && neighbour(maze, i, d) >= 0) n++;
+  for (let k = 0; k < 4; k++) if ((maze.cells[i] & DIRS[k]) && nb[i * 4 + k] >= 0) n++;
   return n;
 }
 
@@ -253,7 +254,6 @@ export function bfs(maze: Grid, from: number): Tree {
 
 // Steps from one cell to another (-1 = unreachable): the same number as
 // bfs(maze, from).dist[to], but the search stops as soon as it gets there.
-// Building the home and braiding ask this hundreds of times per candidate.
 let scratchDist = new Int32Array(0), scratchQueue = new Int32Array(0);
 function distance(maze: Grid, from: number, to: number): number {
   if (from === to) return 0;
@@ -279,6 +279,18 @@ function distance(maze: Grid, from: number, to: number): number {
     }
   }
   return -1;
+}
+
+// The route length from the entrance to `goal` once the wall between a and b
+// is opened, from the distances before (bfs from the entrance and from the
+// goal; -1 = unreachable): the new route either keeps away from the opening or
+// passes it once. The same number as opening the wall and running bfs() again,
+// which building the home would otherwise do for every wall in the chain.
+function withDoor(fromStart: Int32Array, fromGoal: Int32Array, goal: number, a: number, b: number): number {
+  let best = fromStart[goal] < 0 ? Infinity : fromStart[goal];
+  if (fromStart[a] >= 0 && fromGoal[b] >= 0) best = Math.min(best, fromStart[a] + 1 + fromGoal[b]);
+  if (fromStart[b] >= 0 && fromGoal[a] >= 0) best = Math.min(best, fromStart[b] + 1 + fromGoal[a]);
+  return best === Infinity ? -1 : best;
 }
 
 function pathTo(parent: Int32Array, from: number, to: number): number[] | null {
@@ -519,12 +531,11 @@ function freeHome(maze: Candidate & { home: Home }, inRoom: Uint8Array, rng: Rng
     const chain = wallChain(maze, maze.home);
     if (!chain) return true;
     let best: { a: number; d: number } | null = null, bestScore = -Infinity;
+    const fromStart = bfs(maze, maze.entrance).dist, fromGoal = bfs(maze, goal).dist;
     for (const { a, d } of chain) {
       const b = neighbour(maze, a, d);
       if (inRoom[a] || inRoom[b]) continue;
-      link(maze, a, d);
-      const s = distance(maze, maze.entrance, goal) + rng.next();
-      unlink(maze, a, d);
+      const s = withDoor(fromStart, fromGoal, goal, a, b) + rng.next();
       if (s > bestScore) { bestScore = s; best = { a, d }; }
     }
     if (!best) return false;
@@ -852,12 +863,18 @@ export function wallWalker(maze: Walkable, hand: 'left' | 'right', short: Uint8A
   const target = goalCell(maze);
   const turn = hand === 'left' ? LEFT : RIGHT, away = hand === 'left' ? RIGHT : LEFT;
   const walked = new Uint8Array(size);
+  const nb = neighbourTable(maze.cols, maze.rows);
+  const side: Record<number, number> = { [N]: 0, [E]: 1, [S]: 2, [W]: 3 };
+  // A walk that comes back to a cell facing the same way goes round for ever.
+  const been = new Uint8Array(size);
   let at = maze.entrance, face = E, cost = 1;
   walked[at] = 1;
   for (let steps = 0; at !== target && steps < 4 * size; steps++) {
+    if (been[at] & face) return Infinity;
+    been[at] |= face;
     for (const d of [turn[face], face, away[face], OPP[face]]) {
       if (!(maze.cells[at] & d)) continue;
-      const b = neighbour(maze, at, d);
+      const b = nb[at * 4 + side[d]];
       if (b < 0) continue;
       at = b; face = d;
       break;
