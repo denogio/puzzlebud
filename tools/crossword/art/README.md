@@ -53,7 +53,7 @@ Nogle ting har et nært navn, som barnet kunne skrive i stedet. Tegn dem, så ku
 
 - **hat**: en høj tryllehat (ikke en hue eller kasket).
 - **cup / kop**: en kop med hank på en lille underkop (ikke et krus).
-- **boat / båd**: en lille robåd med årer (ikke et skib).
+- **boat / båd**: en lille sejlbåd med ét sejl (ikke et stort skib).
 - **sock / sok**: en kort sok (ikke en lang strømpe).
 - **star / stjerne**: en stjerne med fem spidser.
 
