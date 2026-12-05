@@ -1,0 +1,39 @@
+# Beslutninger
+
+Ejerens beslutninger, én kort sektion hver, med dato og begrundelse. Nye beslutninger skrives nederst.
+
+## 1. Neutrale engelske kode-id'er (2026-12-05)
+
+Koden bruger engelske id'er, ikke produktnavne. Labyrinten hedder `maze`: `tools/maze/`, URL'en `/maze/` og filnavne som `maze-hard-8P7DS0-solution.pdf`. Det viste navn står i sproget: **Smutvej** på dansk og **Wayfinder** på engelsk. De næste værktøjer får id'erne `word-search`, `dot-to-dot`, `crossword` og `spot-the-difference`.
+
+**Hvorfor:** et navn er markedsføring og kan skifte pr. sprog eller med tiden. Et id i kode, URL og filnavn skal blive stående. Den gamle adresse `/smutvej/` sender videre til `/maze/` og beholder arkkoden.
+
+## 2. Alle tekster kan oversættes (2026-12-05)
+
+Sprogene er `da` og `en`. Teksterne ligger i almindelig JSON: én fælles fil i `packages/core/locales/` og én pr. værktøj (`tools/maze/locales/da.json` og `en.json`). Koden slår op med `t('key', params)` og skriver aldrig en brugertekst selv. Flertal går gennem `Intl.PluralRules`, tal gennem `Intl.NumberFormat`. Der er ingen i18n-afhængighed.
+
+**Hvorfor:** JSON kan læses af enhver oversætter og ethvert senere framework. Tests tjekker, at alle sprog har de samme nøgler, og at hver nøgle i koden findes.
+
+## 3. Valg af sprog (2026-12-05)
+
+Rækkefølgen er `?lang=` eller `#…&lang=`, så browserens sprog, og ellers `en`. Siden har en synlig sprogvælger. Alle sprog bygges ind i den ene HTML-fil, så den virker offline.
+
+**Hvorfor:** et link skal vise det sprog, afsenderen så. Uden link er browserens sprog det bedste gæt, og engelsk er den bredeste reserve.
+
+## 4. Ark kan genskabes (2026-12-05)
+
+Sidefoden siger `Ark CODE · da` (på engelsk `Sheet CODE · en`), og linket bærer `lang`. Selve arkkoden er uændret, og sproget påvirker aldrig motorens output.
+
+**Hvorfor:** den samme kode skal give den samme labyrint på alle sprog. Kun ordene skifter. Regressionstesten viser, at de danske ark er de samme som før.
+
+## 5. TypeScript (2026-12-05)
+
+Kun syntaks, der kan slettes (`erasableSyntaxOnly`: ingen enums, namespaces eller parameter properties). Node 24 fjerner typerne selv, og build bruger `module.stripTypeScriptTypes`. Den eneste nye devDependency er `typescript`, låst til en bestemt version (6.0.3, som ingen afhængigheder har). `npm run typecheck` kører `tsc --noEmit` med `strict` og er en del af `npm test`. `package-lock.json` er committet.
+
+**Hvorfor:** typer fanger fejl, uden at der kommer et byggetrin eller en bundler ind. Koden, der kører, er den samme som den, der står i filen, bare uden typer.
+
+## 6. Framework til hjemmesiden (2026-12-05)
+
+Det vælges i fase 4, og Astro er første kandidat. Intet nu må binde os til andet end locale-filerne i JSON.
+
+**Hvorfor:** forsiden er ikke bygget endnu. Værktøjerne skal kunne bruges af ethvert framework, og det eneste, de deler, er `tool.json` og JSON-teksterne.

@@ -1,6 +1,8 @@
-# Smutvej
+# Labyrinten (`maze`)
 
-Labyrinter til print i seks sværhedsgrader, fra Let til Mester. Et dyr leder efter sin unge. På de fire første niveauer finder barnet den rigtige udgang blandt flere. På Ekspert og Mester gemmer ungen sig i dyrets hjem inde midt i labyrinten.
+Vises som **Smutvej** på dansk og **Wayfinder** på engelsk. Id'et `maze` bruges i kode, URL (`/maze/`) og filnavne.
+
+Labyrinter til print i seks sværhedsgrader, fra Let til Mester (`easy`, `medium`, `hard`, `very-hard`, `expert`, `master`). Et dyr leder efter sin unge. På de fire første niveauer finder barnet den rigtige udgang blandt flere. På Ekspert og Mester gemmer ungen sig i dyrets hjem inde midt i labyrinten.
 
 ## Niveauer
 
@@ -17,7 +19,7 @@ Niveauerne har kun navne, ingen alder.
 
 Sværheden er gennemsnittet over 24 ark, målt med `hardness()` (se nedenfor) som den nemmeste strategi. Før målet kom ind i midten, lå Ekspert på 556 og Mester på 823. Cellen er mindst 4,0 mm på A4, så der er plads til en blyantstreg.
 
-Opskrifterne står i `src/levels.js`.
+Opskrifterne står i `src/levels.ts`. Niveauernes navne står i `locales/*.json` under `level`.
 
 ## Målet i midten (Ekspert og Mester)
 
@@ -38,7 +40,7 @@ Der er ingen falske udgange på de to niveauer. Når hjemmet kan ses midt på ar
 
 ## Sværhed
 
-`hardness()` i `src/engine.js` simulerer fem måder at løse arket på. En sidegang, der ender inden for 3 felter, afvises med et blik og koster intet.
+`hardness()` i `src/engine.ts` simulerer fem måder at løse arket på. En sidegang, der ender inden for 3 felter, afvises med et blik og koster intet.
 
 - **Forfra**: målrettet, dybde-først fra start mod højre kant (eller mod hjemmet). Den gren, der kommer tættest på målet, prøves først.
 - **Baglæns**: det samme fra udgangene (eller hjemmet) mod start. Lommen bag hver falsk udgang skal gennemsøges, før udgangen er afvist, og i gennemsnit prøves halvdelen af dem.
@@ -48,24 +50,26 @@ Der er ingen falske udgange på de to niveauer. Når hjemmet kan ses midt på ar
 
 Højt `newest` giver lange gange og lange vildspor i stedet for korte blindgyder. `braid` åbner de korte blindgyder til løkker først, også inde i lommerne bag de falske udgange. Løkker alene stopper ikke hånden på væggen. Med udgangen i kanten gør de tværtimod vejen langs væggen kortere. Det er målet i midten, der stopper den.
 
-På niveauer med udgange skal hver lomme bag en falsk udgang have en mindstestørrelse og et mindste antal gafler (`pocket` i `levels.js`). Ellers kasseres kandidaten. En lille lomme afslører den falske udgang med det samme for en, der løser baglæns.
+På niveauer med udgange skal hver lomme bag en falsk udgang have en mindstestørrelse og et mindste antal gafler (`pocket` i `levels.ts`). Ellers kasseres kandidaten. En lille lomme afslører den falske udgang med det samme for en, der løser baglæns.
 
 Motoren måler også hele turen: fra indgangen forbi alle tingene, i den korteste rækkefølge, til den rigtige udgang eller ind i hjemmet. Omvejene til tingene lægger lidt til kandidatens score, og det er den tur, facit tegner.
 
 ## Filer
 
-- `tool.json`: navn, niveauer og sidens tekster
-- `src/engine.js`: motoren (ren JS, testet)
-- `src/levels.js`: niveauerne
-- `src/code.js`: arkkoden (bygget på `packages/core/src/code.js`)
-- `src/sheet.js`: labyrinten, start, udgange eller hjemmet, og opgaven inde i det fælles A4-ark
-- `src/art.js`, `src/themes.js`: dyr, gemmesteder og historier
-- `src/app.js`: definitionen til `startTool()` og legen på skærmen (tegn vejen)
-- `test/`: `npm test`. `regression.test.js` låser motorens output og tegningen for faste koder (`test/fixtures/regression.json`). `test/fixtures/pr3-hardness.json` er sværheden for Ekspert og Mester, før målet kom i midten. Testen kræver, at de nye ark er mindst lige så svære
+- `tool.json`: id, niveauernes nøgler, `/maze/` og den gamle adresse `/smutvej/`, der sender videre. Ingen tekster
+- `locales/da.json`, `locales/en.json`: alle ord på siden og arket, og historierne: titel, historie, forælder, ungens navn, gemmesteder og ting til hvert dyr (`story.<dyr>.…`)
+- `src/engine.ts`: motoren (ren TypeScript, ingen tekster, testet)
+- `src/levels.ts`: niveauerne
+- `src/code.ts`: arkkoden (bygget på `packages/core/src/code.ts`)
+- `src/sheet.ts`: labyrinten, start, udgange eller hjemmet, og opgaven inde i det fælles A4-ark
+- `src/art.ts`: tegningerne af dyr, gemmesteder og ting
+- `src/themes.ts`: hvilke gemmesteder og ting hvert dyr har (`STORIES`), og `animalFor(key, t)`, der henter ordene på det valgte sprog
+- `src/app.ts`: definitionen til `startTool()` og legen på skærmen (tegn vejen)
+- `test/`: `npm test`. `regression.test.ts` låser motorens output og tegningen for faste koder (`test/fixtures/regression.json`) og viser, at sproget ikke flytter noget på arket. `locales.test.ts` tjekker, at begge sprog har alle niveauer og historier, og at de danske ord er de samme som før. `test/fixtures/pr3-hardness.json` er sværheden for Ekspert og Mester, før målet kom i midten. Testen kræver, at de nye ark er mindst lige så svære
 
 Siden, indstillingerne, print, PDF, PNG og URL-tilstanden kommer fra `packages/core`.
-- `legacy/`: den oprindelige Eventyrlabyrint, til sammenligning
+- `legacy/`: den oprindelige Eventyrlabyrint, til sammenligning. Den er uden for build, test og typetjek
 
 ## URL
 
-`#ark=8P7DS0` eller `#ark=8P7DS0&facit=1`. Arkkoden er den samme som nederst på arket og gemmer niveau, historie, ting at samle og labyrinten (se `src/code.js`). `facit=1` printer facit.
+`/maze/#ark=8P7DS0&lang=da` eller `#ark=8P7DS0&facit=1&lang=en`. Arkkoden er den samme som nederst på arket (`Ark 8P7DS0 · da`) og gemmer niveau, historie, ting at samle og labyrinten (se `src/code.ts`). Sproget er ikke en del af koden: samme kode giver samme labyrint på dansk og engelsk, kun ordene skifter. `facit=1` printer facit. `?lang=` virker også, og uden `lang` bruges browserens sprog og ellers engelsk. Gamle links til `/smutvej/` sendes videre til `/maze/` med koden.
