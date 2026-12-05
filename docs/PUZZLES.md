@@ -6,8 +6,8 @@ Status: **klar**, **i gang**, **planlagt** eller **idé**. Id'et er værktøjets
 |---|---|---|---|---|
 | Labyrint | `maze` | Smutvej / Wayfinder | klar | større gitter, lange vildspor i stedet for korte blindgyder, store lommer bag de falske udgange, løkker, ting i sidegange, og på Ekspert og Mester målet inde i midten, så hånden på væggen ikke virker. Sværheden måles med flere strategier (forfra, baglæns, baglæns fra hjemmets dør, hånden på væggen fra indgangen og fra døren, tilfældig), og den nemmeste tæller |
 | Ordsøgning | `word-search` | Ordjagt / Word Hunt | klar | større gitter, flere retninger (på skrå og baglæns), flere og længere ord, flere lokkeord, mere krydsning mellem ordene og fyld taget fra ordenes egne bogstaver. Sværheden måles som søgearbejde, og den sværeste af flere kandidater beholdes. Tre temaer på dansk og engelsk |
-| Kryds og tværs | `crossword` | Kryds og tværs / Crossword | i gang (PR #10) | fem niveauer. Billedledetråde på Let og Mellem (skjult, indtil 40 tegninger fra Antigravity er godkendt og bygget ind), ordledetråde derefter, større gitter. Ejeren skal godkende ord og ledetråde |
-| Prik til prik | `dot-to-dot` | | planlagt (næste) | flere prikker, tal over 20, tællen i spring (2, 5, 10), bogstaver |
+| Kryds og tværs | `crossword` | Kryds og tværs / Crossword | klar | fem niveauer fra Let til Ekspert. Billedledetråde (40 SVG-tegninger fra Antigravity) på Let og Mellem, tekstledetråde derefter, større gitter. En ledetråd røber aldrig sit eget eller et andet ord på arket, og intet ord står inde i et andet. Ordlisten og ledetrådene er godkendt af ejeren på dansk og engelsk |
+| Prik til prik | `dot-to-dot` | | planlagt (næste; ejeren vælger navn, motiver og start) | flere prikker, tal over 20, tællen i spring (2, 5, 10), bogstaver |
 | Find fem fejl | `spot-the-difference` | | planlagt | mindre forskelle, flere forskelle, forskelle i farve og form |
 
 ## Flere forslag
@@ -29,6 +29,6 @@ Status: **klar**, **i gang**, **planlagt** eller **idé**. Id'et er værktøjets
 | Ordstige | 8 år og op | skift ét bogstav ad gangen fra et ord til et andet |
 | Hvem passer ikke ind | 4 til 7 år | find den ene ting, der ikke hører til gruppen |
 
-Rækkefølgen for de næste værktøjer står i `docs/PLAN.md`: Kryds og tværs, Prik til prik, Find fem fejl og derefter hjemmesiden i `web/`.
+Rækkefølgen for de næste værktøjer står i `docs/PLAN.md`: Prik til prik, Find fem fejl og derefter hjemmesiden i `web/`.
 
-Print, PDF og PNG skal være rent sort-hvide i alle værktøjer. Skærmen må have farver, men indhold og layout skal være det samme som i print (beslutning 9 i `docs/DECISIONS.md`).
+Print, PDF og PNG skal være rent sort-hvide i alle værktøjer. Skærmen må have farver, men indhold og layout skal være det samme som i print (beslutning 10 i `docs/DECISIONS.md`). Labyrinten og Kryds og tværs er det allerede. Ordjagt bliver det med PR #13 (åben).
