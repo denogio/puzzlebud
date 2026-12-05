@@ -14,9 +14,11 @@ Opdateres efter hver milepæl.
 - [x] `wrangler.jsonc` til `puzzlebud.hojgaard.workers.dev`
 - [x] Første deploy, 2026-12-05: `main` (e387939) på https://puzzlebud.hojgaard.workers.dev
 - [x] Printtest 2026-12-05: to drenge på 10 og 12 løste et Ekspert-ark på under et minut. De løste baglæns, og mange korte blindgyder blev afvist med det samme
-- [x] Sværhed målt fra begge ender (`hardness()`): en løser forfra og en baglæns, der afviser korte blindgyder med øjet. Arket er så svært som den nemmeste retning. Den sværeste kandidat beholdes, og målet vælger 2, 3 eller 4 udgange på niveau 3 til 6
-- [x] Niveau 3 til 5 skruet op (længere vildspor, færre korte blindgyder, mere braid, store og forgrenede lommer bag de falske udgange). Det nye Ekspert er ca. 2,5 gange så svært som det gamle
-- [x] Niveau 6, "Mester" (navnet afventer ejerens godkendelse): 50 × 34 med celler på 3,8 mm, ca. 1,45 gange så svært som Ekspert
+- [x] Sværhed målt fra begge ender (`hardness()`, senere udvidet med flere strategier): en løser forfra og en baglæns, der afviser korte blindgyder med øjet. Arket er så svært som den nemmeste retning. Den sværeste kandidat beholdes, og målet vælger 2, 3 eller 4 udgange på niveau 3 til 6
+- [x] Niveau 3 til 5 skruet op (længere vildspor, færre korte blindgyder, mere braid, store og forgrenede lommer bag de falske udgange). Det nye Ekspert er ca. 2 gange så svært som det gamle, målt med den nemmeste strategi
+- [x] Niveau 6, "Mester" (navnet godkendt af ejeren 2026-12-05): 50 × 34 med celler på 3,8 mm, ca. 1,5 gange så svært som Ekspert
+- [x] Review-rettelser: mindstestørrelse og gafler i hver falsk lomme pr. niveau. `hardness()` måler også hånden på væggen (venstre og højre) og en tilfældig løser, og den nemmeste strategi tæller
+- [ ] Hånden på væggen virker altid, fordi indgang og udgang ligger på ydervæggen. Det kræver en beslutning om placeringen (se PR #3)
 - [x] Aldersangivelser fjernet: niveauerne har kun navne
 - [ ] Ny printtest med Ekspert og Mester
 - [ ] Test af print på en rigtig printer i sort-hvid

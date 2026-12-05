@@ -21,31 +21,39 @@
 //      for someone checking the exits backwards).
 //   4. Braid: open some dead ends into loops, the short ones first, both in
 //      the true maze and inside the decoy pockets. Short dead ends are seen
-//      through at a glance; loops defeat the hand-on-the-wall trick. Never
-//      shortens the route much or reconnects a decoy.
+//      through at a glance, so turning them into loops leaves more real
+//      choices. Loops do NOT defeat the hand-on-the-wall trick here: the
+//      entrance and the true exit both sit on the outer wall, so following
+//      either wall always gets out. The measure counts that walk instead
+//      (see hardness()). Never shortens the route much or reconnects a decoy.
 //   5. Place the items (on the route for the youngest, at the end of deep
 //      side passages from level 3).
-//   6. Do all of this for several candidates and keep the one that is
-//      hardest by hardness() below, from whichever end is easier. Verify maze
-//      and items.
+//   6. Do all of this for several candidates. A candidate is dropped when a
+//      decoy pocket is smaller than the level's minimum (level.pocket: cells
+//      and forks), because a small pocket gives a backwards checker a free
+//      answer. Keep the one that is hardest by hardness() below, by the
+//      easiest strategy. Verify maze and items.
 //
-// Hardness for a person, measured from BOTH ends (hardness()):
-//   A person solves with the eye, not by walking every cell. hardness()
-//   simulates one: it walks depth-first, dismisses at a glance any option
-//   that visibly ends within EYE cells, tries the remaining options closest
-//   to the goal first, and backs out of what turns out blind. Every cell it
-//   enters costs 1, every real decision (two or more live options) CHOICE.
-//   So long, branching false trails cost a lot; short dead ends cost nothing.
-//   forwards   from the entrance, heading for the east edge.
-//   backwards  from the exits, heading for the entrance. A decoy exit is only
-//              rejected once the pocket behind it is searched out; on average
-//              half the decoys are tried before the true exit, then the walk
-//              goes from the true exit back to the start.
-//   The sheet's hardness is the EASIER of the two, because a solver may use
-//   either. Also reported: `choices`, real decisions on the route (a junction
-//   with a side option the eye cannot dismiss), `decoyWork`, the cost of
-//   searching out every decoy pocket, and `idle`, the share of the maze that
-//   neither walker ever enters (never in play).
+// Hardness for a person (hardness()): several solving strategies are
+// simulated, each scored in cells a person looks through, and the sheet is
+// as hard as the EASIEST one, because a solver may use any of them.
+//   The eye: an option that visibly ends within EYE cells is dismissed at a
+//   glance and costs nothing. Every cell a solver enters costs 1 (backing out
+//   is free), every real decision (two or more live options) CHOICE.
+//   forward    goal-directed, depth-first, from the entrance; tries the option
+//              that gets closest to the east edge first.
+//   backward   the same from the exits towards the entrance. A decoy exit is
+//              only rejected once its pocket is searched out; on average half
+//              the decoys are tried before the true exit.
+//   wallLeft,  a hand on the left (right) wall from the entrance. With the
+//   wallRight  entrance and the exit on the outer wall this always gets out;
+//              it costs the cells passed on the way, no decisions.
+//   random     short-sighted: depth-first with the eye but no sense of
+//              direction, options in random order (average of a few fixed
+//              runs, so the measure stays deterministic).
+//   Also reported: `choices`, real decisions on the route; `decoyWork`, the
+//   cost of searching out every decoy pocket; `idle`, the share of the maze
+//   no goal-directed solver ever enters; `easiest`, the strategy that won.
 
 import { createRng } from '../../../packages/core/src/rng.js';
 
@@ -258,6 +266,7 @@ function buildCandidate(level, rng, exitCount) {
   const onSolution = new Uint8Array(cols * rows);
   for (const i of solution) onSolution[i] = 1;
 
+  const minPocket = level.pocket ? level.pocket.cells : 0;
   // Cut each decoy off where both halves stay big: the stub still hanging off
   // the route and the pocket behind the decoy exit. Sizes come from the tree
   // rooted at the entrance: cutting p[i] -> p[i+1] leaves the subtree under
@@ -282,7 +291,8 @@ function buildCandidate(level, rng, exitCount) {
     for (let i = fork; i < p.length - 1; i++) {
       const pocket = size[p[i + 1]], stub = region - pocket;
       const hide = Math.min(i - fork, p.length - 1 - i);
-      const s = Math.min(pocket, stub) + 2 * hide + rng.next();
+      const enough = pocket >= minPocket ? 10000 : 0;
+      const s = enough + Math.min(pocket, stub) + 2 * hide + rng.next();
       if (s > bestScore) { bestScore = s; bestI = i; }
     }
     unlink(maze, p[bestI], dirBetween(maze, p[bestI], p[bestI + 1]));
@@ -429,6 +439,37 @@ export function measure(maze) {
   };
 }
 
+// ---------------------------------------------------------------- decoy pockets
+
+// The part of the maze behind each decoy exit, counted once even when one
+// pocket holds two decoy exits: { cells, forks } (forks = cells with three or
+// more open inner sides).
+export function decoyPockets(maze) {
+  const out = [];
+  const seen = new Uint8Array(maze.cols * maze.rows);
+  for (const x of maze.exits) {
+    if (x.real || seen[x.cell]) continue;
+    const t = bfs(maze, x.cell);
+    let cells = 0, forks = 0;
+    for (let i = 0; i < seen.length; i++) {
+      if (t.dist[i] < 0) continue;
+      seen[i] = 1;
+      cells++;
+      if (degree(maze, i) >= 3) forks++;
+    }
+    out.push({ exit: x.letter, cells, forks });
+  }
+  return out;
+}
+
+// Problems with the pockets against the level's minimum.
+export function checkPockets(maze, level) {
+  const min = level.pocket || { cells: 0, forks: 0 };
+  return decoyPockets(maze)
+    .filter((p) => p.cells < min.cells || p.forks < min.forks)
+    .map((p) => `decoy pocket ${p.exit} has ${p.cells} cells and ${p.forks} forks`);
+}
+
 // ---------------------------------------------------------------- hardness
 //
 // See the top of the file. Every term is in "cells a person looks through",
@@ -467,7 +508,7 @@ function glance(maze, from, b, walked, goalOf, isGoal) {
 // to the goal, and back out of what turns out blind. Returns the cells walked
 // (each counted once, backing out is free) plus CHOICE per real decision, and
 // whether the goal was reached.
-function walker(maze, start, goalOf, isGoal, walked) {
+function walker(maze, start, goalOf, isGoal, walked, rng = null) {
   let cost = 0;
   const stack = [];
   const enter = (cell) => {
@@ -482,7 +523,8 @@ function walker(maze, start, goalOf, isGoal, walked) {
       const g = glance(maze, cell, b, walked, goalOf, isGoal);
       if (g) opts.push({ b, near: g.near });
     }
-    opts.sort((x, y) => (x.near - y.near) || (x.b - y.b));
+    if (rng) rng.shuffle(opts);
+    else opts.sort((x, y) => (x.near - y.near) || (x.b - y.b));
     if (opts.length >= 2) cost += CHOICE;
     stack.push({ opts, k: 0 });
     return false;
@@ -498,6 +540,57 @@ function walker(maze, start, goalOf, isGoal, walked) {
   return { cost, reached: false };
 }
 
+// A hand on one wall, from the entrance, until the true exit. Returns the
+// cells passed, each counted once, leaving out short dead ends (EYE cells or
+// less): the eye sees through them, so they are no work even for a hand on
+// the wall.
+const LEFT = { [N]: W, [E]: N, [S]: E, [W]: S };
+const RIGHT = { [N]: E, [E]: S, [S]: W, [W]: N };
+function wallWalker(maze, hand, short) {
+  const size = maze.cols * maze.rows;
+  const target = maze.exits[maze.trueExit].cell;
+  const turn = hand === 'left' ? LEFT : RIGHT, away = hand === 'left' ? RIGHT : LEFT;
+  const walked = new Uint8Array(size);
+  let at = maze.entrance, face = E, cost = 1;
+  walked[at] = 1;
+  for (let steps = 0; at !== target && steps < 4 * size; steps++) {
+    for (const d of [turn[face], face, away[face], OPP[face]]) {
+      if (!(maze.cells[at] & d)) continue;
+      const b = neighbour(maze, at, d);
+      if (b < 0) continue;
+      at = b; face = d;
+      break;
+    }
+    if (!walked[at]) { walked[at] = 1; if (!short[at]) cost++; }
+  }
+  return at === target ? cost : Infinity;
+}
+
+// Cells in dead ends of EYE cells or less, as seen from the junction.
+function shortDeadEnds(maze, keep) {
+  const size = maze.cols * maze.rows;
+  const short = new Uint8Array(size);
+  for (let i = 0; i < size; i++) {
+    if (keep(i) || degree(maze, i) !== 1) continue;
+    const run = [i];
+    let prev = -1, at = i;
+    while (run.length <= EYE) {
+      let next = -1;
+      for (const d of DIRS) {
+        if (!(maze.cells[at] & d)) continue;
+        const c = neighbour(maze, at, d);
+        if (c >= 0 && c !== prev) { next = c; break; }
+      }
+      if (next < 0 || keep(next)) break;
+      if (degree(maze, next) >= 3) { for (const c of run) short[c] = 1; break; }
+      prev = at; at = next; run.push(at);
+    }
+  }
+  return short;
+}
+
+const RANDOM_RUNS = 3;
+
 export function hardness(maze) {
   const { cols, rows } = maze;
   const size = cols * rows;
@@ -505,6 +598,7 @@ export function hardness(maze) {
   const target = maze.exits[maze.trueExit].cell;
 
   // Forwards: from the entrance, heading east; any exit it reaches is the true one.
+  const zero = () => 0;
   const fwdWalked = new Uint8Array(size);
   const fwd = walker(maze, maze.entrance, (i) => cols - 1 - (i % cols), (i) => i === target, fwdWalked);
 
@@ -522,13 +616,22 @@ export function hardness(maze) {
   const back = walker(maze, target, towardStart, atStart, bwdWalked);
   const forward = fwd.cost;
   const backward = back.cost + decoyWork / 2;
+  const short = shortDeadEnds(maze, (i) => i === maze.entrance || i === target);
+  const wallLeft = wallWalker(maze, 'left', short);
+  const wallRight = wallWalker(maze, 'right', short);
+  let random = 0;
+  for (let run = 1; run <= RANDOM_RUNS; run++) {
+    random += walker(maze, maze.entrance, zero, (i) => i === target, new Uint8Array(size), createRng(run)).cost / RANDOM_RUNS;
+  }
+  const by = { forward, backward, wallLeft, wallRight, random };
+  const easiest = Object.keys(by).reduce((a, k) => (by[k] < by[a] ? k : a));
 
   // Real decisions on the route: a junction where the eye cannot dismiss a
   // side option.
   const onSol = new Uint8Array(size);
   for (const i of sol) onSol[i] = 1;
   let choices = 0;
-  const zero = () => 0, never = () => false;
+  const never = () => false;
   for (let k = 0; k < sol.length - 1; k++) {
     const a = sol[k];
     for (const d of DIRS) {
@@ -546,7 +649,11 @@ export function hardness(maze) {
   return {
     forward: Math.round(forward),
     backward: Math.round(backward),
-    hardness: Math.round(Math.min(forward, backward)),
+    wallLeft,
+    wallRight,
+    random: Math.round(random),
+    hardness: Math.round(by[easiest]),
+    easiest,
     choices,
     decoyWork,
     idle: Math.round((idle / size) * 1000) / 1000
@@ -742,7 +849,9 @@ export function generate(level, seed) {
   const rng = createRng(seed >>> 0);
   const counts = exitChoices(level);
   let best = null, bestScore = -Infinity, bestH = null;
-  for (let k = 0; k < level.candidates; k++) {
+  // Rarely every candidate fails a check; then keep drawing (deterministic,
+  // the same seed always gives the same sheet).
+  for (let k = 0; k < level.candidates || (!best && k < 8 * level.candidates); k++) {
     const crng = rng.fork();
     const maze = buildCandidate(level, crng, counts[k % counts.length]);
     if (verify(maze).length) continue;
@@ -750,6 +859,7 @@ export function generate(level, seed) {
       braid(maze, level, crng);
       if (verify(maze).length) continue;
     }
+    if (checkPockets(maze, level).length) continue;
     withItems(maze, level, crng);
     if (verifyItems(maze, level).length) continue;
     const h = hardness(maze);

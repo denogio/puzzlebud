@@ -56,17 +56,21 @@ Se det mindste eksempel i `packages/core/test/fixtures/taelle/`. Det består af 
 7. **Tests** i `tools/<navn>/test/*.test.js`: motoren er løselig og deterministisk, og koden går tur-retur.
 8. **Kør** `npm run dev` (http://localhost:5173/tools/<navn>/), `npm test` og `npm run build`.
 
-## Sværhed målt fra begge ender (Smutvej)
+## Sværhed målt med flere strategier (Smutvej)
 
-En labyrint er kun så svær som den nemmeste måde at løse den på. `hardness()` i `tools/smutvej/src/engine.js` simulerer en person, der går dybde-først, målrettet og med øjnene:
+En labyrint er kun så svær som den nemmeste måde at løse den på. `hardness()` i `tools/smutvej/src/engine.js` simulerer fem strategier, og alle bruger øjnene:
 
 - **Øjet**: en sidegang, der ender inden for `EYE` = 3 felter, bliver afvist med et blik og koster intet.
 - **Forfra**: fra indgangen mod østkanten. Ved hvert valg tages den gren først, der kommer tættest på målet. Hvert felt, personen går ind i, koster 1. Hvert reelt valg (to eller flere levende muligheder) koster `CHOICE` = 3.
 - **Baglæns**: fra udgangene mod indgangen. En falsk udgang er først afvist, når lommen bag den er gennemsøgt. I gennemsnit prøves halvdelen af de falske udgange, før man rammer den rigtige. Derefter går man fra den rigtige udgang tilbage til start.
-- **Arkets sværhed** er den laveste af de to.
-- Målet rapporterer også `choices` (reelle valg langs ruten), `decoyWork` (arbejdet med at afvise alle falske lommer) og `idle` (den del af labyrinten, som ingen af de to løsere kommer ind i).
+- **Hånden på væggen** (`wallLeft`, `wallRight`): følg den venstre eller højre væg fra indgangen. Indgangen og den rigtige udgang ligger begge på ydervæggen, så strategien virker altid, også med løkker. Den koster de felter, man kommer forbi, minus korte blindgyder.
+- **Tilfældig** (`random`): dybde-først med øjet, men grenene tages i tilfældig rækkefølge. Det er gennemsnittet af tre kørsler med faste seeds, så målet er deterministisk.
+- **Arkets sværhed** er den laveste af de fem, og `easiest` siger hvilken.
+- Målet rapporterer også `choices` (reelle valg langs ruten), `decoyWork` (arbejdet med at afvise alle falske lommer) og `idle` (den del af labyrinten, som ingen målrettet løser kommer ind i).
 
-Hver kandidat måles sådan, og den sværeste beholdes. På niveau 3 til 6 prøver kandidaterne skiftevis 2, 3 og 4 udgange, så målet også vælger antallet af udgange. Testene kræver, at hvert niveau er strengt sværere end det forrige, forfra og baglæns, og at det nye Ekspert er mindst 1,5 gange så svært som det gamle (`test/fixtures/old-ekspert.json`).
+Lommerne bag de falske udgange har en mindstestørrelse pr. niveau (`pocket: { cells, forks }`). En kandidat med en mindre lomme kasseres.
+
+Hver kandidat måles sådan, og den sværeste beholdes. På niveau 3 til 6 prøver kandidaterne skiftevis 2, 3 og 4 udgange, så målet også vælger antallet af udgange. Testene kræver, at hvert niveau er strengt sværere end det forrige med hver strategi og med den nemmeste. Det nye Ekspert skal være mindst 1,5 gange så svært som det gamle (`test/fixtures/old-ekspert.json`), og Mester mindst 1,3 gange så svært som Ekspert. Begge dele måles med den nemmeste strategi.
 
 ## Regler
 

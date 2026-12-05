@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { generate, verify, verifyItems, measure, hardness, exitChoices, bfs, isOpen, E, W } from '../src/engine.js';
+import { generate, verify, verifyItems, measure, hardness, decoyPockets, exitChoices, bfs, isOpen, E, W } from '../src/engine.js';
 import { LEVELS, levelByKey } from '../src/levels.js';
 import { drawSheet, PRINT_PX } from '../src/sheet.js';
 import { ANIMALS } from '../src/themes.js';
@@ -100,7 +100,7 @@ test('measure reports what the sheet shows', () => {
   const m = gen(levelByKey('svaer'), 42);
   const s = measure(m);
   assert.equal(s.route, m.solution.length);
-  assert.equal(s.exits, 4);
+  assert.equal(s.exits, m.exits.length);
 });
 
 test('levels 1 and 2 put the items on the route, 3 to 6 send the child on detours', () => {
@@ -136,8 +136,10 @@ test('decoy items never share a side passage with an item to collect', () => {
 
 // ---------------------------------------------------------------- hardness
 
+const STRATEGIES = ['forward', 'backward', 'wallLeft', 'wallRight', 'random'];
+
 const average = (sheets) => {
-  const out = { forward: 0, backward: 0, hardness: 0 };
+  const out = Object.fromEntries(STRATEGIES.concat('hardness').map((k) => [k, 0]));
   for (const h of sheets) for (const k in out) out[k] += h[k] / sheets.length;
   return out;
 };
@@ -151,25 +153,26 @@ test('there are six levels with names and no ages', () => {
   }
 });
 
-test('every level is strictly harder than the one below, from both ends', () => {
+test('every level is strictly harder than the one below, by every strategy and by the easiest', () => {
   for (let i = 1; i < LEVELS.length; i++) {
-    for (const k of ['forward', 'backward', 'hardness']) {
+    for (const k of [...STRATEGIES, 'hardness']) {
       assert.ok(HARD[i][k] > HARD[i - 1][k], `${k} grows at ${LEVELS[i].key}: ${HARD.map((h) => Math.round(h[k]))}`);
     }
   }
 });
 
-test('the new Ekspert is markedly harder than the old one, forwards and backwards', () => {
+test('the new Ekspert is markedly harder than the old one, by the easiest strategy', () => {
   const old = JSON.parse(readFileSync(new URL('./fixtures/old-ekspert.json', import.meta.url), 'utf8')).sheets
     .map((o) => hardness({ ...o, cells: Uint8Array.from(o.cells, (ch) => parseInt(ch, 16)) }));
   const was = average(old);
   const now = HARD[LEVELS.findIndex((l) => l.key === 'ekspert')];
-  for (const k of ['forward', 'backward', 'hardness']) {
-    assert.ok(now[k] >= 1.5 * was[k], `${k}: old ${Math.round(was[k])}, new ${Math.round(now[k])}`);
+  assert.ok(now.hardness >= 1.5 * was.hardness, `old ${Math.round(was.hardness)}, new ${Math.round(now.hardness)}`);
+  for (const k of STRATEGIES) {
+    assert.ok(now[k] > was[k], `${k}: old ${Math.round(was[k])}, new ${Math.round(now[k])}`);
   }
 });
 
-test('Mester is clearly harder than Ekspert', () => {
+test('Mester is clearly harder than Ekspert, by the easiest strategy', () => {
   const ekspert = HARD[LEVELS.findIndex((l) => l.key === 'ekspert')];
   const mester = HARD[LEVELS.findIndex((l) => l.key === 'mester')];
   assert.ok(mester.hardness >= 1.3 * ekspert.hardness, `Ekspert ${Math.round(ekspert.hardness)}, Mester ${Math.round(mester.hardness)}`);
@@ -186,7 +189,8 @@ test('the upper levels let the measure choose 2, 3 or 4 exits', () => {
 test('a straight corridor costs its length from both ends, a glance-sized dead end costs nothing', () => {
   // One row: entrance on the west, true exit on the east, nothing else.
   const line = { cols: 5, rows: 1, cells: Uint8Array.from([W | E, W | E, W | E, W | E, W | E]), entrance: 0, exits: [{ cell: 4, real: true }], trueExit: 0, solution: [0, 1, 2, 3, 4] };
-  assert.deepEqual([hardness(line).forward, hardness(line).backward, hardness(line).choices], [5, 5, 0]);
+  const h = hardness(line);
+  assert.deepEqual([h.forward, h.backward, h.wallLeft, h.wallRight, h.random, h.hardness, h.choices], [5, 5, 5, 5, 5, 5, 0]);
   // Two rows: the route along the top, a two-cell dead end below its middle.
   const N_ = 1, S_ = 4;
   const cells = new Uint8Array(10);
@@ -194,6 +198,8 @@ test('a straight corridor costs its length from both ends, a glance-sized dead e
   cells[2] |= S_; cells[7] = N_ | E; cells[8] = W;
   const nook = { cols: 5, rows: 2, cells, entrance: 0, exits: [{ cell: 4, real: true }], trueExit: 0, solution: [0, 1, 2, 3, 4] };
   assert.equal(hardness(nook).forward, 5);
+  assert.equal(hardness(nook).wallLeft, 5, 'a hand on the wall walks into the nook, but the eye already saw it');
+  assert.equal(hardness(nook).wallRight, 5);
   assert.equal(hardness(nook).choices, 0);
 });
 
@@ -202,8 +208,25 @@ test('a backwards checker pays for every decoy pocket', () => {
     const m = gen(levelByKey('ekspert'), seed);
     const h = hardness(m);
     assert.equal(h.backward >= h.decoyWork / 2, true);
-    assert.ok(h.hardness === Math.min(h.forward, h.backward), `seed ${seed}`);
+    const by = STRATEGIES.map((k) => h[k]);
+    assert.equal(h.hardness, Math.round(Math.min(...by)), `seed ${seed}`);
+    assert.equal(h[h.easiest], Math.min(...by), `seed ${seed}: ${h.easiest}`);
+    assert.ok(Number.isFinite(h.wallLeft) && Number.isFinite(h.wallRight), 'a hand on the wall always gets out');
     assert.ok(h.idle >= 0 && h.idle < 1);
+  }
+});
+
+test('every decoy pocket meets the level minimum: no free answers from behind', () => {
+  for (const level of LEVELS) {
+    for (const seed of SEEDS.slice(0, 12)) {
+      for (const p of decoyPockets(gen(level, seed))) {
+        assert.ok(p.cells >= level.pocket.cells && p.forks >= level.pocket.forks,
+          `${level.key} seed ${seed}: exit ${p.exit} has ${p.cells} cells, ${p.forks} forks`);
+      }
+    }
+  }
+  for (let i = 1; i < LEVELS.length; i++) {
+    assert.ok(LEVELS[i].pocket.cells > LEVELS[i - 1].pocket.cells, `pocket minimum grows at ${LEVELS[i].key}`);
   }
 });
 
