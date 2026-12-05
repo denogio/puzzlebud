@@ -4,7 +4,7 @@ Status: **klar**, **i gang**, **planlagt** eller **idé**. Navnet i parentes er 
 
 | Opgave | Værktøj | Status | Hvad gør den sværere |
 |---|---|---|---|
-| Labyrint | Smutvej | klar | større gitter, flere udgange, flere valg, dybere blindgyder, løkker, ting i sidegange |
+| Labyrint | Smutvej | klar | større gitter, lange vildspor i stedet for korte blindgyder, store lommer bag de falske udgange, løkker, ting i sidegange. Sværheden måles med flere strategier (forfra, baglæns, hånden på væggen, tilfældig), og den nemmeste tæller |
 | Find ord (ordsøgning) | | planlagt | større gitter, ord baglæns og på skrå, flere ord, lokkeord |
 | Prik til prik | | planlagt | flere prikker, tal over 20, tællen i spring (2, 5, 10), bogstaver |
 | Krydsord | | planlagt | billedledetråde for de mindste, ordledetråde senere, større gitter |

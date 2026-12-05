@@ -10,20 +10,50 @@
 //   1. Carve a perfect maze (a spanning tree) with Growing Tree. The `newest`
 //      dial blends depth-first (long, winding corridors) with Prim-like growth
 //      (many short branches); `twist` keeps corridors from running straight.
-//   2. Put the true exit at the exit slot farthest from the entrance.
-//   3. Cut every decoy exit off at the point that best hides the cut: the
-//      decoy's own branch keeps a long stub towards the entrance and a long
-//      tail towards its exit, so neither end gives the cut away.
-//   4. On the hardest level, open a few dead ends into loops ("braiding").
-//      Loops defeat the hand-on-the-wall trick, but never shorten the route
-//      or reconnect a decoy.
-//   5. Do all of this for several candidates and keep the one with the best
-//      score: a long winding route with many decisions on it, deep side
-//      branches, and decisions spread to both ends so that solving backwards
-//      from the exits is not a shortcut.
-//   6. Place the items to collect (on the route for the youngest, at the end
-//      of deep side passages from level 3) and score each candidate on the
-//      whole walk, items included. Verify maze and items.
+//   2. Put the true exit at the exit slot farthest from the entrance. On the
+//      upper levels a sheet tries several exit counts (level.exits is a list)
+//      and the measure below picks: every decoy eats room that could have
+//      carried long false trails in the true maze, so more exits is not
+//      automatically harder.
+//   3. Cut every decoy exit off where both halves stay big: the stub left
+//      hanging off the route (a long false trail for someone coming from the
+//      start) and the pocket behind the decoy exit (a long, branching search
+//      for someone checking the exits backwards).
+//   4. Braid: open some dead ends into loops, the short ones first, both in
+//      the true maze and inside the decoy pockets. Short dead ends are seen
+//      through at a glance, so turning them into loops leaves more real
+//      choices. Loops do NOT defeat the hand-on-the-wall trick here: the
+//      entrance and the true exit both sit on the outer wall, so following
+//      either wall always gets out. The measure counts that walk instead
+//      (see hardness()). Never shortens the route much or reconnects a decoy.
+//   5. Place the items (on the route for the youngest, at the end of deep
+//      side passages from level 3).
+//   6. Do all of this for several candidates. A candidate is dropped when a
+//      decoy pocket is smaller than the level's minimum (level.pocket: cells
+//      and forks), because a small pocket gives a backwards checker a free
+//      answer. Keep the one that is hardest by hardness() below, by the
+//      easiest strategy. Verify maze and items.
+//
+// Hardness for a person (hardness()): several solving strategies are
+// simulated, each scored in cells a person looks through, and the sheet is
+// as hard as the EASIEST one, because a solver may use any of them.
+//   The eye: an option that visibly ends within EYE cells is dismissed at a
+//   glance and costs nothing. Every cell a solver enters costs 1 (backing out
+//   is free), every real decision (two or more live options) CHOICE.
+//   forward    goal-directed, depth-first, from the entrance; tries the option
+//              that gets closest to the east edge first.
+//   backward   the same from the exits towards the entrance. A decoy exit is
+//              only rejected once its pocket is searched out; on average half
+//              the decoys are tried before the true exit.
+//   wallLeft,  a hand on the left (right) wall from the entrance. With the
+//   wallRight  entrance and the exit on the outer wall this always gets out;
+//              it costs the cells passed on the way, no decisions.
+//   random     short-sighted: depth-first with the eye but no sense of
+//              direction, options in random order (average of a few fixed
+//              runs, so the measure stays deterministic).
+//   Also reported: `choices`, real decisions on the route; `decoyWork`, the
+//   cost of searching out every decoy pocket; `idle`, the share of the maze
+//   no goal-directed solver ever enters; `easiest`, the strategy that won.
 
 import { createRng } from '../../../packages/core/src/rng.js';
 
@@ -76,8 +106,25 @@ function degree(maze, i) {
 
 // Breadth-first search from one cell. Returns distances (-1 = unreachable)
 // and parents, so a path to any cell can be read back.
+// Neighbour table for a grid size: NB[i * 4 + k] is the cell beyond side
+// DIRS[k] of cell i, or -1. Built once per size; BFS runs thousands of times.
+const tables = new Map();
+function neighbourTable(cols, rows) {
+  const key = cols * 4096 + rows;
+  let t = tables.get(key);
+  if (!t) {
+    t = new Int32Array(cols * rows * 4);
+    const g = { cols, rows };
+    for (let i = 0; i < cols * rows; i++) for (let k = 0; k < 4; k++) t[i * 4 + k] = neighbour(g, i, DIRS[k]);
+    tables.set(key, t);
+  }
+  return t;
+}
+
 export function bfs(maze, from) {
   const size = maze.cols * maze.rows;
+  const nb = neighbourTable(maze.cols, maze.rows);
+  const cells = maze.cells;
   const dist = new Int32Array(size).fill(-1);
   const parent = new Int32Array(size).fill(-1);
   const queue = new Int32Array(size);
@@ -86,9 +133,10 @@ export function bfs(maze, from) {
   queue[tail++] = from;
   while (head < tail) {
     const a = queue[head++];
-    for (const d of DIRS) {
-      if (!(maze.cells[a] & d)) continue;
-      const b = neighbour(maze, a, d);
+    const open = cells[a];
+    for (let k = 0; k < 4; k++) {
+      if (!(open & DIRS[k])) continue;
+      const b = nb[a * 4 + k];
       if (b < 0 || dist[b] >= 0) continue;
       dist[b] = dist[a] + 1;
       parent[b] = a;
@@ -168,7 +216,20 @@ function exitRows(rows, count, rng) {
 
 // ---------------------------------------------------------------- one candidate
 
-function buildCandidate(level, rng) {
+// Size of every subtree in the BFS tree `tree` (from bfs()), own cell included.
+function subtreeSizes(maze, tree) {
+  const size = new Int32Array(maze.cols * maze.rows);
+  const order = [];
+  for (let i = 0; i < size.length; i++) if (tree.dist[i] >= 0) order.push(i);
+  order.sort((a, b) => tree.dist[b] - tree.dist[a]);
+  for (const i of order) {
+    size[i] += 1;
+    if (tree.parent[i] >= 0) size[tree.parent[i]] += size[i];
+  }
+  return size;
+}
+
+function buildCandidate(level, rng, exitCount) {
   const { cols, rows } = level;
   const maze = {
     cols, rows,
@@ -189,7 +250,7 @@ function buildCandidate(level, rng) {
   maze.cells[maze.entrance] |= W;
 
   // Exits: east edge. The true one is the one farthest away along the maze.
-  const rowsOut = exitRows(rows, level.exits, rng);
+  const rowsOut = exitRows(rows, exitCount, rng);
   const tree = bfs(maze, maze.entrance);
   const exitCells = rowsOut.map((r) => r * cols + cols - 1);
   let best = 0;
@@ -205,7 +266,11 @@ function buildCandidate(level, rng) {
   const onSolution = new Uint8Array(cols * rows);
   for (const i of solution) onSolution[i] = 1;
 
-  // Cut each decoy off where the cut is hardest to spot.
+  const minPocket = level.pocket ? level.pocket.cells : 0;
+  // Cut each decoy off where both halves stay big: the stub still hanging off
+  // the route and the pocket behind the decoy exit. Sizes come from the tree
+  // rooted at the entrance: cutting p[i] -> p[i+1] leaves the subtree under
+  // p[i+1] as the pocket.
   for (const x of maze.exits) {
     if (x.real) continue;
     const now = bfs(maze, maze.entrance);
@@ -213,19 +278,22 @@ function buildCandidate(level, rng) {
     const p = pathTo(now.parent, maze.entrance, x.cell);
     let fork = 0;
     for (let i = 0; i < p.length; i++) if (onSolution[p[i]]) fork = i;
-    // Edges p[i] -> p[i+1] for i >= fork are on the decoy's own branch.
-    let bestI = -1, bestScore = -1;
-    for (let i = fork; i < p.length - 1; i++) {
-      const stub = i - fork;
-      const tailLen = p.length - 1 - i;
-      const s = Math.min(stub, tailLen) * 4 + rng.next();
-      if (s > bestScore) { bestScore = s; bestI = i; }
-    }
-    if (bestI < 0) {
+    if (fork >= p.length - 1) {
       // The decoy exit cell sits on the route itself (only possible on tiny
       // grids): close that exit's edge opening instead of failing.
       maze.cells[x.cell] &= ~E;
       continue;
+    }
+    const size = subtreeSizes(maze, now);
+    const region = size[p[fork + 1]];
+    // Edges p[i] -> p[i+1] for i >= fork are on the decoy's own branch.
+    let bestI = -1, bestScore = -1;
+    for (let i = fork; i < p.length - 1; i++) {
+      const pocket = size[p[i + 1]], stub = region - pocket;
+      const hide = Math.min(i - fork, p.length - 1 - i);
+      const enough = pocket >= minPocket ? 10000 : 0;
+      const s = enough + Math.min(pocket, stub) + 2 * hide + rng.next();
+      if (s > bestScore) { bestScore = s; bestI = i; }
     }
     unlink(maze, p[bestI], dirBetween(maze, p[bestI], p[bestI + 1]));
     maze.cuts.push(p[bestI]);
@@ -235,34 +303,68 @@ function buildCandidate(level, rng) {
   return maze;
 }
 
-// Braid: turn some dead ends into loops, keeping the route long and the
-// decoys sealed. Runs once, on the winning candidate.
+// Length of the dead-end corridor that ends at cell a: steps back to the
+// first fork (or to the route, the entrance or an exit).
+function stubLength(maze, a, stop) {
+  let prev = -1, at = a, n = 0;
+  while (degree(maze, at) <= 2 && !stop[at] && n < 64) {
+    let next = -1;
+    for (const d of DIRS) {
+      if (!(maze.cells[at] & d)) continue;
+      const b = neighbour(maze, at, d);
+      if (b >= 0 && b !== prev) { next = b; break; }
+    }
+    if (next < 0) break;
+    prev = at; at = next; n++;
+  }
+  return n;
+}
+
+// Braid: turn some dead ends into loops, the short ones first, keeping the
+// route long and the decoys sealed. A dead end in the true maze may only join
+// the true maze; one in a decoy pocket only its own pocket.
 function braid(maze, level, rng) {
   const { cols, rows } = maze;
+  const size = cols * rows;
   const target = maze.exits[maze.trueExit].cell;
-  const onSolution = new Uint8Array(cols * rows);
+  const onSolution = new Uint8Array(size);
   for (const i of maze.solution) onSolution[i] = 1;
+  // Which piece every cell is in: 0 the true maze, k > 0 the k-th pocket.
+  const piece = new Int32Array(size).fill(-1);
   const reach = bfs(maze, maze.entrance);
+  for (let i = 0; i < size; i++) if (reach.dist[i] >= 0) piece[i] = 0;
+  let k = 0;
+  for (const x of maze.exits) {
+    if (x.real || piece[x.cell] >= 0) continue;
+    k++;
+    const t = bfs(maze, x.cell);
+    for (let i = 0; i < size; i++) if (t.dist[i] >= 0) piece[i] = k;
+  }
+  const stop = new Uint8Array(size);
+  for (let i = 0; i < size; i++) if (onSolution[i] || i === maze.entrance) stop[i] = 1;
+  for (const x of maze.exits) stop[x.cell] = 1;
   const minLen = Math.floor(maze.solution.length * 0.92);
   const dead = [];
-  for (let i = 0; i < cols * rows; i++) {
-    if (reach.dist[i] > 0 && !onSolution[i] && degree(maze, i) === 1) dead.push(i);
+  for (let i = 0; i < size; i++) {
+    if (piece[i] >= 0 && !stop[i] && degree(maze, i) === 1) dead.push({ cell: i, len: stubLength(maze, i, stop), r: rng.next() });
   }
-  rng.shuffle(dead);
+  dead.sort((a, b) => (a.len - b.len) || (a.r - b.r));
   const want = Math.round(dead.length * level.braid);
-  for (const a of dead) {
+  for (const { cell: a } of dead) {
     if (maze.loops >= want) break;
     if (degree(maze, a) !== 1) continue;
     const opts = DIRS.filter((d) => {
       const b = neighbour(maze, a, d);
-      return b >= 0 && !(maze.cells[a] & d) && reach.dist[b] >= 0;
+      return b >= 0 && !(maze.cells[a] & d) && piece[b] === piece[a];
     });
     if (!opts.length) continue;
     const d = rng.pick(opts);
     link(maze, a, d);
-    const check = bfs(maze, maze.entrance);
-    const ok = check.dist[target] + 1 >= minLen &&
-      maze.exits.every((x) => x.real || check.dist[x.cell] < 0);
+    let ok = true;
+    if (piece[a] === 0) {
+      const check = bfs(maze, maze.entrance);
+      ok = check.dist[target] + 1 >= minLen && maze.exits.every((x) => x.real || check.dist[x.cell] < 0);
+    }
     if (ok) maze.loops++;
     else unlink(maze, a, d);
   }
@@ -337,17 +439,232 @@ export function measure(maze) {
   };
 }
 
-export function score(maze, m = measure(maze)) {
-  const wind = m.route / (maze.cols + maze.rows);
-  const choiceDensity = m.decisions / Math.max(1, m.route);
-  const branch = m.deepestBranch / Math.max(1, m.route);
-  const turnRatio = m.turns / Math.max(1, m.route);
-  const balance = Math.min(m.early, m.late) / Math.max(1, Math.max(m.early, m.late));
-  const coverage = m.reachable / (maze.cols * maze.rows);
-  // The walk with the items: every step spent going in and out of a side
-  // passage is work the route alone does not count.
-  const detourWork = (m.tour - m.route) / (maze.cols + maze.rows);
-  return detourWork * 0.8 + wind * 1.0 + choiceDensity * 4.0 + branch * 1.2 + turnRatio * 1.0 + balance * 0.8 + coverage * 0.6;
+// ---------------------------------------------------------------- decoy pockets
+
+// The part of the maze behind each decoy exit, counted once even when one
+// pocket holds two decoy exits: { cells, forks } (forks = cells with three or
+// more open inner sides).
+export function decoyPockets(maze) {
+  const out = [];
+  const seen = new Uint8Array(maze.cols * maze.rows);
+  for (const x of maze.exits) {
+    if (x.real || seen[x.cell]) continue;
+    const t = bfs(maze, x.cell);
+    let cells = 0, forks = 0;
+    for (let i = 0; i < seen.length; i++) {
+      if (t.dist[i] < 0) continue;
+      seen[i] = 1;
+      cells++;
+      if (degree(maze, i) >= 3) forks++;
+    }
+    out.push({ exit: x.letter, cells, forks });
+  }
+  return out;
+}
+
+// Problems with the pockets against the level's minimum.
+export function checkPockets(maze, level) {
+  const min = level.pocket || { cells: 0, forks: 0 };
+  return decoyPockets(maze)
+    .filter((p) => p.cells < min.cells || p.forks < min.forks)
+    .map((p) => `decoy pocket ${p.exit} has ${p.cells} cells and ${p.forks} forks`);
+}
+
+// ---------------------------------------------------------------- hardness
+//
+// See the top of the file. Every term is in "cells a person looks through",
+// so the two directions and the levels compare directly.
+
+export const EYE = 3;      // a side passage that ends this close is seen through at a glance
+export const CHOICE = 3;   // the cost of one real decision (two or more live options)
+
+// What the eye takes in from cell `from` looking into neighbour b: the cells
+// within EYE steps (not back through `from`, not into cells already walked).
+// Returns null when that part of the maze visibly ends there (a short dead
+// end, nothing to explore); otherwise how close to the goal it gets.
+function glance(maze, from, b, walked, goalOf, isGoal) {
+  if (isGoal(b)) return { near: -1 };
+  const seen = new Map([[from, -1], [b, 0]]);
+  const queue = [b];
+  let near = goalOf(b), open = false;
+  for (let h = 0; h < queue.length; h++) {
+    const a = queue[h], da = seen.get(a);
+    for (const d of DIRS) {
+      if (!(maze.cells[a] & d)) continue;
+      const c = neighbour(maze, a, d);
+      if (c < 0 || seen.has(c) || walked[c]) continue;
+      if (isGoal(c)) return { near: -1 };
+      if (da + 1 > EYE) { open = true; continue; }
+      seen.set(c, da + 1);
+      near = Math.min(near, goalOf(c));
+      queue.push(c);
+    }
+  }
+  return open ? { near } : null;
+}
+
+// A person walking depth-first from `start`: at every cell they drop the
+// options the eye sees through, take the rest in order of how close each gets
+// to the goal, and back out of what turns out blind. Returns the cells walked
+// (each counted once, backing out is free) plus CHOICE per real decision, and
+// whether the goal was reached.
+function walker(maze, start, goalOf, isGoal, walked, rng = null) {
+  let cost = 0;
+  const stack = [];
+  const enter = (cell) => {
+    walked[cell] = 1;
+    cost++;
+    if (isGoal(cell)) return true;
+    const opts = [];
+    for (const d of DIRS) {
+      if (!(maze.cells[cell] & d)) continue;
+      const b = neighbour(maze, cell, d);
+      if (b < 0 || walked[b]) continue;
+      const g = glance(maze, cell, b, walked, goalOf, isGoal);
+      if (g) opts.push({ b, near: g.near });
+    }
+    if (rng) rng.shuffle(opts);
+    else opts.sort((x, y) => (x.near - y.near) || (x.b - y.b));
+    if (opts.length >= 2) cost += CHOICE;
+    stack.push({ opts, k: 0 });
+    return false;
+  };
+  if (enter(start)) return { cost, reached: true };
+  while (stack.length) {
+    const top = stack[stack.length - 1];
+    if (top.k >= top.opts.length) { stack.pop(); continue; }
+    const { b } = top.opts[top.k++];
+    if (walked[b]) continue;
+    if (enter(b)) return { cost, reached: true };
+  }
+  return { cost, reached: false };
+}
+
+// A hand on one wall, from the entrance, until the true exit. Returns the
+// cells passed, each counted once, leaving out short dead ends (EYE cells or
+// less): the eye sees through them, so they are no work even for a hand on
+// the wall.
+const LEFT = { [N]: W, [E]: N, [S]: E, [W]: S };
+const RIGHT = { [N]: E, [E]: S, [S]: W, [W]: N };
+function wallWalker(maze, hand, short) {
+  const size = maze.cols * maze.rows;
+  const target = maze.exits[maze.trueExit].cell;
+  const turn = hand === 'left' ? LEFT : RIGHT, away = hand === 'left' ? RIGHT : LEFT;
+  const walked = new Uint8Array(size);
+  let at = maze.entrance, face = E, cost = 1;
+  walked[at] = 1;
+  for (let steps = 0; at !== target && steps < 4 * size; steps++) {
+    for (const d of [turn[face], face, away[face], OPP[face]]) {
+      if (!(maze.cells[at] & d)) continue;
+      const b = neighbour(maze, at, d);
+      if (b < 0) continue;
+      at = b; face = d;
+      break;
+    }
+    if (!walked[at]) { walked[at] = 1; if (!short[at]) cost++; }
+  }
+  return at === target ? cost : Infinity;
+}
+
+// Cells in dead ends of EYE cells or less, as seen from the junction.
+function shortDeadEnds(maze, keep) {
+  const size = maze.cols * maze.rows;
+  const short = new Uint8Array(size);
+  for (let i = 0; i < size; i++) {
+    if (keep(i) || degree(maze, i) !== 1) continue;
+    const run = [i];
+    let prev = -1, at = i;
+    while (run.length <= EYE) {
+      let next = -1;
+      for (const d of DIRS) {
+        if (!(maze.cells[at] & d)) continue;
+        const c = neighbour(maze, at, d);
+        if (c >= 0 && c !== prev) { next = c; break; }
+      }
+      if (next < 0 || keep(next)) break;
+      if (degree(maze, next) >= 3) { for (const c of run) short[c] = 1; break; }
+      prev = at; at = next; run.push(at);
+    }
+  }
+  return short;
+}
+
+const RANDOM_RUNS = 3;
+
+export function hardness(maze) {
+  const { cols, rows } = maze;
+  const size = cols * rows;
+  const sol = maze.solution;
+  const target = maze.exits[maze.trueExit].cell;
+
+  // Forwards: from the entrance, heading east; any exit it reaches is the true one.
+  const zero = () => 0;
+  const fwdWalked = new Uint8Array(size);
+  const fwd = walker(maze, maze.entrance, (i) => cols - 1 - (i % cols), (i) => i === target, fwdWalked);
+
+  // Backwards: from each exit, heading for the entrance. A decoy is rejected
+  // only when its pocket is searched out; on average half of them are tried
+  // before the true exit.
+  const towardStart = (i) => manhattan(maze, i, maze.entrance);
+  const atStart = (i) => i === maze.entrance;
+  const bwdWalked = new Uint8Array(size);
+  let decoyWork = 0;
+  for (const x of maze.exits) {
+    if (x.real || bwdWalked[x.cell]) continue;
+    decoyWork += walker(maze, x.cell, towardStart, atStart, bwdWalked).cost;
+  }
+  const back = walker(maze, target, towardStart, atStart, bwdWalked);
+  const forward = fwd.cost;
+  const backward = back.cost + decoyWork / 2;
+  const short = shortDeadEnds(maze, (i) => i === maze.entrance || i === target);
+  const wallLeft = wallWalker(maze, 'left', short);
+  const wallRight = wallWalker(maze, 'right', short);
+  let random = 0;
+  for (let run = 1; run <= RANDOM_RUNS; run++) {
+    random += walker(maze, maze.entrance, zero, (i) => i === target, new Uint8Array(size), createRng(run)).cost / RANDOM_RUNS;
+  }
+  const by = { forward, backward, wallLeft, wallRight, random };
+  const easiest = Object.keys(by).reduce((a, k) => (by[k] < by[a] ? k : a));
+
+  // Real decisions on the route: a junction where the eye cannot dismiss a
+  // side option.
+  const onSol = new Uint8Array(size);
+  for (const i of sol) onSol[i] = 1;
+  let choices = 0;
+  const never = () => false;
+  for (let k = 0; k < sol.length - 1; k++) {
+    const a = sol[k];
+    for (const d of DIRS) {
+      if (!(maze.cells[a] & d)) continue;
+      const b = neighbour(maze, a, d);
+      if (b < 0 || onSol[b]) continue;
+      if (glance(maze, a, b, onSol, zero, never)) { choices++; break; }
+    }
+  }
+
+  // Never in play: cells neither walker ever enters.
+  let idle = 0;
+  for (let i = 0; i < size; i++) if (!fwdWalked[i] && !bwdWalked[i] && !onSol[i]) idle++;
+
+  return {
+    forward: Math.round(forward),
+    backward: Math.round(backward),
+    wallLeft,
+    wallRight,
+    random: Math.round(random),
+    hardness: Math.round(by[easiest]),
+    easiest,
+    choices,
+    decoyWork,
+    idle: Math.round((idle / size) * 1000) / 1000
+  };
+}
+
+// Candidates are ranked by hardness; the errands to the items add a little,
+// as every step in and out of a side passage is work the route does not count.
+export function score(maze, h = hardness(maze)) {
+  const detourWork = maze.tour ? maze.tour.length - maze.solution.length : 0;
+  return h.hardness + 0.25 * detourWork;
 }
 
 // ---------------------------------------------------------------- checking
@@ -523,34 +840,39 @@ function withItems(maze, level, rng) {
 
 // level: { cols, rows, exits, newest, twist, braid, candidates, clues,
 //          clueMode, detourDepth, decoyItems }
+// exits is a number, or a list of counts the candidates take turns trying.
+export function exitChoices(level) {
+  return Array.isArray(level.exits) ? level.exits : [level.exits];
+}
+
 export function generate(level, seed) {
   const rng = createRng(seed >>> 0);
-  let best = null, bestScore = -Infinity, bestM = null;
-  for (let k = 0; k < level.candidates; k++) {
+  const counts = exitChoices(level);
+  let best = null, bestScore = -Infinity, bestH = null;
+  // Rarely every candidate fails a check; then keep drawing (deterministic,
+  // the same seed always gives the same sheet).
+  for (let k = 0; k < level.candidates || (!best && k < 8 * level.candidates); k++) {
     const crng = rng.fork();
-    const maze = buildCandidate(level, crng);
+    const maze = buildCandidate(level, crng, counts[k % counts.length]);
     if (verify(maze).length) continue;
+    if (level.braid > 0) {
+      braid(maze, level, crng);
+      if (verify(maze).length) continue;
+    }
+    if (checkPockets(maze, level).length) continue;
     withItems(maze, level, crng);
-    const m = measure(maze);
-    const s = score(maze, m);
-    if (s > bestScore) { best = maze; bestScore = s; bestM = m; }
+    if (verifyItems(maze, level).length) continue;
+    const h = hardness(maze);
+    const s = score(maze, h);
+    if (s > bestScore) { best = maze; bestScore = s; bestH = h; }
   }
   if (!best) throw new Error('Smutvej: no valid candidate for this level');
-  if (level.braid > 0) {
-    braid(best, level, rng.fork());
-    withItems(best, level, rng.fork());
-    if (verify(best).length) throw new Error('Smutvej: braiding broke the sheet');
-    bestM = measure(best);
-    bestScore = score(best, bestM);
-  }
-  const problems = verifyItems(best, level);
-  if (problems.length) throw new Error(`Smutvej: ${problems.join(', ')}`);
-  const { depth, early, late, ...stats } = bestM;
+  const { depth, early, late, ...stats } = measure(best);
   return {
     ...best,
     seed: seed >>> 0,
     score: bestScore,
-    stats
+    stats: { ...stats, ...bestH }
   };
 }
 
