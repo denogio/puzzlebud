@@ -71,3 +71,19 @@ Print, PDF og PNG-download af labyrintens ark og facit er rent sort på hvidt: i
 - **Skærmen må gerne have farve:** farverne gør arket venligere på skærmen. Fordi skærm og print er det samme ark med de samme kald, ser barnet stadig præcis det indhold, der printes. Testen sammenligner skærm og mono kald for kald, og kun farver, stregtykkelser og rutens prikker må være forskellige.
 - **Facit-ruten:** prikker med et halvt felts afstand falder altid på feltets midte og midt mellem to felter. Turen frem og tilbage i en sidegang lægger derfor prikkerne oven i hinanden, i stedet for at blive en hel streg, der ligner en væg.
 - **Hvad der ikke ændrede sig:** labyrint, ting, facit-tur og sværhed er de samme for alle koder. Kun tegningens fingeraftryk i regressionstesten blev skrevet om.
+
+## 10. Print, PDF og PNG er sort-hvide; skærmen må have farver (2026-12-05)
+
+Det gælder kun printudgaven: print, PDF og PNG-download er rent sort-hvide, uden farver og uden grå flader. Arket på skærmen må beholde farverne fra designsystemet. Indhold og layout er præcis det samme på skærm og print; kun farverne mappes. Hvor en farve bar betydning, bæres den på papiret af streg, mønster, tykkelse eller stiplet linje.
+
+Tegnefunktionen tager en mode-parameter, `{ mono: true }`. Skærmen tegner i farve, print, PDF og PNG tegner med `mono: true` (core sender allerede `print: true` til de tre). I mono bliver paletten `#ffffff` for papiret og `#000000` for alt andet. De to værdier er den eneste undtagelse fra reglen om, at farver kommer fra designsystemets tokens: de er papir og blæk, ikke et tema. Testen for gråtoner kører på mono-udgaven af ark og facit. Labyrinten gør det samme (afsnit 9); `word-search` er ikke ændret i denne omgang.
+
+**Hvorfor:** forældre printer på almindelige sort-hvide printere, og farver eller grå flader bliver utydelige eller bruger blæk. På skærmen hjælper farverne og designet.
+
+## 11. Kryds og tværs: kode, ordlister og billedledetråde (2026-12-05)
+
+`crossword` følger afsnit 7: koden gemmer niveau (3 bit), tema (3 bit), ordenes sprog (2 bit) og frø (22 bit), og koden alene genskaber arket med ord, ledetråde og facit. Ord og ledetråde ligger i locale-filerne under `words.<id>` = `{ word, clue, level }`, med samme id på alle sprog, ikke i separate `words/*.json`. Build bygger kun locale-filerne ind i den ene HTML-fil, så det er sådan siden virker offline uden en ændring i core. Ordlisternes rækkefølge er en del af arket.
+
+Billedledetrådene (Let og Mellem) er SVG-tegninger, der tegnes som vektorer på canvas efter reglerne i `tools/crossword/art/README.md`. Indtil alle tegninger findes, viser siden ikke de to niveauer, og et link til dem viser tekstledetråde. Et ark viser aldrig en pladsholder.
+
+**Hvorfor:** samme princip som ordsøgningen: ordene er opgaven. Ingen pladsholdere, fordi et halvt tegnet ark ikke kan printes og gives til et barn.
