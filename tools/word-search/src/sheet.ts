@@ -6,7 +6,9 @@
 // Black and white first: the letters are ink on paper, the grid lines are
 // fine, and the facit rings each word with a thick outline, so it reads on a
 // grey printer too. Colour only adds: the rings of words found on screen are
-// filled behind the letters.
+// filled behind the letters. Print, PDF and PNG draw with mono: true, pure
+// black on white (docs/DECISIONS.md, no. 9); the screen keeps the design's
+// colours and draws the same sheet.
 //
 // The letters are LETTER x the cell. On the largest grid (Expert, 16 x 16)
 // the cell is 8.4 mm and the letters are set at 5.1 mm (about 14 pt), capitals
@@ -27,6 +29,16 @@ export const LETTER = 0.6;
 const LIST_W = 820; // sheet units: the word list's column
 const GAP = 110;
 
+// Pure black and white for print, PDF and PNG. The only literal colours in
+// the tool: they are not a theme, they are the paper and the printer's ink.
+const BLACK = '#000000';
+const WHITE = '#ffffff';
+
+/** The palette in mono: every colour black, the paper white. Only the fonts come from the design. */
+export function monoPalette(pal: Palette): Palette {
+  return { ...pal, sheet: WHITE, ink: BLACK, muted: BLACK, start: BLACK, route: BLACK, solution: BLACK, found: WHITE };
+}
+
 export interface WordDraw {
   puzzle: WordSearch;
   level: Level;
@@ -39,6 +51,8 @@ export interface WordDraw {
   /** the language the page speaks: title, task, list heading */
   lang: string;
   print: boolean;
+  /** pure black and white (print, PDF, PNG); the screen keeps the design's colours */
+  mono?: boolean;
   showSolution: boolean;
   /** words found on screen, by their place in puzzle.words */
   found?: Set<number>;
@@ -73,7 +87,8 @@ function capsule(c: Ctx, x1: number, y1: number, x2: number, y2: number, r: numb
 
 /** Draws the sheet and returns where the grid landed. */
 export function drawSheet(c: Ctx, width: number, height: number, opts: WordDraw): WordLayout | undefined {
-  const { puzzle, level, theme, pal, t, lang } = opts;
+  const { puzzle, level, theme, t, lang } = opts;
+  const pal = opts.mono ? monoPalette(opts.pal) : opts.pal;
   const found = opts.found || new Set<number>();
   const count = puzzle.words.length;
 
