@@ -1,0 +1,16 @@
+{
+  "name": "puzzlebud",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Printable puzzles for children, generated at the right difficulty: mazes, crosswords, word searches, dot-to-dots and more.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test \"packages/*/test/*.test.js\" \"tools/*/test/*.test.js\"",
+    "deploy": "npm run build && npx wrangler deploy"
+  }
+}

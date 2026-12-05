@@ -1,0 +1,27 @@
+[
+ {
+  "shape": "app screen",
+  "theme": "werkstatt",
+  "axes": "light/geometric-sans/cool",
+  "hero": "the A4 sheet as the screen",
+  "nav": "top bar, wordmark, three print actions",
+  "footer": "none (app screen)",
+  "imagery": "canvas artwork, the user's own",
+  "photos": [],
+  "entry": "sheet",
+  "fingerprint": "smutvej-werkstatt-emo-kid",
+  "sections": [
+   "bar",
+   "stage",
+   "ledger",
+   "rail"
+  ],
+  "signature": "the A4 sheet itself, drawn live and played on",
+  "waived": [
+   "80"
+  ],
+  "prompt": "Smutvej maze generator redesign",
+  "date": "2026-12-05",
+  "mode": "build"
+ }
+]
