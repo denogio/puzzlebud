@@ -4,8 +4,10 @@
 export const A4_LANDSCAPE_PT = { w: 841.89, h: 595.28 };
 export const A4_PORTRAIT_PT = { w: 595.28, h: 841.89 };
 
-export function jpegDataUrlToBytes(dataUrl) {
-  const bin = atob(dataUrl.split(',')[1]);
+export interface PageSize { w: number; h: number }
+
+export function jpegDataUrlToBytes(dataUrl: string): Uint8Array {
+  const bin = atob(dataUrl.split(',')[1] ?? '');
   const out = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
   return out;
@@ -13,15 +15,15 @@ export function jpegDataUrlToBytes(dataUrl) {
 
 // Returns the PDF file as an array of Uint8Array chunks (wrap in a Blob in
 // the browser, Buffer.concat in Node).
-export function pdfFromJpeg(jpeg, imgW, imgH, page = A4_LANDSCAPE_PT, title = '') {
+export function pdfFromJpeg(jpeg: Uint8Array, imgW: number, imgH: number, page: PageSize = A4_LANDSCAPE_PT, title = ''): Uint8Array[] {
   const enc = new TextEncoder();
-  const chunks = [];
-  const offsets = [];
+  const chunks: Uint8Array[] = [];
+  const offsets: number[] = [];
   let length = 0;
-  const str = (s) => { const b = enc.encode(s); chunks.push(b); length += b.length; };
-  const bytes = (b) => { chunks.push(b); length += b.length; };
-  const obj = (n) => { offsets[n] = length; };
-  const esc = (s) => s.replace(/[\\()]/g, '\\$&').replace(/[^\x20-\x7e]/g, '?');
+  const str = (s: string) => { const b = enc.encode(s); chunks.push(b); length += b.length; };
+  const bytes = (b: Uint8Array) => { chunks.push(b); length += b.length; };
+  const obj = (n: number) => { offsets[n] = length; };
+  const esc = (s: string) => s.replace(/[\\()]/g, '\\$&').replace(/[^\x20-\x7e]/g, '?');
 
   str('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
   obj(1); str('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');

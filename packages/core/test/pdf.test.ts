@@ -8,7 +8,7 @@ test('xref offsets point at their objects', () => {
   const text = buf.toString('latin1');
   assert.ok(text.startsWith('%PDF-1.4'));
   assert.ok(text.endsWith('%%EOF'));
-  const xrefAt = Number(text.match(/startxref\n(\d+)/)[1]);
+  const xrefAt = Number(text.match(/startxref\n(\d+)/)![1]);
   assert.equal(text.slice(xrefAt, xrefAt + 4), 'xref');
   const rows = text.slice(xrefAt).split('\n').slice(3, 9);
   rows.forEach((row, i) => {
@@ -27,7 +27,7 @@ test('the sheet PDF is one A4 landscape page with the 300 dpi image edge to edge
   const fake = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
   const text = Buffer.concat(pdfFromJpeg(fake, PRINT_PX.w, PRINT_PX.h, A4_LANDSCAPE_PT, 'Ark')).toString('latin1');
   assert.match(text, /\/Type \/Pages \/Kids \[3 0 R\] \/Count 1/, 'one page');
-  const box = text.match(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/).slice(1).map(Number);
+  const box = text.match(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/)!.slice(1).map(Number);
   assert.ok(Math.abs(box[0] - A4_MM.w * MM) < 0.01, `width ${box[0]} pt is 297 mm`);
   assert.ok(Math.abs(box[1] - A4_MM.h * MM) < 0.01, `height ${box[1]} pt is 210 mm`);
   assert.match(text, new RegExp(`/Width ${PRINT_PX.w} /Height ${PRINT_PX.h}`));

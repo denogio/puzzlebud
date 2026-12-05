@@ -1,0 +1,20 @@
+{
+  "tool": { "name": "Counting" },
+  "page": {
+    "title": "Counting: count the dots",
+    "description": "An example of a PuzzleBud tool.",
+    "tagline": "an example from PuzzleBud",
+    "sheetName": "The counting sheet",
+    "newSheet": "New sheet",
+    "canvasLabel": "The counting sheet with boxes full of dots."
+  },
+  "level": { "easy": "Easy", "hard": "Hard" },
+  "age": { "easy": "ages 3 to 4", "hard": "ages 5 to 6" },
+  "stat": { "dots": "Dots in all" },
+  "sheet": {
+    "title": "Count the dots",
+    "subtitle": "Write the number in the corner of each box.",
+    "task": "How many dots?",
+    "intro": "Count the dots in each box."
+  }
+}

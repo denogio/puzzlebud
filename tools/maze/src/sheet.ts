@@ -1,11 +1,17 @@
-// The Smutvej worksheet: the maze, the start, the exits (or the home inside
+// The maze worksheet: the maze, the start, the exits (or the home inside
 // the maze, on the levels with goal: 'inside') and the task, drawn
 // inside the shared A4 sheet from packages/core (header, name line, footer
 // with code and address). One function for the screen, the printer, the PNG
-// and the PDF.
+// and the PDF. Every word on it comes from the story (themes.ts, in the
+// sheet's language) or from t(); none moves anything in the maze.
 
 import { drawAnimal, drawHidingSpotIcon, drawClueMarker } from './art.ts';
 import { drawSheetFrame, fitText, box, font, PRINT_PX, SHEET, SITE } from '../../../packages/core/src/sheet.ts';
+import type { Ctx, Palette } from '../../../packages/core/src/sheet.ts';
+import type { Translate } from '../../../packages/core/src/i18n.ts';
+import type { Maze } from './engine.ts';
+import type { Level } from './levels.ts';
+import type { Animal, AnimalKey, Spot, ItemText } from './themes.ts';
 
 export { PRINT_PX, SHEET, SITE };
 
@@ -17,40 +23,59 @@ const N = 1, E = 2, S = 4, W = 8;
 // The home inside the maze takes the story's first den-like hiding place
 // (nest, burrow, house, cave), or else its first one.
 const HOME_TYPES = ['nest', 'burrow', 'house', 'cave'];
-export function homeSpot(animal) {
+export function homeSpot(animal: Animal): Spot {
   for (const type of HOME_TYPES) {
     const spot = animal.spots.find((x) => x.type === type);
     if (spot) return spot;
   }
-  return animal.spots[0];
+  return animal.spots[0]!;
 }
 
-export function sheetItems(animal, maze) {
+/** An item placed in the maze: its cell, icon id and name. */
+export interface SheetItem extends ItemText { cell: number }
+
+export function sheetItems(animal: Animal, maze: Maze): { clues: SheetItem[]; decoys: SheetItem[] } {
   const n = maze.clues.length;
-  const clues = maze.clues.map((c, i) => ({ cell: c.cell, ...animal.clues[i % animal.clues.length] }));
+  const clues = maze.clues.map((c, i) => ({ cell: c.cell, ...animal.clues[i % animal.clues.length]! }));
   let spare = animal.clues.slice(n);
   if (!spare.length) spare = animal.clues;
-  const decoys = maze.decoys.map((d, i) => ({ cell: d.cell, ...spare[i % spare.length] }));
+  const decoys = maze.decoys.map((d, i) => ({ cell: d.cell, ...spare[i % spare.length]! }));
   return { clues, decoys };
 }
 
-/**
- * Draws the sheet and returns where the maze landed (canvas pixels), so the
- * screen can map a pointer to a cell.
- *
- * opts: { maze, animal, animalKey, level, code, pal, print, showClues,
- *         showSolution, player: number[] (cells), found: Set<cell>, solved }
- * pal:  { sheet, ink, muted, start, route, solution, found, display, body }
- */
-export function drawSheet(c, width, height, opts) {
-  const { maze, animal, level, pal } = opts;
+export interface MazeDraw {
+  maze: Maze;
+  /** the story in the sheet's language, from animalFor() */
+  animal: Animal;
+  animalKey: AnimalKey;
+  level: Level;
+  code: string;
+  pal: Palette;
+  t: Translate;
+  lang: string;
+  print: boolean;
+  showClues: boolean;
+  showSolution: boolean;
+  /** the child's line on screen, as cells */
+  player?: number[];
+  /** cells of items collected on screen */
+  found?: Set<number>;
+  solved?: boolean;
+}
+
+/** Where the maze landed, in canvas pixels, so the screen can map a pointer to a cell. */
+export interface MazeLayout { mazeX: number; mazeY: number; cell: number; mazeW: number; mazeH: number }
+
+/** Draws the sheet and returns where the maze landed. */
+export function drawSheet(c: Ctx, width: number, height: number, opts: MazeDraw): MazeLayout | undefined {
+  const { maze, animal, level, pal, t, lang } = opts;
   const { clues, decoys } = sheetItems(animal, maze);
   const found = opts.found || new Set();
   const reveal = !!(opts.showSolution || opts.solved);
   const home = maze.home;
 
   return drawSheetFrame(c, width, height, {
-    pal, title: animal.title, subtitle: animal.story, info: level.name,
+    pal, t, lang, title: animal.title, subtitle: animal.story, info: t(`level.${level.key}`),
     code: opts.code, facit: !!(opts.showSolution && opts.print)
   }, {
     body({ U, m, innerW, width, top, bottom }) {
@@ -63,8 +88,8 @@ export function drawSheet(c, width, height, opts) {
       const mazeW = cell * maze.cols, mazeH = cell * maze.rows;
       const mazeX = m + leftW + gap + (availW - mazeW) / 2;
       const mazeY = top + (availH - mazeH) / 2;
-      const cx = (i) => mazeX + ((i % maze.cols) + 0.5) * cell;
-      const cy = (i) => mazeY + (Math.floor(i / maze.cols) + 0.5) * cell;
+      const cx = (i: number) => mazeX + ((i % maze.cols) + 0.5) * cell;
+      const cy = (i: number) => mazeY + (Math.floor(i / maze.cols) + 0.5) * cell;
 
       // Maze ground.
       c.fillStyle = pal.sheet;
@@ -126,7 +151,7 @@ export function drawSheet(c, width, height, opts) {
         c.font = font(700, tag * 0.72, pal.display);
         c.fillText(x.letter, cardX + tag / 2, y0 + tag * 0.76);
 
-        const spot = animal.spots[i % animal.spots.length];
+        const spot = animal.spots[i % animal.spots.length]!;
         const iconS = Math.min(cardH * 0.56, rightW * 0.34);
         const iconX = cardX + rightW * 0.58;
         const iconY = y0 + cardH * 0.42;
@@ -159,7 +184,7 @@ export function drawSheet(c, width, height, opts) {
         c.beginPath();
         c.moveTo(mazeX - cell * 0.5, entY);
         for (const i of facitWalk) c.lineTo(cx(i), cy(i));
-        const last = facitWalk[facitWalk.length - 1];
+        const last = facitWalk[facitWalk.length - 1]!;
         if (!home) c.lineTo(mazeX + mazeW + cell * 0.5, cy(last));
         c.stroke();
         c.restore();
@@ -177,7 +202,7 @@ export function drawSheet(c, width, height, opts) {
         c.moveTo(mazeX - cell * 0.5, entY);
         for (const i of player) c.lineTo(cx(i), cy(i));
         c.stroke();
-        const head = player[player.length - 1];
+        const head = player[player.length - 1]!;
         c.fillStyle = pal.route;
         c.strokeStyle = pal.ink;
         c.lineWidth = Math.max(U(3), cell * 0.07);
@@ -207,7 +232,7 @@ export function drawSheet(c, width, height, opts) {
       c.beginPath();
       for (let r = 0; r < maze.rows; r++) {
         for (let k = 0; k < maze.cols; k++) {
-          const v = maze.cells[r * maze.cols + k];
+          const v = maze.cells[r * maze.cols + k]!;
           const x = mazeX + k * cell, y = mazeY + r * cell;
           if (!(v & N)) { c.moveTo(x, y); c.lineTo(x + cell, y); }
           if (!(v & W)) { c.moveTo(x, y); c.lineTo(x, y + cell); }
@@ -226,7 +251,7 @@ export function drawSheet(c, width, height, opts) {
         c.beginPath();
         for (let r = home.r0; r < home.r0 + home.size; r++) {
           for (let k = home.c0; k < home.c0 + home.size; k++) {
-            const v = maze.cells[r * maze.cols + k];
+            const v = maze.cells[r * maze.cols + k]!;
             const x = mazeX + k * cell, y = mazeY + r * cell;
             if (r === home.r0 && !(v & N)) { c.moveTo(x, y); c.lineTo(x + cell, y); }
             if (r === home.r0 + home.size - 1 && !(v & S)) { c.moveTo(x, y + cell); c.lineTo(x + cell, y + cell); }
@@ -247,31 +272,29 @@ export function drawSheet(c, width, height, opts) {
     footer({ U, m, innerW, fy }) {
       // ---------------------------------------------------------------- footer text
       c.textAlign = 'left';
+      const up = (text: string) => text.toLocaleUpperCase(lang);
+      const low = (text: string) => text.toLocaleLowerCase(lang);
+      const child = animal.childName;
+      let heading: string, line: string;
       if (home) {
         const spot = homeSpot(animal);
-        c.fillStyle = pal.ink;
-        c.font = font(700, U(52), pal.display);
-        c.fillText(opts.showSolution ? `FACIT: ${spot.name.toUpperCase()}` : `FIND VEJEN TIL ${animal.childName.toUpperCase()}`, m, fy);
-        c.fillStyle = pal.muted;
-        c.font = font(400, U(32), pal.body);
-        c.fillText(opts.showSolution ? `${animal.childName} gemmer sig ved ${spot.name.toLowerCase()}.` : 'Tegn vejen ind til gemmestedet i midten.', m, fy + U(62));
+        heading = opts.showSolution ? t('sheet.solutionHome', { spot: spot.name }) : t('sheet.findHome', { child });
+        line = opts.showSolution ? t('sheet.hiding', { child, spot: low(spot.name) }) : t('sheet.drawHome');
       } else if (opts.showSolution) {
-        const realExit = maze.exits[maze.trueExit];
-        const realSpot = animal.spots[maze.trueExit % animal.spots.length];
-        c.fillStyle = pal.ink;
-        c.font = font(700, U(52), pal.display);
-        c.fillText(`FACIT: ${realExit.letter}, ${realSpot.name.toUpperCase()}`, m, fy);
-        c.fillStyle = pal.muted;
-        c.font = font(400, U(32), pal.body);
-        c.fillText(`${animal.childName} gemmer sig ved ${realSpot.name.toLowerCase()}.`, m, fy + U(62));
+        const realExit = maze.exits[maze.trueExit]!;
+        const realSpot = animal.spots[maze.trueExit % animal.spots.length]!;
+        heading = t('sheet.solutionExit', { letter: realExit.letter, spot: realSpot.name });
+        line = t('sheet.hiding', { child, spot: low(realSpot.name) });
       } else {
-        c.fillStyle = pal.ink;
-        c.font = font(700, U(52), pal.display);
-        c.fillText(`HVOR GEMMER ${animal.childName.toUpperCase()} SIG?`, m, fy);
-        c.fillStyle = pal.muted;
-        c.font = font(400, U(32), pal.body);
-        c.fillText('Tegn vejen, og sæt ring om bogstavet.', m, fy + U(62));
+        heading = t('sheet.findExit', { child });
+        line = t('sheet.drawExit');
       }
+      c.fillStyle = pal.ink;
+      c.font = font(700, U(52), pal.display);
+      c.fillText(up(heading), m, fy);
+      c.fillStyle = pal.muted;
+      c.font = font(400, U(32), pal.body);
+      c.fillText(line, m, fy + U(62));
 
       if (opts.showClues && clues.length) {
         let x = m + innerW * 0.47;
@@ -279,7 +302,7 @@ export function drawSheet(c, width, height, opts) {
         c.font = font(600, U(30), pal.body);
         c.textAlign = 'left';
         const detour = level && level.clueMode === 'detour';
-        const task = !detour ? 'Saml på vejen' : home ? 'Hent dem alle, før du når frem' : 'Hent dem alle, før du går ud';
+        const task = t(!detour ? 'sheet.collect' : home ? 'sheet.collectAllHome' : 'sheet.collectAllExit');
         c.fillText(task, x, fy - U(26));
         const r = U(30);
         c.font = font(400, U(28), pal.body);

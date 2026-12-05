@@ -9,7 +9,12 @@ declare const process: {
 };
 
 interface Buffer extends Uint8Array {
-  toString(encoding?: string): string;
+  toString(encoding?: string, start?: number, end?: number): string;
+  write(text: string, offset: number, encoding?: string): number;
+  readUInt32BE(offset: number): number;
+  writeUInt32BE(value: number, offset: number): number;
+  copy(target: Uint8Array, targetStart?: number): number;
+  subarray(start?: number, end?: number): Buffer;
 }
 declare const Buffer: {
   from(data: string | ArrayLike<number> | ArrayBufferLike, encoding?: string): Buffer;

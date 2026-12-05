@@ -6,7 +6,10 @@ import { LEVELS, levelByKey } from '../src/levels.ts';
 import type { Level } from '../src/levels.ts';
 import type { Maze, Strategy, Walkable } from '../src/engine.ts';
 import { drawSheet, PRINT_PX } from '../src/sheet.ts';
-import { ANIMALS } from '../src/themes.ts';
+import { animalFor } from '../src/themes.ts';
+import { recorder, PAL, toolTexts } from '../../../packages/core/test/helpers.ts';
+
+const { t } = await toolTexts(new URL('..', import.meta.url).pathname);
 
 // Sheets are made once per level and seed and shared between the tests.
 const made = new Map<string, Maze>();
@@ -266,11 +269,10 @@ test('every decoy pocket meets the level minimum: no free answers from behind', 
 });
 
 test('every level prints cells wide enough for a pencil (at least 4.0 mm)', () => {
-  const ctx = new Proxy({} as CanvasRenderingContext2D, { get: (_, n) => (n === 'measureText' ? (t: unknown) => ({ width: String(t).length * 10 }) : () => {}), set: () => true });
-  const pal = { paper: '#fff', sheet: '#fff', ink: '#000', muted: '#555', rule: '#999', start: '#00f', route: '#00f', solution: '#f00', found: '#0f0', display: 'serif', body: 'sans-serif' };
+  const { ctx } = recorder();
   for (const level of LEVELS) {
     const maze = gen(level, 7);
-    const at = drawSheet(ctx, PRINT_PX.w, PRINT_PX.h, { maze, animal: ANIMALS.fox, animalKey: 'fox', level, code: '000000', pal, print: true, showClues: true, showSolution: false, player: [], found: new Set(), solved: false });
+    const at = drawSheet(ctx, PRINT_PX.w, PRINT_PX.h, { maze, animal: animalFor('fox', t('da')), animalKey: 'fox', level, code: '000000', pal: PAL, t: t('da'), lang: 'da', print: true, showClues: true, showSolution: false, player: [], found: new Set(), solved: false })!;
     const mm = at.cell / (PRINT_PX.w / 297);
     assert.ok(mm >= 4.0, `${level.key}: ${mm.toFixed(2)} mm`);
   }

@@ -1,0 +1,33 @@
+{
+  "language": {
+    "name": "Dansk",
+    "label": "Sprog"
+  },
+  "core": {
+    "home": "{name}, forsiden",
+    "print": "Print arket",
+    "pdf": "Hent PDF",
+    "png": "Hent billede",
+    "newSheet": "Nyt ark",
+    "showSolution": "Vis løsning",
+    "hideSolution": "Skjul løsning",
+    "measured": "Målt på dette ark",
+    "settings": "Indstillinger for arket",
+    "level": "Sværhedsgrad",
+    "onSheet": "På arket",
+    "printFacit": "Print med facit",
+    "code": "Arkkode",
+    "codeGet": "Hent",
+    "codeHelp": "Står nederst på arket. Samme kode giver samme ark og samme facit.",
+    "codeUnknown": "Den kode kender jeg ikke. Den har seks tegn og står nederst på arket.",
+    "codeLoaded": "Ark {code} er hentet.",
+    "pdfDone": "PDF hentet. A4 liggende, klar til print.",
+    "pngDone": "Billedet er hentet i 300 dpi.",
+    "noscript": "{name} tegner arkene i browseren. Slå JavaScript til for at lave et ark."
+  },
+  "frame": {
+    "name": "Navn",
+    "facit": "FACIT",
+    "code": "Ark {code} · {lang}"
+  }
+}

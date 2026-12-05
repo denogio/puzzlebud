@@ -1,11 +1,26 @@
 // The drawing: only the body and the task. The header, name line, footer,
-// code and address come from the shared frame.
+// code and address come from the shared frame; every word from t().
 import { drawSheetFrame, box, font } from '../../../../src/sheet.ts';
+import type { Ctx, Palette } from '../../../../src/sheet.ts';
+import type { Translate } from '../../../../src/i18n.ts';
+import type { Counting } from './engine.ts';
+import type { Level } from './levels.ts';
 
-export function drawSheet(c, width, height, { puzzle, level, code, pal, print, showSolution }) {
-  return drawSheetFrame(c, width, height, {
-    pal, title: 'Tæl prikkerne', subtitle: 'Skriv tallet i hjørnet af hver kasse.',
-    info: `${level.name}, ${level.age}`, code, facit: !!(showSolution && print)
+export interface CountingDraw {
+  puzzle: Counting;
+  level: Level;
+  code: string;
+  pal: Palette;
+  t: Translate;
+  lang: string;
+  print: boolean;
+  showSolution: boolean;
+}
+
+export function drawSheet(c: Ctx, width: number, height: number, { puzzle, level, code, pal, t, lang, print, showSolution }: CountingDraw): void {
+  drawSheetFrame(c, width, height, {
+    pal, t, lang, title: t('sheet.title'), subtitle: t('sheet.subtitle'),
+    info: `${t(`level.${level.key}`)}, ${t(`age.${level.key}`)}`, code, facit: !!(showSolution && print)
   }, {
     body({ U, m, innerW, top, bottom }) {
       const n = puzzle.boxes.length, gap = U(60);
@@ -26,7 +41,7 @@ export function drawSheet(c, width, height, { puzzle, level, code, pal, print, s
       c.textAlign = 'left';
       c.fillStyle = pal.ink;
       c.font = font(700, U(52), pal.display);
-      c.fillText('HVOR MANGE PRIKKER?', m, fy);
+      c.fillText(t('sheet.task').toLocaleUpperCase(lang), m, fy);
     }
   });
 }

@@ -3,7 +3,16 @@
 // rebuilt from the short code printed in its corner (for a facit, a reprint,
 // or a link on the website).
 
-export function mulberry32(seed) {
+export type Rng = {
+  next: () => number;
+  int(n: number): number;
+  chance(p: number): boolean;
+  pick<T>(arr: readonly T[]): T;
+  shuffle<T>(arr: T[]): T[];
+  fork(): Rng;
+};
+
+export function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
   return function next() {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -14,17 +23,17 @@ export function mulberry32(seed) {
   };
 }
 
-export function createRng(seed) {
+export function createRng(seed: number): Rng {
   const next = mulberry32(seed);
-  const rng = {
+  const rng: Rng = {
     next,
     int(n) { return Math.floor(next() * n); },
     chance(p) { return next() < p; },
-    pick(arr) { return arr[Math.floor(next() * arr.length)]; },
+    pick(arr) { return arr[Math.floor(next() * arr.length)]!; },
     shuffle(arr) {
       for (let i = arr.length - 1; i > 0; i--) {
         const j = Math.floor(next() * (i + 1));
-        const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        const t = arr[i]!; arr[i] = arr[j]!; arr[j] = t;
       }
       return arr;
     },
@@ -40,7 +49,7 @@ const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 export const SEED_BITS = 30;
 const SEED_MAX = 2 ** SEED_BITS;
 
-export function seedToCode(seed) {
+export function seedToCode(seed: number): string {
   let n = (seed >>> 0) % SEED_MAX;
   let out = '';
   for (let i = 0; i < 6; i++) {
@@ -50,7 +59,7 @@ export function seedToCode(seed) {
   return out;
 }
 
-export function codeToSeed(code) {
+export function codeToSeed(code: unknown): number | null {
   if (typeof code !== 'string') return null;
   const clean = code.toUpperCase().replace(/[\s-]/g, '')
     .replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V');
@@ -64,12 +73,12 @@ export function codeToSeed(code) {
   return n;
 }
 
-export function randomSeed() {
+export function randomSeed(): number {
   const c = globalThis.crypto;
   if (c && c.getRandomValues) {
     const buf = new Uint32Array(1);
     c.getRandomValues(buf);
-    return buf[0] % SEED_MAX;
+    return buf[0]! % SEED_MAX;
   }
   return Math.floor(Math.random() * SEED_MAX);
 }

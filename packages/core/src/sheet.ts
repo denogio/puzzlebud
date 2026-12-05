@@ -7,6 +7,63 @@
 // and scaled to the target canvas, so a 300 dpi print and a phone preview
 // share one layout. No DOM: the canvas context is passed in, so Node tests
 // can draw with a recording stand-in.
+//
+// The frame's own words ("Name", "SOLUTION", "Sheet 8P7DS0 · en") come from
+// packages/core/locales through sheet.t; the language code is printed next to
+// the sheet code, so a sheet can be rebuilt in the language it was made in.
+
+import type { Translate } from './i18n.ts';
+
+/** The sheet's colours and faces, read from the design tokens (see app.ts palette()). */
+export interface Palette {
+  sheet: string;
+  ink: string;
+  muted: string;
+  start: string;
+  route: string;
+  solution: string;
+  found: string;
+  display: string;
+  body: string;
+}
+
+/** The canvas calls the sheet uses; a real 2D context, or a recorder in tests. */
+export type Ctx = CanvasRenderingContext2D;
+
+export interface Frame {
+  c: Ctx;
+  width: number;
+  height: number;
+  /** pixels per sheet unit */
+  u: number;
+  /** sheet units -> pixels */
+  U: (v: number) => number;
+  m: number;
+  innerW: number;
+  headRule: number;
+  footTop: number;
+  /** the footer's first baseline */
+  fy: number;
+  /** the body's top and bottom */
+  top: number;
+  bottom: number;
+}
+
+export interface SheetHead {
+  pal: Palette;
+  t: Translate;
+  lang: string;
+  title: string;
+  subtitle: string;
+  info: string;
+  code: string;
+  facit?: boolean;
+}
+
+export interface SheetDraw<T> {
+  body?: (f: Frame) => T;
+  footer?: (f: Frame) => void;
+}
 
 export const A4_MM = { w: 297, h: 210 }; // landscape; portrait swaps them
 export const SHEET = { w: A4_MM.w * 10, h: A4_MM.h * 10 }; // sheet units, 0.1 mm
@@ -20,12 +77,12 @@ const HEAD_RULE = 196; // header rule below the top margin
 const FOOT_H = 200; // footer height above the bottom margin
 const NAME_W = 720; // the name line, top right
 
-export function font(weight, size, family) {
+export function font(weight: number, size: number, family: string): string {
   return `${weight} ${Math.round(size * 100) / 100}px ${family}`;
 }
 
 // Shrinks a font until the text fits the width; returns the size used.
-export function fitText(c, text, weight, size, family, maxW) {
+export function fitText(c: Ctx, text: string, weight: number, size: number, family: string, maxW: number): number {
   let s = size;
   c.font = font(weight, s, family);
   while (s > size * 0.55 && c.measureText(text).width > maxW) {
@@ -36,7 +93,7 @@ export function fitText(c, text, weight, size, family, maxW) {
 }
 
 // A filled and/or ruled rectangle; the rule sits inside the box.
-export function box(c, x, y, w, h, fill, stroke, lw) {
+export function box(c: Ctx, x: number, y: number, w: number, h: number, fill: string | null, stroke: string | null, lw: number): void {
   if (fill) { c.fillStyle = fill; c.fillRect(x, y, w, h); }
   if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.strokeRect(x + lw / 2, y + lw / 2, w - lw, h - lw); }
 }
@@ -48,6 +105,7 @@ export function box(c, x, y, w, h, fill, stroke, lw) {
  * sheet: {
  *   pal       colours and faces read from the design tokens:
  *             { sheet, ink, muted, solution, display, body, ... }
+ *   t, lang   the translator and the language the sheet is made in
  *   title     the big line top left (set in capitals)
  *   subtitle  the line under it
  *   info      the small line top right, under the name line (level, age)
@@ -62,10 +120,10 @@ export function box(c, x, y, w, h, fill, stroke, lw) {
  *      top, bottom } where U(v) turns sheet units into pixels, top and
  *      bottom bound the body, fy is the footer's first baseline.
  */
-export function drawSheetFrame(c, width, height, sheet, draw) {
-  const { pal } = sheet;
+export function drawSheetFrame<T>(c: Ctx, width: number, height: number, sheet: SheetHead, draw: SheetDraw<T>): T | undefined {
+  const { pal, t, lang } = sheet;
   const u = width / SHEET.w;
-  const U = (v) => v * u;
+  const U = (v: number) => v * u;
 
   c.save();
   c.textBaseline = 'alphabetic';
@@ -79,7 +137,7 @@ export function drawSheetFrame(c, width, height, sheet, draw) {
   // ---------------------------------------------------------------- header
   const headTop = m;
   const nameW = U(NAME_W);
-  const title = sheet.title.toUpperCase();
+  const title = sheet.title.toLocaleUpperCase(lang);
   c.fillStyle = pal.ink;
   c.textAlign = 'left';
   fitText(c, title, 700, U(88), pal.display, innerW - nameW - U(80));
@@ -95,13 +153,14 @@ export function drawSheetFrame(c, width, height, sheet, draw) {
     box(c, nameX + nameW - U(300), headTop + U(14), U(300), U(84), pal.solution, null, 0);
     c.fillStyle = pal.sheet;
     c.textAlign = 'center';
-    c.font = font(700, U(52), pal.display);
-    c.fillText('FACIT', nameX + nameW - U(150), headTop + U(76));
+    const mark = t('frame.facit');
+    fitText(c, mark, 700, U(52), pal.display, U(270));
+    c.fillText(mark, nameX + nameW - U(150), headTop + U(76));
   } else {
     c.fillStyle = pal.ink;
     c.textAlign = 'left';
     c.font = font(600, U(34), pal.body);
-    c.fillText('Navn', nameX, headTop + U(78));
+    c.fillText(t('frame.name'), nameX, headTop + U(78));
     c.strokeStyle = pal.ink;
     c.lineWidth = U(3);
     c.beginPath();
@@ -123,7 +182,7 @@ export function drawSheetFrame(c, width, height, sheet, draw) {
   const footTop = height - m - footH;
   c.fillRect(m, footTop, innerW, U(3));
 
-  const f = {
+  const f: Frame = {
     c, width, height, u, U, m, innerW, headRule, footTop,
     top: headRule + U(70), bottom: footTop - U(60), fy: footTop + U(84)
   };
@@ -136,7 +195,7 @@ export function drawSheetFrame(c, width, height, sheet, draw) {
   c.textAlign = 'right';
   c.fillStyle = pal.ink;
   c.font = font(600, U(30), pal.body);
-  c.fillText(`Ark ${sheet.code}`, width - m, f.fy);
+  c.fillText(t('frame.code', { code: sheet.code, lang }), width - m, f.fy);
   c.fillStyle = pal.muted;
   c.font = font(400, U(26), pal.body);
   c.fillText(SITE, width - m, f.fy + U(58));

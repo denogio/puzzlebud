@@ -1,40 +1,113 @@
 // The browser side every PuzzleBud tool shares: the controls in the rail, the
-// URL state, drawing the sheet on screen, print, PDF and PNG. A tool hands
-// startTool() its definition and writes nothing of this itself.
+// language, the URL state, drawing the sheet on screen, print, PDF and PNG. A
+// tool hands startTool() its definition and writes nothing of this itself.
 //
-// The page comes from packages/core/ui/page.html (see scripts/page.mjs); the
-// ids below are the ones it has.
-//
-// definition:
-//   name          'Smutvej'
-//   code          a sheetCode() from code.js; its tool key names the files
-//   levels        the tool's levels: { key, name, age, ... }
-//   defaultLevel  the level key a fresh page starts on
-//   levelSize     (level) -> the small figure on a level's row, optional
-//   defaults      start values for the code's other fields: { animalKey: 'fox', clues: true }
-//   options       the rail's own settings, each a field of the code:
-//                   { key, type: 'select', label, choices: [{ value, label }] }
-//                   { key, type: 'check', label, tone: 'found' }   (in "På arket")
-//   generate      (sheet) -> puzzle, where sheet = { level, ...fields, seed }
-//   draw          (ctx, width, height, { print, sheet, puzzle, code, pal, showSolution, app })
-//                 -> the layout, kept as app.layout for pointer mapping
-//   stats         the figures under the sheet: [{ label, value: (puzzle, sheet) -> n, lead, hideZero }]
-//   intro         (app) -> the status line for a fresh sheet
-//   actions       extra buttons beside "Vis løsning": [{ id, label, onClick(app) }]
-//   setup         (app) -> called once; wire play on app.canvas here
-//   reset         (app) -> called for every new sheet; clear play state here
-//   onOption      (key, app) -> called after one of the options changed
+// The page comes from packages/core/ui/page.html (see scripts/page.ts); the
+// ids below are the ones it has. Every text is a key into the locales the
+// page carries (packages/core/locales and the tool's locales), looked up with
+// app.t(key, params); a level's name is "level.<key>".
 
 import { randomSeed } from './rng.ts';
 import { hashFor, parseHash } from './url.ts';
 import { PRINT_PX, PRINT_DPI, A4_MM } from './sheet.ts';
 import { pngWithDpi } from './png.ts';
 import { pdfFromJpeg, jpegDataUrlToBytes, A4_LANDSCAPE_PT } from './pdf.ts';
+import { translator, pickLang, formatNumber, FALLBACK_LANG } from './i18n.ts';
+import type { Palette, Ctx } from './sheet.ts';
+import type { SheetBase, SheetCode } from './code.ts';
+import type { Locales, Translate } from './i18n.ts';
+
+/** What a tool draws with: the same for the screen and the printer. */
+export interface DrawOpts<S extends SheetBase, P> {
+  print: boolean;
+  sheet: S;
+  puzzle: P;
+  code: string;
+  pal: Palette;
+  showSolution: boolean;
+  t: Translate;
+  lang: string;
+  app: App<S, P>;
+}
+
+export type Option<S> =
+  | { key: keyof S & string; type: 'select'; label: string; choices: (t: Translate) => { value: string; label: string }[] }
+  | { key: keyof S & string; type: 'check'; label: string; tone?: string };
+
+export interface Stat<S, P> {
+  /** a message key */
+  label: string;
+  value: (puzzle: P, sheet: S) => number;
+  lead?: boolean;
+  hideZero?: boolean;
+}
+
+export interface Action<S extends SheetBase, P> {
+  id: string;
+  /** a message key */
+  label: string;
+  onClick: (app: App<S, P>) => void;
+}
+
+/**
+ * definition:
+ *   code          a sheetCode() from code.ts; its tool id names the files
+ *   levels        the tool's levels: { key, ... }; shown as t('level.<key>')
+ *   defaultLevel  the level key a fresh page starts on
+ *   levelSize     (level) -> the small figure on a level's row, optional
+ *   defaults      start values for the code's other fields: { animalKey: 'fox', clues: true }
+ *   options       the rail's own settings, each a field of the code:
+ *                   { key, type: 'select', label, choices: (t) => [{ value, label }] }
+ *                   { key, type: 'check', label, tone: 'found' }   (in "On the sheet")
+ *                 labels are message keys
+ *   generate      (sheet) -> puzzle, where sheet = { level, ...fields, seed }
+ *   draw          (ctx, width, height, { print, sheet, puzzle, code, pal, showSolution, t, lang, app })
+ *                 -> the layout, kept as app.layout for pointer mapping
+ *   stats         the figures under the sheet: [{ label, value: (puzzle, sheet) -> n, lead, hideZero }]
+ *   intro         (app) -> the status line for a fresh sheet
+ *   actions       extra buttons beside "Show solution": [{ id, label, onClick(app) }]
+ *   setup         (app) -> called once; wire play on app.canvas here
+ *   reset         (app) -> called for every new sheet; clear play state here
+ *   onOption      (key, app) -> called after one of the options changed
+ */
+export interface ToolDef<S extends SheetBase, P, Layout = unknown> {
+  code: SheetCode<S>;
+  levels: readonly S['level'][];
+  defaultLevel: string;
+  levelSize?: (level: S['level'], t: Translate) => string;
+  defaults: Omit<S, 'level' | 'seed'>;
+  options?: Option<S>[];
+  generate: (sheet: S) => P;
+  draw: (ctx: Ctx, width: number, height: number, opts: DrawOpts<S, P>) => Layout;
+  stats?: Stat<S, P>[];
+  intro?: (app: App<S, P>) => string;
+  actions?: Action<S, P>[];
+  setup?: (app: App<S, P>) => void;
+  reset?: (app: App<S, P>) => void;
+  onOption?: (key: string, app: App<S, P>) => void;
+  onLang?: (app: App<S, P>) => void;
+}
+
+export interface App<S extends SheetBase, P, Layout = unknown> {
+  canvas: HTMLCanvasElement;
+  sheet: S;
+  facit: boolean;
+  showSolution: boolean;
+  puzzle: P | null;
+  layout: Layout | null;
+  pal: Palette | null;
+  lang: string;
+  t: Translate;
+  code: () => string;
+  say: (text: string) => void;
+  redraw: () => void;
+  intro: () => void;
+}
 
 // The sheet's colours and faces, read from the design tokens.
-export function palette() {
+export function palette(): Palette {
   const css = getComputedStyle(document.documentElement);
-  const v = (name) => css.getPropertyValue(name).trim();
+  const v = (name: string) => css.getPropertyValue(name).trim();
   return {
     sheet: v('--color-paper-3'),
     ink: v('--color-ink'),
@@ -50,7 +123,7 @@ export function palette() {
 
 // A canvas does not ask for web fonts itself: load the faces the sheet uses
 // by name and wait, so the first drawing, the print and the PDF use them.
-export async function fontsReady(pal) {
+export async function fontsReady(pal: Palette): Promise<void> {
   if (!document.fonts) return;
   try {
     await Promise.all([
@@ -62,7 +135,7 @@ export async function fontsReady(pal) {
   } catch { /* a face that will not load: the fallback draws the sheet */ }
 }
 
-export function download(blob, name) {
+export function download(blob: Blob, name: string): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -73,47 +146,93 @@ export function download(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
-export function startTool(def) {
-  const $ = (id) => document.getElementById(id);
+/** The texts the page carries (scripts/page.ts puts them in #locales). */
+export function readLocales(): Locales {
+  const el = document.getElementById('locales');
+  return JSON.parse(el?.textContent || '{}') as Locales;
+}
+
+export function startTool<S extends SheetBase, P, Layout = unknown>(def: ToolDef<S, P, Layout>): App<S, P, Layout> {
+  const $ = <E extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as E;
   const el = {
-    canvas: $('sheet'), frame: $('frame'), printSheet: $('printSheet'),
-    levels: $('levels'), onSheet: $('onSheet'), facitCheck: $('facitCheck'), facit: $('facitToggle'),
-    code: $('code'), controls: $('controls'), status: $('status'), ledger: $('ledger'), tools: $('tools'),
-    newBtn: $('newBtn'), solveBtn: $('solveBtn'),
+    canvas: $<HTMLCanvasElement>('sheet'), frame: $('frame'), printSheet: $<HTMLCanvasElement>('printSheet'),
+    levels: $('levels'), onSheet: $('onSheet'), facitCheck: $('facitCheck'), facit: $<HTMLInputElement>('facitToggle'),
+    code: $<HTMLInputElement>('code'), controls: $<HTMLFormElement>('controls'), status: $('status'), ledger: $('ledger'), tools: $('tools'),
+    newBtn: $('newBtn'), solveBtn: $('solveBtn'), lang: $<HTMLSelectElement>('lang'),
     printBtn: $('printBtn'), pdfBtn: $('pdfBtn'), pngBtn: $('pngBtn')
   };
-  const levelByKey = (key) => def.levels.find((l) => l.key === key) || def.levels.find((l) => l.key === def.defaultLevel) || def.levels[0];
+  const levelByKey = (key: string): S['level'] => def.levels.find((l) => l.key === key) || def.levels.find((l) => l.key === def.defaultLevel) || def.levels[0]!;
+  const locales = readLocales();
+  const langs = Object.keys(locales);
 
-  const app = {
+  const app: App<S, P, Layout> = {
     canvas: el.canvas,
-    sheet: { level: levelByKey(def.defaultLevel), ...def.defaults, seed: 0 },
+    sheet: { level: levelByKey(def.defaultLevel), ...def.defaults, seed: 0 } as S,
     facit: false,
     showSolution: false,
     puzzle: null,
     layout: null,
     pal: null,
+    lang: FALLBACK_LANG,
+    t: (key) => key,
     code: () => def.code.encode(app.sheet),
     say: (text) => { el.status.textContent = text; },
     redraw: () => draw(),
     intro: () => { if (def.intro) app.say(def.intro(app)); }
   };
-  const optionInputs = new Map();
+  const optionInputs = new Map<string, { opt: Option<S>; input: HTMLInputElement | HTMLSelectElement; label: HTMLElement }>();
+  const levelNames = new Map<string, HTMLElement>();
+  const statCells = new Map<Stat<S, P>, { cell: HTMLElement; dt: HTMLElement; dd: HTMLElement }>();
+  const actionButtons = new Map<Action<S, P>, HTMLButtonElement>();
+
+  // ---------------------------------------------------------------- language
+
+  function setLang(lang: string) {
+    app.lang = langs.includes(lang) ? lang : FALLBACK_LANG;
+    app.t = translator(app.lang, locales[app.lang] || {}, locales[FALLBACK_LANG]);
+    const t = app.t;
+    const name = t('tool.name');
+    document.documentElement.lang = app.lang;
+    document.title = t('page.title');
+    for (const node of document.querySelectorAll<HTMLElement>('[data-i18n]')) node.textContent = t(node.dataset.i18n!, { name });
+    for (const node of document.querySelectorAll<HTMLElement>('[data-i18n-aria-label]')) node.setAttribute('aria-label', t(node.dataset.i18nAriaLabel!, { name }));
+    for (const node of document.querySelectorAll<HTMLElement>('[data-i18n-content]')) node.setAttribute('content', t(node.dataset.i18nContent!, { name }));
+    el.lang.value = app.lang;
+
+    for (const [key, span] of levelNames) span.textContent = t(`level.${key}`);
+    for (const { opt, input, label } of optionInputs.values()) {
+      label.textContent = t(opt.label);
+      if (opt.type === 'select') {
+        const sel = input as HTMLSelectElement;
+        const choices = opt.choices(t);
+        for (const [i, ch] of choices.entries()) if (sel.options[i]) sel.options[i]!.textContent = ch.label;
+      }
+    }
+    for (const [st, { dt }] of statCells) dt.textContent = t(st.label);
+    for (const [action, b] of actionButtons) b.textContent = t(action.label);
+  }
 
   // ---------------------------------------------------------------- url state
 
-  function useCode(text) {
+  function useCode(text: string): boolean {
     const sheet = def.code.decode(text);
     if (!sheet) return false;
     app.sheet = sheet;
     return true;
   }
-  const hashText = () => hashFor({ code: app.code(), facit: app.facit });
-  function readHash() {
+  const hashText = () => hashFor({ code: app.code(), facit: app.facit, lang: app.lang });
+  function readHash(): boolean {
     const { code, facit } = parseHash(location.hash);
     app.facit = facit;
     return useCode(code);
   }
-  const writeHash = () => history.replaceState(null, '', '#' + hashText());
+  function writeHash() {
+    // A ?lang= in the address follows the picker, so a reload keeps it.
+    const search = new URLSearchParams(location.search);
+    if (search.has('lang')) search.set('lang', app.lang);
+    const query = search.toString();
+    history.replaceState(null, '', location.pathname + (query ? '?' + query : '') + '#' + hashText());
+  }
 
   // ---------------------------------------------------------------- controls
 
@@ -128,15 +247,12 @@ export function startTool(def) {
       input.className = 'level__input';
       const name = document.createElement('span');
       name.className = 'level__name';
-      name.textContent = lvl.name;
-      const age = document.createElement('span');
-      age.className = 'level__age';
-      age.textContent = lvl.age;
-      label.append(input, name, age);
+      levelNames.set(lvl.key, name);
+      label.append(input, name);
       if (def.levelSize) {
         const size = document.createElement('span');
         size.className = 'level__size';
-        size.textContent = def.levelSize(lvl);
+        size.textContent = def.levelSize(lvl, app.t);
         label.append(size);
       }
       return label;
@@ -150,19 +266,17 @@ export function startTool(def) {
         const label = document.createElement('label');
         label.className = 'group__label';
         label.htmlFor = id;
-        label.textContent = opt.label;
         const select = document.createElement('select');
         select.id = id;
         select.className = 'select';
-        select.replaceChildren(...opt.choices.map((ch) => {
+        select.replaceChildren(...opt.choices(app.t).map((ch) => {
           const o = document.createElement('option');
           o.value = ch.value;
-          o.textContent = ch.label;
           return o;
         }));
         group.append(label, select);
         el.onSheet.before(group);
-        optionInputs.set(opt.key, { opt, input: select });
+        optionInputs.set(opt.key, { opt, input: select, label });
       } else {
         const label = document.createElement('label');
         label.className = 'check' + (opt.tone ? ` check--${opt.tone}` : '');
@@ -170,10 +284,9 @@ export function startTool(def) {
         input.type = 'checkbox';
         input.id = id;
         const span = document.createElement('span');
-        span.textContent = opt.label;
         label.append(input, ' ', span);
         el.facitCheck.before(label);
-        optionInputs.set(opt.key, { opt, input });
+        optionInputs.set(opt.key, { opt, input, label: span });
       }
     }
 
@@ -181,12 +294,10 @@ export function startTool(def) {
       const cell = document.createElement('div');
       if (st.lead) cell.className = 'ledger__lead';
       const dt = document.createElement('dt');
-      dt.textContent = st.label;
       const dd = document.createElement('dd');
       dd.textContent = '0';
       cell.append(dt, dd);
-      st.cell = cell;
-      st.dd = dd;
+      statCells.set(st, { cell, dt, dd });
       return cell;
     }));
     el.ledger.hidden = !(def.stats || []).length;
@@ -196,29 +307,31 @@ export function startTool(def) {
       b.className = 'btn';
       b.type = 'button';
       b.id = action.id;
-      b.textContent = action.label;
       b.addEventListener('click', () => action.onClick(app));
       el.status.before(b);
+      actionButtons.set(action, b);
     }
   }
 
   function syncControls() {
+    const fields = app.sheet as unknown as Record<string, unknown>;
     for (const input of el.levels.querySelectorAll('input')) input.checked = input.value === app.sheet.level.key;
     for (const [key, { opt, input }] of optionInputs) {
-      if (opt.type === 'select') input.value = app.sheet[key];
-      else input.checked = !!app.sheet[key];
+      if (opt.type === 'select') input.value = String(fields[key]);
+      else (input as HTMLInputElement).checked = !!fields[key];
     }
     el.facit.checked = app.facit;
     el.code.value = app.code();
     el.solveBtn.setAttribute('aria-pressed', String(app.showSolution));
-    el.solveBtn.textContent = app.showSolution ? 'Skjul løsning' : 'Vis løsning';
+    el.solveBtn.textContent = app.t(app.showSolution ? 'core.hideSolution' : 'core.showSolution');
   }
 
   function showStats() {
-    for (const st of def.stats || []) {
+    if (!app.puzzle) return;
+    for (const [st, { cell, dd }] of statCells) {
       const n = st.value(app.puzzle, app.sheet);
-      st.dd.textContent = n;
-      if (st.hideZero) st.cell.hidden = n === 0;
+      dd.textContent = formatNumber(app.lang, n);
+      if (st.hideZero) cell.hidden = n === 0;
     }
   }
 
@@ -242,8 +355,11 @@ export function startTool(def) {
 
   // ---------------------------------------------------------------- drawing
 
-  function drawOpts(print) {
-    return { print, sheet: app.sheet, puzzle: app.puzzle, code: app.code(), pal: app.pal, showSolution: print ? app.facit : app.showSolution, app };
+  function drawOpts(print: boolean): DrawOpts<S, P> {
+    return {
+      print, sheet: app.sheet, puzzle: app.puzzle as P, code: app.code(), pal: app.pal!,
+      showSolution: print ? app.facit : app.showSolution, t: app.t, lang: app.lang, app
+    };
   }
 
   function draw() {
@@ -253,36 +369,38 @@ export function startTool(def) {
     const w = Math.max(1, Math.round(rect.width * dpr));
     const h = Math.round(w * A4_MM.h / A4_MM.w);
     if (el.canvas.width !== w || el.canvas.height !== h) { el.canvas.width = w; el.canvas.height = h; }
-    app.layout = def.draw(el.canvas.getContext('2d'), w, h, drawOpts(false));
+    app.layout = def.draw(el.canvas.getContext('2d')!, w, h, drawOpts(false));
   }
 
   // The printed sheet at 300 dpi: the worksheet, or the facit when asked for.
-  function printCanvas(target = document.createElement('canvas')) {
+  function printCanvas(target = document.createElement('canvas')): HTMLCanvasElement {
     target.width = PRINT_PX.w;
     target.height = PRINT_PX.h;
-    def.draw(target.getContext('2d'), PRINT_PX.w, PRINT_PX.h, drawOpts(true));
+    def.draw(target.getContext('2d')!, PRINT_PX.w, PRINT_PX.h, drawOpts(true));
     return target;
   }
 
   // ---------------------------------------------------------------- export
 
-  const fileName = (ext) => `${def.code.label(app.sheet, app.facit ? '-facit' : '')}.${ext}`;
+  // File names are ids, the same in every language: maze-hard-8P7DS0-solution.pdf
+  const fileName = (ext: string) => `${def.code.label(app.sheet, app.facit ? '-solution' : '')}.${ext}`;
 
   function exportPdf() {
     if (!app.puzzle) return;
     const c = printCanvas();
     const jpeg = jpegDataUrlToBytes(c.toDataURL('image/jpeg', 0.92));
-    const title = `${def.name} ${app.sheet.level.name} ${app.code()}`;
-    download(new Blob(pdfFromJpeg(jpeg, c.width, c.height, A4_LANDSCAPE_PT, title), { type: 'application/pdf' }), fileName('pdf'));
-    app.say('PDF hentet. A4 liggende, klar til print.');
+    const title = `${app.t('tool.name')} ${app.t(`level.${app.sheet.level.key}`)} ${app.code()}`;
+    download(new Blob(pdfFromJpeg(jpeg, c.width, c.height, A4_LANDSCAPE_PT, title) as BlobPart[], { type: 'application/pdf' }), fileName('pdf'));
+    app.say(app.t('core.pdfDone'));
   }
 
   function exportPng() {
     if (!app.puzzle) return;
     printCanvas().toBlob(async (blob) => {
+      if (!blob) return;
       const png = pngWithDpi(new Uint8Array(await blob.arrayBuffer()), PRINT_DPI);
-      download(new Blob([png], { type: 'image/png' }), fileName('png'));
-      app.say('Billedet er hentet i 300 dpi.');
+      download(new Blob([png as BlobPart], { type: 'image/png' }), fileName('png'));
+      app.say(app.t('core.pngDone'));
     }, 'image/png');
   }
 
@@ -290,12 +408,12 @@ export function startTool(def) {
 
   function wire() {
     el.levels.addEventListener('change', (e) => {
-      app.sheet = { ...app.sheet, level: levelByKey(e.target.value) };
+      app.sheet = { ...app.sheet, level: levelByKey((e.target as HTMLInputElement).value) };
       newSheet();
     });
     for (const [key, { opt, input }] of optionInputs) {
       input.addEventListener('change', () => {
-        app.sheet = { ...app.sheet, [key]: opt.type === 'select' ? input.value : input.checked };
+        app.sheet = { ...app.sheet, [key]: opt.type === 'select' ? input.value : (input as HTMLInputElement).checked };
         writeHash();
         syncControls();
         showStats();
@@ -308,14 +426,15 @@ export function startTool(def) {
       e.preventDefault();
       if (!useCode(el.code.value)) {
         el.code.setAttribute('aria-invalid', 'true');
-        app.say('Den kode kender jeg ikke. Den har seks tegn og står nederst på arket.');
+        app.say(app.t('core.codeUnknown'));
         return;
       }
       el.code.removeAttribute('aria-invalid');
       build();
-      app.say(`Ark ${app.code()} er hentet.`);
+      app.say(app.t('core.codeLoaded', { code: app.code() }));
     });
     el.code.addEventListener('input', () => el.code.removeAttribute('aria-invalid'));
+    el.lang.addEventListener('change', () => changeLang(el.lang.value));
 
     el.newBtn.addEventListener('click', newSheet);
     el.solveBtn.addEventListener('click', () => {
@@ -336,12 +455,27 @@ export function startTool(def) {
     new ResizeObserver(() => draw()).observe(el.frame);
     window.addEventListener('hashchange', () => {
       if (location.hash.slice(1) === hashText()) return;
+      const { lang } = parseHash(location.hash);
+      if (lang && lang !== app.lang && langs.includes(lang)) changeLang(lang);
       if (readHash()) build(); else syncControls();
     });
   }
 
+  // The same sheet in another language: same code, same maze, new words.
+  function changeLang(lang: string) {
+    setLang(lang);
+    syncControls();
+    if (app.puzzle) {
+      writeHash();
+      if (def.onLang) def.onLang(app); else app.intro();
+      draw();
+    }
+  }
+
   async function start() {
+    setLang(pickLang({ search: location.search, hash: location.hash, languages: navigator.languages || [navigator.language], supported: langs }));
     buildControls();
+    setLang(app.lang);
     const fromLink = readHash();
     app.pal = palette();
     wire();

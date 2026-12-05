@@ -42,7 +42,7 @@ test('codes that name no sheet are refused', () => {
   assert.equal(CODE.decode('ABCDEFG'), null);
   assert.equal(CODE.decode('!!!!!!'), null);
   assert.equal(CODE.decode('ZZZZZZ'), null, 'level 3 and theme 3 do not exist');
-  assert.equal(CODE.decode(null), null);
+  assert.equal(CODE.decode(null as unknown as string), null);
 });
 
 test('the label names tool, level and code', () => {

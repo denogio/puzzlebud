@@ -24,3 +24,11 @@ test('no code in the link', () => {
   assert.deepEqual(parseHash(undefined), { code: '', facit: false });
   assert.deepEqual(parseHash('#facit=1'), { code: '', facit: true });
 });
+
+test('the language rides along, lower case, after the code', () => {
+  assert.equal(hashFor({ code: '8P7DS0', facit: false, lang: 'da' }), 'ark=8P7DS0&lang=da');
+  assert.equal(hashFor({ code: '8P7DS0', facit: true, lang: 'en' }), 'ark=8P7DS0&facit=1&lang=en');
+  assert.deepEqual(parseHash('#ark=8P7DS0&facit=1&lang=en'), { code: '8P7DS0', facit: true, lang: 'en' });
+  assert.deepEqual(parseHash('#lang=DA&ark=8P7DS0'), { code: '8P7DS0', facit: false, lang: 'da' });
+  assert.deepEqual(parseHash('#ark=8P7DS0&lang='), { code: '8P7DS0', facit: false }, 'an empty language is none');
+});

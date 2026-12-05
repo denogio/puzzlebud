@@ -9,13 +9,13 @@ const CRC = new Uint32Array(256).map((_, n) => {
   return c;
 });
 
-function crc32(bytes) {
+function crc32(bytes: Uint8Array): number {
   let c = 0xffffffff;
-  for (const b of bytes) c = CRC[(c ^ b) & 0xff] ^ (c >>> 8);
+  for (const b of bytes) c = CRC[(c ^ b) & 0xff]! ^ (c >>> 8);
   return (c ^ 0xffffffff) >>> 0;
 }
 
-export function pngWithDpi(png, dpi) {
+export function pngWithDpi(png: Uint8Array, dpi: number): Uint8Array {
   const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
   const ppm = Math.round(dpi / 0.0254);
   const chunk = new Uint8Array(21);
