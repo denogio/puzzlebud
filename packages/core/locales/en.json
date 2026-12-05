@@ -4,6 +4,7 @@
     "label": "Language"
   },
   "core": {
+    "nav": "Puzzles from PuzzleBud",
     "home": "{name}, home page",
     "print": "Print the sheet",
     "pdf": "Download PDF",

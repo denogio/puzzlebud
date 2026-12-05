@@ -9,7 +9,7 @@ import { dirname, join, relative, resolve, extname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stripTypeScriptTypes } from 'node:module';
 import { FALLBACK_LANG, mergeMessages, messageKeys, translator } from '../packages/core/src/i18n.ts';
-import type { Locales, Messages } from '../packages/core/src/i18n.ts';
+import type { Locales, Messages, Translate } from '../packages/core/src/i18n.ts';
 
 export const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const CORE = join(root, 'packages', 'core');
@@ -33,7 +33,17 @@ export interface ToolInfo {
    */
   redirectFrom?: Redirect[];
   page?: { icon?: string };
+  /**
+   * The links to the other tools at the top of every page. Optional: a tool
+   * without it is listed, sorted by id. `order` puts it earlier (lower) or
+   * later; `hidden: true` leaves it out (it still shows the list itself).
+   * Default: { "order": 100, "hidden": false }, and hidden for "status": "example".
+   */
+  nav?: { order?: number; hidden?: boolean };
 }
+
+/** One link at the top of the page: a tool, where it lives, its name in every language. */
+export interface NavItem { id: string; path: string; order: number; names: Record<string, string> }
 
 export interface Redirect { path: string; lang?: string }
 
@@ -66,6 +76,8 @@ export async function readTool(dir: string): Promise<ToolInfo> {
   if (!/^[a-z][a-z0-9-]*$/.test(tool.id)) throw new Error(`${where}: the id is a lowercase English word or words with dashes`);
   if (tool.id !== basename(dir)) throw new Error(`${where}: the id "${tool.id}" must be the folder's name`);
   tool.entry ||= 'src/app.ts';
+  tool.path ||= `/${tool.id}/`;
+  if (!/^\/([a-z0-9-]+\/)+$/.test(tool.path)) throw new Error(`${where}: "path" is like "/${tool.id}/"`);
   return tool;
 }
 
@@ -103,6 +115,52 @@ export async function loadLocales(dir: string): Promise<Locales> {
   }
   if (!langs.includes(FALLBACK_LANG)) throw new Error(`the shared texts need ${FALLBACK_LANG}.json`);
   return out;
+}
+
+/**
+ * The tools the top of every page links to: every tools/*\/tool.json in
+ * `toolsDir`, its deployed path and its name (tool.name) in each language,
+ * read from its own locale files. Nothing here is written by hand: a new
+ * tool folder is listed by the next build.
+ */
+export async function navItems(toolsDir: string): Promise<NavItem[]> {
+  const items: NavItem[] = [];
+  for (const dir of await findTools(toolsDir)) {
+    const tool = await readTool(dir);
+    if (tool.nav?.hidden ?? tool.status === 'example') continue;
+    const locales = await loadLocales(dir);
+    const names = Object.fromEntries(Object.entries(locales).map(([lang, m]) => [lang, translator(lang, m)('tool.name')]));
+    items.push({ id: tool.id, path: tool.path, order: tool.nav?.order ?? 100, names });
+  }
+  return items.sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+}
+
+/** A link from one deployed path to another, relative: /maze/ -> /word-search/ is ../word-search/. */
+export function relativeHref(from: string, to: string): string {
+  if (from === to) return './';
+  return '../'.repeat(from.split('/').filter(Boolean).length) + to.replace(/^\//, '');
+}
+
+/**
+ * The nav at the top: the tools as a list of links, the current one marked
+ * aria-current="page". Its texts are in `t`'s language; data-i18n lets the
+ * page switch them with the language, and data-nav-href is the plain link
+ * the page adds ?lang= to. Empty when there is nothing else to link to.
+ */
+export function navHtml(items: NavItem[], current: ToolInfo, t: Translate, lang: string): string {
+  if (!items.some((i) => i.id !== current.id)) return '';
+  const links = items.map((i) => {
+    const href = relativeHref(current.path, i.path);
+    const attrs: Record<string, string> = { class: 'suite__link', href, 'data-nav-href': href, ['data-i18n']: `nav.${i.id}` };
+    if (i.id === current.id) attrs['aria-current'] = 'page';
+    return `\n        <li><a${Object.entries(attrs).map(([k, v]) => ` ${k}="${esc(v)}"`).join('')}>${esc(i.names[lang] ?? i.names[FALLBACK_LANG] ?? i.id)}</a></li>`;
+  }).join('');
+  return `<nav class="suite" aria-label="${esc(t('core.nav'))}" data-i18n-aria-label="core.nav">
+    <div class="suite__inner container">
+      <ul class="suite__list">${links}
+      </ul>
+    </div>
+  </nav>`;
 }
 
 /** A module's source as JavaScript: TypeScript with its types stripped by Node. */
@@ -190,6 +248,10 @@ export function scriptJson(value: unknown): string {
 export async function renderPage(dir: string, mode: 'dev' | 'build' = 'build'): Promise<{ tool: ToolInfo; html: string; locales: Locales }> {
   const tool = await readTool(dir);
   const locales = await loadLocales(dir);
+  // The other tools' names ride along as nav.<id>, so the language picker
+  // switches them like every other text.
+  const nav = await navItems(dirname(dir));
+  for (const lang of Object.keys(locales)) locales[lang]!.nav = Object.fromEntries(nav.map((i) => [i.id, i.names[lang] ?? i.names[FALLBACK_LANG] ?? i.id]));
   const langs = Object.keys(locales);
   const T = Object.fromEntries(langs.map((l) => [l, translator(l, locales[l]!)]));
   const t = T[FALLBACK_LANG]!;
@@ -212,6 +274,7 @@ export async function renderPage(dir: string, mode: 'dev' | 'build' = 'build'): 
 
   const raw: Record<string, string> = {
     styles, script,
+    nav: navHtml(nav, tool, t, FALLBACK_LANG),
     locales: scriptJson(locales),
     languages: langs.map((l) => `<option value="${esc(l)}" lang="${esc(l)}">${esc(T[l]!('language.name'))}</option>`).join(''),
     noscript: langs.map((l) => `<span lang="${esc(l)}">${esc(T[l]!('core.noscript', { name: T[l]!('tool.name') }))}</span>`).join(' ')
