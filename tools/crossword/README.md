@@ -8,15 +8,17 @@ Krydsord til print i fem sværhedsgrader, fra Let til Ekspert (`easy`, `medium`,
 
 Niveauerne har kun navne, ingen alder.
 
-| Niveau | Ledetråde | Ord | Ordlængde | Gitter (maks) | Krydsninger (gns.) | Givne bogstaver | Løsningsarbejde (min / gns. / maks) | Felt på A4 (min) |
-|---|---|---|---|---|---|---|---|---|
-| Let | billeder | 4 | 3–4 | 7 × 7 | 3 | alle første bogstaver | 6,7 / 7,2 / 8,1 | 18,0 mm |
-| Mellem | billeder | 6 | 3–5 | 10 × 9 | 5 | ca. hvert tredje første bogstav | 12,8 / 14,1 / 15,5 | 14,3 mm |
-| Svær | tekst, enkle | 7 | 3–6 | 11 × 10 | 6 | ingen | 23,5 / 24,9 / 26,4 | 13,0 mm |
-| Meget svær | tekst, enkle og lidt sværere | 9 | 3–8 | 13 × 12 | 8 | ingen | 33,8 / 37,5 / 41,5 | 11,0 mm |
-| Ekspert | tekst, sværere og små gåder | 11 | 4–10 | 14 × 13 | 10,2 | ingen | 65,4 / 70,0 / 74,1 | 10,2 mm |
+| Niveau | Ledetråde | Ord | Ordlængde | Ord i puljen (da / en) | Gitter: grænse (største målt) | Krydsninger (gns.) | Givne bogstaver | Løsningsarbejde (min / gns. / maks) | Felt på A4 (min) |
+|---|---|---|---|---|---|---|---|---|---|
+| Let | billeder | 4 | 3–4 | 29 / 30 | 8 × 7 (7 × 7) | 3 | alle første bogstaver | 6,4 / 7,2 / 8,1 | 18,0 mm |
+| Mellem | billeder | 6 | 3–5 | 34 / 38 | 10 × 9 (10 × 9) | 5 | ca. hvert tredje første bogstav, mindst ét | 12,7 / 14,0 / 15,7 | 14,3 mm |
+| Svær | tekst, enkle | 7 | 3–6 | 47 / 48 | 11 × 10 (11 × 10) | 6 | ingen | 23,7 / 24,9 / 26,3 | 13,0 mm |
+| Meget svær | tekst, enkle og lidt sværere | 9 | 3–8 | 81 / 80 | 13 × 12 (13 × 12) | 8 | ingen | 35,5 / 39,8 / 46,0 | 11,0 mm |
+| Ekspert | tekst, sværere og små gåder | 11 | 4–10 | 55 / 63 | 14 × 13 (14 × 13) | 10,1 | ingen | 67,0 / 71,3 / 78,7 | 10,2 mm |
 
-Målt over 60 ark pr. niveau (2 sprog × 30 frø). Intet ark på et niveau er lettere end det sværeste på niveauet under; `test/engine.test.ts` tjekker det på faste frø. Felterne er aldrig under 8 mm (`test/sheet.test.ts`), og de er højst 18 mm.
+Målt over 120 ark pr. niveau (2 sprog × 60 frø). Intet ark på et niveau er lettere end det sværeste på niveauet under; `test/engine.test.ts` tjekker det på faste frø. Felterne er aldrig under 8 mm (`test/sheet.test.ts`), og de er højst 18 mm. Ledetrådsteksten er 4,0 mm på alle målte ark.
+
+Så længe Let og Mellem viser tekstledetråde (se herunder), måles de også med tekstledetråde, og det er det tal, siden viser: Let 9,5 / 10,4 / 11,4 og Mellem 17,8 / 19,3 / 21,1. Det stiger stadig strengt op til Svær.
 
 **Billedniveauerne venter på tegninger.** Let og Mellem vises ikke på siden, før alle 40 tegninger i `art/README.md` findes. Et link til dem viser tekstledetråde. Siden starter derfor på Svær.
 
@@ -32,13 +34,22 @@ Opskrifterne står i `src/levels.ts`.
 - Ingen utilsigtede ord: alle rækker af bogstaver vandret og lodret er præcis ordene på listen (`verify()` tjekker det for hvert ark i testene).
 - Nummereret række for række; Vandret og Lodret hver for sig efter nummer.
 
+## Ord, der røber hinanden
+
+To ord kommer aldrig på samme ark, hvis det ene røber det andet:
+
+- **Ledetråden nævner det andet ord.** Et ord i ledetråden begynder med det andet ord eller en af dets former ("skyerne" nævner "sky"), eller har en form på fire bogstaver eller mere inde i sig ("tandpasta" nævner "tand"). Former, som ordet ikke selv begynder med, står i `"forms"` ("bøger" for "bog", "mice" for "mouse"). `giveaways()` i `src/words.ts` finder parrene og giver dem til motoren som `Entry.avoid`.
+- **Det ene ord står inde i det andet** ("sommer" i "sommerfugl", "rain" i "train"). Det tjekker `clash()` i `src/engine.ts` direkte på ordene.
+
+Motoren springer et ord over, der støder mod et ord på arket, og `verify()` fejler, hvis to sådanne ord alligevel står sammen. Ledetrådene er desuden skrevet, så ingen af dem nævner et andet ord på listen; `test/giveaway.test.ts` tjekker listerne og 80 ark pr. niveau og sprog.
+
 ## Ordlister
 
-`locales/da.json` og `locales/en.json` under `words.<id>` = `{ "word", "clue", "level" }`. Samme id'er i samme rækkefølge på begge sprog; `level` er ledetrådens sværhed (1 enkel, 2 lidt sværere, 3 en lille gåde). Ord og ledetråde er data, ikke `t()`-tekster. Rækkefølgen er en del af arket, så listerne ændres kun med vilje (se `docs/DECISIONS.md`, 9).
+`locales/da.json` og `locales/en.json` under `words.<id>` = `{ "word", "clue", "level" }` og eventuelt `"forms"`. Samme id'er i samme rækkefølge på begge sprog; `level` er ledetrådens sværhed (1 enkel, 2 lidt sværere, 3 en lille gåde). Ord og ledetråde er data, ikke `t()`-tekster. Rækkefølgen er en del af arket, så listerne ændres kun med vilje (se `docs/DECISIONS.md`, 11).
 
 ## Arket og farver
 
-`src/sheet.ts` tegner arket i core's A4-ramme. Skærmen tegner i designsystemets farver; print, PDF og PNG tegner med `mono: true` i ren sort og hvid (`docs/DECISIONS.md`, 8). Felterne er åbne firkanter, ingen sorte felter og ingen grå flader. Indhold og layout er det samme.
+`src/sheet.ts` tegner arket i core's A4-ramme. Skærmen tegner i designsystemets farver; print, PDF og PNG tegner med `mono: true` i ren sort og hvid (`docs/DECISIONS.md`, 10). Felterne er åbne firkanter, ingen sorte felter og ingen grå flader. Indhold og layout er det samme.
 
 ## Filer
 

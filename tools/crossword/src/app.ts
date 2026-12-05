@@ -2,17 +2,17 @@
 // print and export come from packages/core; this file says what a crossword
 // sheet is. The screen draws in the design's colours; print, PDF and PNG draw
 // the same sheet with mono: true, in black and white only (docs/DECISIONS.md,
-// 8). Every word it shows comes from t() or from the word lists in the
+// 10). Every word it shows comes from t() or from the word lists in the
 // locale files.
 
 import { startTool, readLocales } from '../../../packages/core/src/app.ts';
 import { pickLang } from '../../../packages/core/src/i18n.ts';
 import { hashFor } from '../../../packages/core/src/url.ts';
-import { generate } from './engine.ts';
+import { generate, textWork } from './engine.ts';
 import { CODE, THEMES, WORD_LANGS } from './code.ts';
 import { drawSheet } from './sheet.ts';
 import { entriesOf, clueOf } from './words.ts';
-import { offeredLevels } from './pictures.ts';
+import { offeredLevels, allDrawn } from './pictures.ts';
 import type { App, DrawOpts } from '../../../packages/core/src/app.ts';
 import type { Ctx } from '../../../packages/core/src/sheet.ts';
 import type { Crossword } from './engine.ts';
@@ -63,7 +63,9 @@ startTool<CrosswordSheet, Crossword>({
   generate: makeSheet,
   draw,
   stats: [
-    { label: 'stat.work', lead: true, value: (cw) => cw.stats.work },
+    // A picture level shows text clues until its drawings are there, and
+    // then its work is measured with text clues too.
+    { label: 'stat.work', lead: true, value: (cw) => (allDrawn() ? cw.stats.work : textWork(cw)) },
     { label: 'stat.words', value: (cw) => cw.words.length },
     { label: 'stat.crossings', value: (cw) => cw.stats.crossings },
     { label: 'stat.unaided', value: (cw) => cw.stats.unaided }

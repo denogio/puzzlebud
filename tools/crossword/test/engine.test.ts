@@ -2,7 +2,7 @@
 // makes the same sheet, and the levels grow strictly harder.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { generate, verify, solveWork, runs, poolFor } from '../src/engine.ts';
+import { generate, verify, solveWork, runs, poolFor, textWork } from '../src/engine.ts';
 import { LEVELS } from '../src/levels.ts';
 import { LANGS, SEEDS, entriesFor } from './helpers.ts';
 import type { Placed } from '../src/engine.ts';
@@ -66,8 +66,8 @@ test('best of N: the kept sheet has the most work of the candidates', () => {
 
 test('solving work: a known letter helps, a harder clue costs more', () => {
   const words: Placed[] = [
-    { id: 'a', word: 'CAT', row: 0, col: 0, dir: 'across', number: 1, clue: 1 },
-    { id: 'b', word: 'CUP', row: 0, col: 0, dir: 'down', number: 1, clue: 1 }
+    { id: 'a', word: 'CAT', row: 0, col: 0, dir: 'across', number: 1, clue: 1, level: 1 },
+    { id: 'b', word: 'CUP', row: 0, col: 0, dir: 'down', number: 1, clue: 1, level: 1 }
   ];
   const plain = solveWork(3, words, []);
   const helped = solveWork(3, words, [0]);
@@ -95,4 +95,24 @@ test('the picture levels only use words with a drawing, the text levels the righ
       assert.ok(e.word.length >= level.minLen && e.word.length <= level.maxLen);
     }
   }
+});
+
+test('a level that gives some letters gives at least one, on every sheet', () => {
+  for (const level of LEVELS.filter((l) => l.given > 0)) for (const { lang, entries } of LANGS) {
+    for (let seed = 1; seed <= 200; seed++) {
+      const cw = generate(level, seed * 7919, entries);
+      assert.ok(cw.given.length >= 1, `${level.key} ${lang} ${seed}`);
+    }
+  }
+});
+
+test('a picture level shown with text clues is measured with text clues', () => {
+  for (const level of LEVELS.filter((l) => l.clues === 'picture')) for (const { lang, entries } of LANGS) for (const seed of SEEDS) {
+    const cw = generate(level, seed, entries);
+    const asText = textWork(cw);
+    assert.ok(asText > cw.stats.work, `${level.key} ${lang} ${seed}`);
+    assert.equal(asText, solveWork(cw.cols, cw.words.map((p) => ({ ...p, clue: 1 })), cw.given).work, 'every picture word has a plain level-1 clue');
+  }
+  const hard = generate(LEVELS[2]!, SEEDS[0]!, LANGS[0]!.entries);
+  assert.equal(textWork(hard), hard.stats.work);
 });

@@ -86,4 +86,6 @@ Tegnefunktionen tager en mode-parameter, `{ mono: true }`. Skærmen tegner i far
 
 Billedledetrådene (Let og Mellem) er SVG-tegninger, der tegnes som vektorer på canvas efter reglerne i `tools/crossword/art/README.md`. Indtil alle tegninger findes, viser siden ikke de to niveauer, og et link til dem viser tekstledetråde. Et ark viser aldrig en pladsholder.
 
-**Hvorfor:** samme princip som ordsøgningen: ordene er opgaven. Ingen pladsholdere, fordi et halvt tegnet ark ikke kan printes og gives til et barn.
+To ord, der røber hinanden, kommer aldrig på samme ark: hvis det ene står inde i det andet ("sommer" i "sommerfugl"), eller hvis det enes ledetråd nævner det andet eller dets stamme ("skyerne" nævner "sky"). Motoren håndhæver det ud fra ordlisterne, og ledetrådene er skrevet, så ingen af dem nævner et andet ord på listen.
+
+**Hvorfor:** samme princip som ordsøgningen: ordene er opgaven. Ingen pladsholdere, fordi et halvt tegnet ark ikke kan printes og gives til et barn. Et ark, hvor en ledetråd røber et andet svar, er lettere, end niveauet lover.

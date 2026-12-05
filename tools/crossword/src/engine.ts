@@ -18,6 +18,9 @@
 // - where two words cross they share the letter
 // - the numbers go row by row, left to right, one per cell where a word starts
 // - the facit is the filled grid
+// - no two words on a sheet give each other away: neither stands inside the
+//   other ("SOMMER" in "SOMMERFUGL"), and neither is on the other's avoid
+//   list (its clue names the other, words.ts)
 
 import { createRng } from '../../../packages/core/src/rng.ts';
 import type { Rng } from '../../../packages/core/src/rng.ts';
@@ -35,6 +38,13 @@ export interface Entry {
   level: number;
   /** a drawing exists, or is planned, for this word (pictures.ts) */
   picture: boolean;
+  /** ids of words that may not share a sheet with this one (words.ts) */
+  avoid?: readonly string[];
+}
+
+/** Two words that may not share a sheet: one inside the other, or on its avoid list. */
+export function clash(a: Entry, b: Entry): boolean {
+  return a.word.includes(b.word) || b.word.includes(a.word) || !!a.avoid?.includes(b.id) || !!b.avoid?.includes(a.id);
 }
 
 /** A word in the grid: from its first letter at (row, col). */
@@ -48,6 +58,8 @@ export interface Placed {
   number: number;
   /** how hard its clue is, as the measure counts it: 0 for a picture */
   clue: number;
+  /** how hard its text clue is (Entry.level), also on a picture level */
+  level: number;
 }
 
 export interface SolveStats {
@@ -131,6 +143,15 @@ export function solveWork(cols: number, words: readonly Placed[], given: readonl
     left.delete(best);
   }
   return { work: Math.round(work * 10) / 10, unaided, unknown };
+}
+
+/**
+ * The sheet's work when it is shown with text clues: a picture level whose
+ * drawings are not all there yet shows the words' text clues instead.
+ */
+export function textWork(cw: Crossword): number {
+  if (cw.clues === 'text') return cw.stats.work;
+  return solveWork(cw.cols, cw.words.map((p) => ({ ...p, clue: p.level })), cw.given).work;
 }
 
 // ---------------------------------------------------------------- building a grid
@@ -231,6 +252,7 @@ function attempt(level: Level, rng: Rng, pool: readonly Entry[]): Crossword | nu
 
   for (const e of order) {
     if (laid.length === level.words) break;
+    if (laid.some((p) => clash(p.e, e))) continue;
     const found = spots(b, e.word, level);
     if (!found.length) continue;
     const s = rng.pick(found);
@@ -251,13 +273,16 @@ function attempt(level: Level, rng: Rng, pool: readonly Entry[]): Crossword | nu
   const words: Placed[] = moved.map(({ e, row, col, dir }) => ({
     id: e.id, word: e.word, row, col, dir,
     number: starts.indexOf(row * cols + col) + 1,
-    clue: level.clues === 'picture' ? 0 : e.level
+    clue: level.clues === 'picture' ? 0 : e.level,
+    level: e.level
   }));
   words.sort((a, z) => (a.dir === z.dir ? a.number - z.number : a.dir === 'across' ? -1 : 1));
 
   // The given letters: the first letter of a share of the words.
   const given = new Set<number>();
   for (const p of words) if (level.given >= 1 || rng.chance(level.given)) given.add(p.row * cols + p.col);
+  // A level that gives some letters gives at least one.
+  if (level.given > 0 && !given.size) { const p = rng.pick(words); given.add(p.row * cols + p.col); }
   const givenList = [...given].sort((a, z) => a - z);
 
   const measured = solveWork(cols, words, givenList);
@@ -330,6 +355,10 @@ export function verify(cw: Crossword, level: Level, entries: readonly Entry[]): 
     const e = pool.get(p.id);
     if (!e || e.word !== p.word) problems.push(`${p.word} is not on the level's list`);
     if (ids.has(p.id)) problems.push(`${p.word} twice`);
+    for (const q of cw.words) {
+      const a = pool.get(p.id), b = pool.get(q.id);
+      if (p !== q && p.id < q.id && a && b && clash(a, b)) problems.push(`${p.word} and ${q.word} give each other away`);
+    }
     ids.add(p.id);
     if (cellsOf(p, cw.cols).map((k) => cw.cells[k]).join('') !== p.word) problems.push(`${p.word} is not where it says`);
   }
@@ -356,5 +385,6 @@ export function verify(cw: Crossword, level: Level, entries: readonly Entry[]): 
   for (const k of cw.given) if (!cw.cells[k]) problems.push(`given cell ${k} is empty`);
   if (level.given >= 1 && cw.given.length !== starts.length) problems.push('every first letter should be given');
   if (level.given === 0 && cw.given.length) problems.push('no letter should be given');
+  if (level.given > 0 && !cw.given.length) problems.push('at least one letter should be given');
   return problems;
 }

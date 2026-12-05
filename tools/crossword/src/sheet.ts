@@ -6,7 +6,7 @@
 //
 // Colour: the screen uses the design tokens. Print, PDF and PNG draw with
 // mono: true, and then every colour becomes black or white
-// (docs/DECISIONS.md, 8). Nothing on the sheet is told apart by colour
+// (docs/DECISIONS.md, 10). Nothing on the sheet is told apart by colour
 // alone; the only place the screen uses colour for meaning is the facit's
 // letters, and in mono they are simply black: every letter on a facit is an
 // answer.

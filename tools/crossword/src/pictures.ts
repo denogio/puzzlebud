@@ -14,7 +14,7 @@ import type { Level } from './levels.ts';
 export const PICTURED: readonly string[] = [
   'cat', 'dog', 'fish', 'sun', 'moon', 'house', 'car', 'bus', 'boat', 'ball',
   'tree', 'cup', 'hat', 'sock', 'key', 'bed', 'apple', 'duck', 'pig', 'owl',
-  'shoe', 'book', 'chair', 'lamp', 'bird', 'mouse', 'frog', 'snail', 'cake', 'pear',
+  'star', 'book', 'chair', 'lamp', 'bird', 'mouse', 'frog', 'snail', 'cake', 'pear',
   'banana', 'spoon', 'cloud', 'flower', 'leaf', 'heart', 'bell', 'drum', 'kite', 'crab'
 ];
 

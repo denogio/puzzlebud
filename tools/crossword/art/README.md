@@ -28,7 +28,7 @@ Id'et er filnavnet: `art/<id>.svg`. Tegn tingen, ikke ordet; den skal være den 
 | duck | and | duck |
 | pig | gris | pig |
 | owl | ugle | owl |
-| shoe | sko | shoe |
+| star | stjerne | star |
 | book | bog | book |
 | chair | stol | chair |
 | lamp | lampe | lamp |
@@ -48,6 +48,14 @@ Id'et er filnavnet: `art/<id>.svg`. Tegn tingen, ikke ordet; den skal være den 
 | drum | tromme | drum |
 | kite | drage | kite |
 | crab | krabbe | crab |
+
+Nogle ting har et nært navn, som barnet kunne skrive i stedet. Tegn dem, så kun ét ord passer, og som ledetråden beskriver dem:
+
+- **hat**: en høj tryllehat (ikke en hue eller kasket).
+- **cup / kop**: en kop med hank på en lille underkop (ikke et krus).
+- **boat / båd**: en lille robåd med årer (ikke et skib).
+- **sock / sok**: en kort sok (ikke en lang strømpe).
+- **star / stjerne**: en stjerne med fem spidser.
 
 ## Stilregler
 

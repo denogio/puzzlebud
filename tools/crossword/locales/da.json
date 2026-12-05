@@ -80,7 +80,7 @@
     },
     "fish": {
       "word": "fisk",
-      "clue": "Den svømmer i vandet og har finner.",
+      "clue": "Den svømmer rundt og har gæller og finner.",
       "level": "1"
     },
     "sun": {
@@ -90,12 +90,12 @@
     },
     "moon": {
       "word": "måne",
-      "clue": "Den lyser på himlen om natten.",
+      "clue": "Den lyser i mørket og er tit rund, men ikke altid.",
       "level": "1"
     },
     "house": {
       "word": "hus",
-      "clue": "Her bor man. Det har tag, døre og vinduer.",
+      "clue": "Her bor en familie. Det har tag og skorsten.",
       "level": "1"
     },
     "car": {
@@ -105,12 +105,12 @@
     },
     "bus": {
       "word": "bus",
-      "clue": "En stor bil, som mange kan køre med.",
+      "clue": "Den kører en fast rute og holder ved stoppestedet.",
       "level": "1"
     },
     "boat": {
       "word": "båd",
-      "clue": "Den sejler på vandet.",
+      "clue": "Man ror den med årer på søen.",
       "level": "1"
     },
     "ball": {
@@ -120,32 +120,32 @@
     },
     "tree": {
       "word": "træ",
-      "clue": "Det er højt og har grene og blade.",
+      "clue": "Det er højt og har grene og en tyk stamme.",
       "level": "1"
     },
     "cup": {
       "word": "kop",
-      "clue": "Man drikker te eller kakao af den.",
+      "clue": "Den har en hank og står på en lille tallerken.",
       "level": "1"
     },
     "hat": {
       "word": "hat",
-      "clue": "Man har den på hovedet.",
+      "clue": "En tryllekunstner hiver en kanin op af den.",
       "level": "1"
     },
     "sock": {
       "word": "sok",
-      "clue": "Man har den på foden inde i skoen.",
+      "clue": "En kort strømpe, der tit forsvinder i vasketøjet.",
       "level": "1"
     },
     "key": {
       "word": "nøgle",
-      "clue": "Man låser døren op med den.",
+      "clue": "Man stikker den i en lås og drejer rundt.",
       "level": "1"
     },
     "bed": {
       "word": "seng",
-      "clue": "Man sover i den om natten.",
+      "clue": "Man kryber under dynen i den og sover.",
       "level": "1"
     },
     "apple": {
@@ -155,48 +155,51 @@
     },
     "duck": {
       "word": "and",
-      "clue": "En fugl, der svømmer og siger rap.",
-      "level": "1"
+      "clue": "Den svømmer i dammen og siger rap.",
+      "level": "1",
+      "forms": "ænder"
     },
     "pig": {
       "word": "gris",
-      "clue": "Et dyr på bondegården, der siger øf.",
+      "clue": "Et lyserødt dyr med krøllet hale, der siger øf.",
       "level": "1"
     },
     "owl": {
       "word": "ugle",
-      "clue": "En fugl med store øjne, der er vågen om natten.",
+      "clue": "Den har store øjne, siger uhu og jager i mørket.",
       "level": "1"
     },
-    "shoe": {
-      "word": "sko",
-      "clue": "Man har den på foden, når man går ud.",
+    "star": {
+      "word": "stjerne",
+      "clue": "Den har fem spidser og blinker på den mørke himmel.",
       "level": "1"
     },
     "book": {
       "word": "bog",
       "clue": "Den har sider, som man kan læse i.",
-      "level": "1"
+      "level": "1",
+      "forms": "bøger"
     },
     "chair": {
       "word": "stol",
-      "clue": "Man sidder på den ved bordet.",
+      "clue": "Den har fire ben og et ryglæn, og man sidder på den.",
       "level": "1"
     },
     "lamp": {
       "word": "lampe",
-      "clue": "Den giver lys, når man tænder den.",
+      "clue": "Den giver lys, når man trykker på knappen.",
       "level": "1"
     },
     "bird": {
       "word": "fugl",
-      "clue": "Den har vinger og fjer og kan flyve.",
+      "clue": "Den har vinger, fjer og et næb.",
       "level": "1"
     },
     "mouse": {
       "word": "mus",
-      "clue": "Et lille dyr med lang hale, som kan lide ost.",
-      "level": "1"
+      "clue": "Et lille gråt dyr med lang hale, der piber.",
+      "level": "1",
+      "forms": ""
     },
     "frog": {
       "word": "frø",
@@ -205,12 +208,12 @@
     },
     "snail": {
       "word": "snegl",
-      "clue": "Den kryber langsomt og har sit hus på ryggen.",
+      "clue": "Den kryber langsomt og har et snoet skjold på ryggen.",
       "level": "1"
     },
     "cake": {
       "word": "kage",
-      "clue": "Den er sød, og man spiser den til fødselsdag.",
+      "clue": "Den er sød, bages i ovnen og skæres i stykker.",
       "level": "1"
     },
     "pear": {
@@ -225,7 +228,7 @@
     },
     "spoon": {
       "word": "ske",
-      "clue": "Man spiser suppe med den.",
+      "clue": "Man spiser grød med den.",
       "level": "1"
     },
     "cloud": {
@@ -235,13 +238,14 @@
     },
     "flower": {
       "word": "blomst",
-      "clue": "Den vokser i haven og dufter godt.",
+      "clue": "Den er farvestrålende og dufter godt.",
       "level": "1"
     },
     "leaf": {
       "word": "blad",
-      "clue": "Det sidder på træet og er grønt om sommeren.",
-      "level": "1"
+      "clue": "Det sidder på en gren og bliver gult om efteråret.",
+      "level": "1",
+      "forms": ""
     },
     "heart": {
       "word": "hjerte",
@@ -260,7 +264,7 @@
     },
     "kite": {
       "word": "drage",
-      "clue": "Den flyver højt i vinden i en lang snor.",
+      "clue": "Den svæver højt i vinden i en lang snor.",
       "level": "1"
     },
     "crab": {
@@ -280,23 +284,24 @@
     },
     "water": {
       "word": "vand",
-      "clue": "Man drikker det, når man er tørstig.",
+      "clue": "Det løber ud af hanen, og man kan drikke det.",
       "level": "1"
     },
     "rain": {
       "word": "regn",
-      "clue": "Den falder fra skyerne og gør dig våd.",
+      "clue": "Dråber, der falder fra himlen og gør dig våd.",
       "level": "1"
     },
     "snow": {
       "word": "sne",
-      "clue": "Den er hvid og kold og falder om vinteren.",
+      "clue": "Hvide, kolde fnug, der falder fra himlen.",
       "level": "1"
     },
     "hand": {
       "word": "hånd",
       "clue": "Den sidder for enden af armen og har fem fingre.",
-      "level": "1"
+      "level": "1",
+      "forms": "hænder"
     },
     "nose": {
       "word": "næse",
@@ -310,17 +315,17 @@
     },
     "cheese": {
       "word": "ost",
-      "clue": "Man kommer den på brødet. Mus kan godt lide den.",
+      "clue": "Den er gul, har tit huller og skæres i skiver.",
       "level": "2"
     },
     "soup": {
       "word": "suppe",
-      "clue": "Varm mad, som man spiser med ske.",
+      "clue": "Varm, tynd mad, man spiser fra en dyb tallerken.",
       "level": "2"
     },
     "train": {
       "word": "tog",
-      "clue": "Det kører på skinner og har mange vogne.",
+      "clue": "Det kører på skinner og holder på stationer.",
       "level": "2"
     },
     "plane": {
@@ -330,12 +335,12 @@
     },
     "sea": {
       "word": "hav",
-      "clue": "Stort, salt vand med bølger.",
+      "clue": "Det er stort og salt og har bølger.",
       "level": "2"
     },
     "school": {
       "word": "skole",
-      "clue": "Her lærer børn at læse og regne.",
+      "clue": "Her går børn hver dag og har timer og frikvarter.",
       "level": "2"
     },
     "friend": {
@@ -371,16 +376,17 @@
     "tooth": {
       "word": "tand",
       "clue": "Den er hvid, og man børster den.",
-      "level": "2"
+      "level": "2",
+      "forms": "tænder"
     },
-    "jacket": {
-      "word": "jakke",
-      "clue": "Man tager den på, når det er koldt ude.",
+    "pocket": {
+      "word": "lomme",
+      "clue": "Den sidder på bukserne, og man kan putte ting i den.",
       "level": "2"
     },
     "winter": {
       "word": "vinter",
-      "clue": "Årstiden med sne og frost.",
+      "clue": "Den koldeste årstid, hvor søerne kan fryse til.",
       "level": "2"
     },
     "summer": {
@@ -390,7 +396,7 @@
     },
     "present": {
       "word": "gave",
-      "clue": "Den er pakket ind, og man får den til fødselsdag.",
+      "clue": "Den er pakket ind med sløjfe, og man river papiret af.",
       "level": "2"
     },
     "fork": {
@@ -400,7 +406,7 @@
     },
     "pillow": {
       "word": "pude",
-      "clue": "En blød ting, man lægger hovedet på i sengen.",
+      "clue": "Den er blød, og man lægger hovedet på den, når man sover.",
       "level": "2"
     },
     "horse": {
@@ -415,17 +421,17 @@
     },
     "garden": {
       "word": "have",
-      "clue": "Den ligger ved huset, og her gror blomster.",
+      "clue": "Der er græsplæne, bede og måske en hæk i den.",
       "level": "2"
     },
     "farm": {
       "word": "gård",
-      "clue": "Her bor køer, grise og høns.",
+      "clue": "Her bor en landmand med køer og høns.",
       "level": "2"
     },
     "umbrella": {
       "word": "paraply",
-      "clue": "Den holder dig tør, når du går ude.",
+      "clue": "Man slår den op over hovedet, så man ikke bliver våd.",
       "level": "3"
     },
     "birthday": {
@@ -445,7 +451,7 @@
     },
     "shadow": {
       "word": "skygge",
-      "clue": "Den følger efter dig, når solen skinner.",
+      "clue": "Den er mørk, har din form og følger efter dig.",
       "level": "3"
     },
     "mirror": {
@@ -455,7 +461,7 @@
     },
     "bridge": {
       "word": "bro",
-      "clue": "Man går over den, når der er vand under.",
+      "clue": "Den går hen over en å, så man kan komme over.",
       "level": "3"
     },
     "song": {
@@ -465,7 +471,7 @@
     },
     "soap": {
       "word": "sæbe",
-      "clue": "Den gør dine hænder rene og laver skum.",
+      "clue": "Den skummer, når man vasker sig.",
       "level": "3"
     },
     "towel": {
@@ -475,7 +481,7 @@
     },
     "blanket": {
       "word": "tæppe",
-      "clue": "Det holder dig varm, når du sover.",
+      "clue": "Man lægger det på græsset, når man holder picnic.",
       "level": "3"
     },
     "doctor": {
@@ -485,7 +491,7 @@
     },
     "teacher": {
       "word": "lærer",
-      "clue": "En voksen, der hjælper børn med at lære i skolen.",
+      "clue": "En voksen, der underviser børn i klassen.",
       "level": "3"
     },
     "fridge": {
@@ -500,12 +506,12 @@
     },
     "toothbrush": {
       "word": "tandbørste",
-      "clue": "Man bruger den morgen og aften med tandpasta.",
+      "clue": "Den har små hår, og man bruger den to gange om dagen.",
       "level": "3"
     },
     "calendar": {
       "word": "kalender",
-      "clue": "Den viser dagene, ugerne og månederne.",
+      "clue": "Den viser ugedagene, og man kan skrive aftaler i den.",
       "level": "3"
     },
     "breakfast": {
@@ -515,17 +521,117 @@
     },
     "holiday": {
       "word": "ferie",
-      "clue": "Fridage, hvor man ikke skal i skole.",
+      "clue": "Mange fridage efter hinanden, hvor man måske rejser væk.",
       "level": "3"
     },
     "library": {
       "word": "bibliotek",
-      "clue": "Her kan man låne bøger.",
+      "clue": "Her kan man låne historier og læse dem derhjemme.",
       "level": "3"
     },
     "mitten": {
       "word": "vante",
-      "clue": "Den holder hånden varm, og tommelfingeren har sin egen plads.",
+      "clue": "Den holder fingrene varme, og tommelfingeren har sin egen plads.",
+      "level": "3"
+    },
+    "scissors": {
+      "word": "saks",
+      "clue": "Man klipper papir med den.",
+      "level": "2"
+    },
+    "ladder": {
+      "word": "stige",
+      "clue": "Man klatrer op ad den, trin for trin.",
+      "level": "2"
+    },
+    "penguin": {
+      "word": "pingvin",
+      "clue": "Den er sort og hvid, bor ved Sydpolen og vralter.",
+      "level": "2"
+    },
+    "elephant": {
+      "word": "elefant",
+      "clue": "Et kæmpe gråt dyr med snabel.",
+      "level": "2"
+    },
+    "giraffe": {
+      "word": "giraf",
+      "clue": "Det dyr, der har den længste hals.",
+      "level": "2"
+    },
+    "tiger": {
+      "word": "tiger",
+      "clue": "Et stort, stribet rovdyr fra junglen.",
+      "level": "2"
+    },
+    "tent": {
+      "word": "telt",
+      "clue": "Man sover i det, når man er på camping.",
+      "level": "2"
+    },
+    "carrot": {
+      "word": "gulerod",
+      "clue": "En orange grøntsag, som kaniner elsker.",
+      "level": "2"
+    },
+    "strawberry": {
+      "word": "jordbær",
+      "clue": "Et sødt, rødt bær med små prikker udenpå.",
+      "level": "2"
+    },
+    "swing": {
+      "word": "gynge",
+      "clue": "Man sidder på den og svinger frem og tilbage.",
+      "level": "2"
+    },
+    "castle": {
+      "word": "slot",
+      "clue": "En konge og en dronning bor her bag tykke mure.",
+      "level": "3"
+    },
+    "pirate": {
+      "word": "pirat",
+      "clue": "En sømand med klap for øjet, der leder efter skatte.",
+      "level": "3"
+    },
+    "rocket": {
+      "word": "raket",
+      "clue": "Den sendes op mod rummet med ild bag sig.",
+      "level": "3"
+    },
+    "jigsaw": {
+      "word": "puslespil",
+      "clue": "Mange små brikker, der skal lægges, så de passer sammen.",
+      "level": "3"
+    },
+    "glasses": {
+      "word": "briller",
+      "clue": "Man har dem på for at kunne se skarpt.",
+      "level": "3"
+    },
+    "candle": {
+      "word": "stearinlys",
+      "clue": "Det har en væge og en lille flamme.",
+      "level": "3"
+    },
+    "grandma": {
+      "word": "bedstemor",
+      "clue": "Din mors eller fars mor.",
+      "level": "3"
+    },
+    "hospital": {
+      "word": "hospital",
+      "clue": "Her bliver syge passet, til de er raske igen.",
+      "level": "3"
+    },
+    "ladybird": {
+      "word": "mariehøne",
+      "clue": "Et lille rødt kryb med sorte prikker.",
+      "level": "3"
+    },
+    "slide": {
+      "word": "rutsjebane",
+      "clue": "Man sætter sig øverst og suser ned.",
       "level": "3"
     }
   }
