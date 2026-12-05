@@ -149,7 +149,7 @@ export function externalResources(html) {
     /\bimport\(\s*["']((?:https?:)?\/\/[^"']+)/g,
     /\bfetch\(\s*["'`]((?:https?:)?\/\/[^"'`]+)/g
   ];
-  const found = [];
-  for (const re of patterns) for (const m of html.matchAll(re)) found.push(m[1]);
-  return found;
+  const found = new Set();
+  for (const re of patterns) for (const m of html.matchAll(re)) found.add(m[1]);
+  return [...found];
 }
