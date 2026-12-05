@@ -192,7 +192,7 @@
     },
     "bird": {
       "word": "fugl",
-      "clue": "Den har vinger, fjer og et næb.",
+      "clue": "Den har vinger og fjer, bygger rede og kvidrer.",
       "level": "1"
     },
     "mouse": {
@@ -355,7 +355,7 @@
     },
     "pencil": {
       "word": "blyant",
-      "clue": "Man tegner og skriver med den.",
+      "clue": "Man skriver med den, og man kan viske det ud igen.",
       "level": "2"
     },
     "table": {
@@ -411,7 +411,7 @@
     },
     "horse": {
       "word": "hest",
-      "clue": "Et stort dyr, man kan ride på.",
+      "clue": "Et stort dyr med manke, man kan ride på.",
       "level": "2"
     },
     "sheep": {
@@ -436,7 +436,7 @@
     },
     "birthday": {
       "word": "fødselsdag",
-      "clue": "Den dag, hvor du bliver et år ældre.",
+      "clue": "Hvert år fejrer man, at man er blevet et år ældre.",
       "level": "3"
     },
     "night": {
@@ -576,7 +576,7 @@
     },
     "strawberry": {
       "word": "jordbær",
-      "clue": "Et sødt, rødt bær med små prikker udenpå.",
+      "clue": "Den er sød og rød, har små gule prikker udenpå og en grøn top.",
       "level": "2"
     },
     "swing": {
@@ -586,7 +586,7 @@
     },
     "castle": {
       "word": "slot",
-      "clue": "En konge og en dronning bor her bag tykke mure.",
+      "clue": "Et kongeligt sted med fine sale og høje tårne.",
       "level": "3"
     },
     "pirate": {
@@ -616,7 +616,7 @@
     },
     "grandma": {
       "word": "bedstemor",
-      "clue": "Din mors eller fars mor.",
+      "clue": "En af dine forældre er hendes barn.",
       "level": "3"
     },
     "hospital": {

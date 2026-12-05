@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { generate, verify, clash } from '../src/engine.ts';
 import { LEVELS } from '../src/levels.ts';
 import { WORD_LANGS } from '../src/code.ts';
-import { wordData, formsOf, names, giveaways, entriesOf } from '../src/words.ts';
+import { wordData, formsOf, names, giveaways, entriesOf, namesItself, partsOf } from '../src/words.ts';
 import { locales, LANGS } from './helpers.ts';
 import type { Entry } from '../src/engine.ts';
 
@@ -30,6 +30,31 @@ test('a clue names a word when it uses it, a form of it, or holds it in a longer
     ['A pink animal with a curly tail.', ['cat'], 'en']
   ];
   for (const [clue, forms, lang] of no) assert.ok(!names(clue, forms, lang), `${clue} does not name ${forms[0]}`);
+});
+
+test('a clue gives its own answer away when it holds the word or a part of it', () => {
+  assert.deepEqual(partsOf('Jordbær', 'da'), ['jor', 'dbær', 'jord', 'bær']);
+  const yes: [string, string, string][] = [
+    ['fødselsdag', 'Den dag, hvor du bliver et år ældre.', 'da'],
+    ['jordbær', 'Et sødt, rødt bær med små prikker udenpå.', 'da'],
+    ['bedstemor', 'Din mors eller fars mor.', 'da'],
+    ['tandbørste', 'Man børster tænderne med en tandbørste.', 'da'],
+    ['birthday', 'The day you turn one year older.', 'en'],
+    ['holiday', 'Many days off in a row.', 'en'],
+    ['strawberry', 'A sweet red berry.', 'en']
+  ];
+  for (const [word, clue, lang] of yes) assert.ok(namesItself({ word, clue, level: '1' }, lang), `${clue} gives away ${word}`);
+  const no: [string, string, string][] = [
+    ['hand', 'It is at the end of your arm and has five fingers.', 'en'],
+    ['shadow', 'It is dark, has your shape and follows you around.', 'en']
+  ];
+  for (const [word, clue, lang] of no) assert.ok(!namesItself({ word, clue, level: '1' }, lang), `${clue} keeps ${word}`);
+});
+
+test('no clue on the lists gives its own answer away', () => {
+  for (const lang of WORD_LANGS) {
+    for (const d of Object.values(wordData(locales[lang]!, lang))) assert.ok(!namesItself(d, lang), `${lang}: the clue for ${d.word} gives it away: ${d.clue}`);
+  }
 });
 
 test('no clue on the lists names another word on the same list', () => {

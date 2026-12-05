@@ -51,6 +51,32 @@ export function names(clue: string, forms: readonly string[], lang: string): boo
   return clueWords(clue, lang).some((w) => forms.some((f) => w.startsWith(f) || (f.length >= 4 && w.includes(f))));
 }
 
+// Endings a part of a word may carry in a clue: "mors" is "mor", "days" is "day".
+const ENDINGS = ['', 's', 'e', 'r', 'n', 'es', 'er', 'en', 'ne', 'ene', 'ens', 'erne', 'ers'];
+
+/**
+ * The parts of a word, as if it were two words joined: every head and tail
+ * of three letters or more whose other side is three letters or more too
+ * ("fødsels" and "dag" in "fødselsdag", "straw" and "berry" in "strawberry").
+ */
+export function partsOf(word: string, lang: string): string[] {
+  const w = word.toLocaleLowerCase(lang);
+  const out: string[] = [];
+  for (let i = 3; i <= w.length - 3; i++) out.push(w.slice(0, i), w.slice(i));
+  return out;
+}
+
+/**
+ * Does a clue give its own answer away? It names the word or one of its
+ * forms, or holds one of the word's parts as a word of its own, perhaps with
+ * an ending ("Den dag, …" for "fødselsdag", "red berry" for "strawberry").
+ */
+export function namesItself(d: WordData, lang: string): boolean {
+  if (names(d.clue, formsOf(d, lang), lang)) return true;
+  const parts = partsOf(d.word, lang);
+  return clueWords(d.clue, lang).some((w) => parts.some((p) => w.startsWith(p) && ENDINGS.includes(w.slice(p.length))));
+}
+
 /** For every id, the ids whose clue names it or that its clue names. */
 export function giveaways(messages: Messages, lang: string): Map<string, string[]> {
   const data = Object.entries(wordData(messages, lang));

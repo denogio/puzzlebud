@@ -1,8 +1,8 @@
 # Tegninger til billedledetråde
 
-Kryds og tværs på **Let** og **Mellem** bruger tegninger som ledetråde i stedet for tekst. Hver tegning står i en firkant på ca. 15 mm på et A4-ark, der printes sort-hvidt. Tegningerne laves i en senere opgave. Indtil **alle** ord herunder er tegnet, viser siden ikke de to niveauer (`offeredLevels()` i `src/pictures.ts`), og et ark viser aldrig en pladsholder.
+Kryds og tværs på **Let** og **Mellem** bruger tegninger som ledetråde i stedet for tekst. Hver tegning står i en firkant på ca. 15 mm på et A4-ark, der printes sort-hvidt. Alle 40 er tegnet og godkendt af ejeren. Mangler en af dem, viser siden ikke de to niveauer (`offeredLevels()` i `src/pictures.ts`), og et ark viser aldrig en pladsholder.
 
-## Ord, der skal tegnes (40)
+## Ordene med tegning (40)
 
 Id'et er filnavnet: `art/<id>.svg`. Tegn tingen, ikke ordet; den skal være den samme på begge sprog.
 
@@ -74,4 +74,4 @@ Nogle ting har et nært navn, som barnet kunne skrive i stedet. Tegn dem, så ku
 2. Kopiér filens indhold ordret ind i `src/art.ts` under samme id (build bundler kun `.ts`).
 3. `npm test`: `test/art.test.ts` tjekker, at `src/art.ts` og `art/*.svg` er ens, at id'et står på listen, og at reglerne er overholdt (`check()` i `src/svg.ts` siger hvad der er galt).
 
-Når alle 40 er der, viser siden Let og Mellem af sig selv. Se dem i print før merge.
+Når alle 40 er der, viser siden Let og Mellem af sig selv. En ny eller ændret tegning ses i print før merge.

@@ -10,17 +10,15 @@ Niveauerne har kun navne, ingen alder.
 
 | Niveau | Ledetråde | Ord | Ordlængde | Ord i puljen (da / en) | Gitter: grænse (største målt) | Krydsninger (gns.) | Givne bogstaver | Løsningsarbejde (min / gns. / maks) | Felt på A4 (min) |
 |---|---|---|---|---|---|---|---|---|---|
-| Let | billeder | 4 | 3–4 | 29 / 30 | 8 × 7 (7 × 7) | 3 | alle første bogstaver | 6,4 / 7,2 / 8,1 | 18,0 mm |
-| Mellem | billeder | 6 | 3–5 | 34 / 38 | 10 × 9 (10 × 9) | 5 | ca. hvert tredje første bogstav, mindst ét | 12,7 / 14,0 / 15,7 | 14,3 mm |
-| Svær | tekst, enkle | 7 | 3–6 | 47 / 48 | 11 × 10 (11 × 10) | 6 | ingen | 23,7 / 24,9 / 26,3 | 13,0 mm |
-| Meget svær | tekst, enkle og lidt sværere | 9 | 3–8 | 81 / 80 | 13 × 12 (13 × 12) | 8 | ingen | 35,5 / 39,8 / 46,0 | 11,0 mm |
-| Ekspert | tekst, sværere og små gåder | 11 | 4–10 | 55 / 63 | 14 × 13 (14 × 13) | 10,1 | ingen | 67,0 / 71,3 / 78,7 | 10,2 mm |
+| Let | billeder | 4 | 3–4 | 29 / 30 | 8 × 7 (7 × 7) | 3 | alle første bogstaver | 6,3 / 7,2 / 8,1 | 18,0 mm |
+| Mellem | billeder | 6 | 3–5 | 34 / 38 | 10 × 9 (10 × 9) | 5 | ca. hvert tredje første bogstav, mindst ét | 12,7 / 14,0 / 15,2 | 14,3 mm |
+| Svær | tekst, enkle | 7 | 3–6 | 47 / 48 | 11 × 10 (11 × 10) | 6 | ingen | 23,6 / 24,9 / 27,2 | 13,0 mm |
+| Meget svær | tekst, enkle og lidt sværere | 9 | 3–8 | 81 / 80 | 13 × 12 (13 × 12) | 8 | ingen | 36,6 / 39,7 / 43,8 | 11,0 mm |
+| Ekspert | tekst, sværere og små gåder | 11 | 4–10 | 55 / 63 | 14 × 13 (14 × 13) | 10,1 | ingen | 67,2 / 71,5 / 80,7 | 10,2 mm |
 
-Målt over 120 ark pr. niveau (2 sprog × 60 frø). Intet ark på et niveau er lettere end det sværeste på niveauet under; `test/engine.test.ts` tjekker det på faste frø. Felterne er aldrig under 8 mm (`test/sheet.test.ts`), og de er højst 18 mm. Ledetrådsteksten er 4,0 mm på alle målte ark.
+Målt over 120 ark pr. niveau (2 sprog × 60 frø). Intet ark på et niveau er lettere end det sværeste på niveauet under; `test/engine.test.ts` tjekker det på faste frø. Felterne er aldrig under 8 mm (`test/sheet.test.ts`), og de er højst 18 mm. Ledetrådsteksten er 4,0 mm på alle målte opgaveark og på facit til og med Meget svær. Facit har en linje mere pr. ledetråd (svaret), så på Ekspert kan teksten blive mindre: målt i Chromium på printudgaven (300 dpi) over 120 Ekspert-facit er den mindst 3,4 mm, typisk 4,0 mm. Testen kræver mindst 2,6 mm.
 
-Så længe Let og Mellem viser tekstledetråde (se herunder), måles de også med tekstledetråde, og det er det tal, siden viser: Let 9,5 / 10,4 / 11,4 og Mellem 17,8 / 19,3 / 21,1. Det stiger stadig strengt op til Svær.
-
-**Billedniveauerne venter på tegninger.** Let og Mellem vises ikke på siden, før alle 40 tegninger i `art/README.md` findes. Et link til dem viser tekstledetråde. Siden starter derfor på Svær.
+**Billedniveauerne.** Let og Mellem har tegninger som ledetråde, alle 40 i `art/` (reglerne står i `art/README.md`). Sværheden måles med billedledetråde. Skulle en tegning mangle, viser siden ikke de to niveauer, et link til dem viser tekstledetråde, og arbejdet måles da med tekst (`textWork()`).
 
 Opskrifterne står i `src/levels.ts`.
 
@@ -40,6 +38,8 @@ To ord kommer aldrig på samme ark, hvis det ene røber det andet:
 
 - **Ledetråden nævner det andet ord.** Et ord i ledetråden begynder med det andet ord eller en af dets former ("skyerne" nævner "sky"), eller har en form på fire bogstaver eller mere inde i sig ("tandpasta" nævner "tand"). Former, som ordet ikke selv begynder med, står i `"forms"` ("bøger" for "bog", "mice" for "mouse"). `giveaways()` i `src/words.ts` finder parrene og giver dem til motoren som `Entry.avoid`.
 - **Det ene ord står inde i det andet** ("sommer" i "sommerfugl", "rain" i "train"). Det tjekker `clash()` i `src/engine.ts` direkte på ordene.
+
+En ledetråd røber heller ikke sit eget svar: den nævner hverken ordet, en bøjning af det eller en del af et sammensat ord ("dag" i "fødselsdag", "berry" i "strawberry"). `namesItself()` i `src/words.ts` finder det, og `test/giveaway.test.ts` tjekker begge lister.
 
 Motoren springer et ord over, der støder mod et ord på arket, og `verify()` fejler, hvis to sådanne ord alligevel står sammen. Ledetrådene er desuden skrevet, så ingen af dem nævner et andet ord på listen; `test/giveaway.test.ts` tjekker listerne og 80 ark pr. niveau og sprog.
 

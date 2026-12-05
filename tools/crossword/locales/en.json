@@ -192,7 +192,7 @@
     },
     "bird": {
       "word": "bird",
-      "clue": "It has wings, feathers and a beak.",
+      "clue": "It has wings and feathers, builds a nest and chirps.",
       "level": "1"
     },
     "mouse": {
@@ -355,7 +355,7 @@
     },
     "pencil": {
       "word": "pencil",
-      "clue": "You draw and write with it.",
+      "clue": "You write with it, and you can rub it out again.",
       "level": "2"
     },
     "table": {
@@ -411,7 +411,7 @@
     },
     "horse": {
       "word": "horse",
-      "clue": "A big animal you can ride.",
+      "clue": "A big animal with a mane that you can ride.",
       "level": "2"
     },
     "sheep": {
@@ -436,7 +436,7 @@
     },
     "birthday": {
       "word": "birthday",
-      "clue": "The day you turn one year older.",
+      "clue": "Once a year you celebrate turning one year older.",
       "level": "3"
     },
     "night": {
@@ -521,7 +521,7 @@
     },
     "holiday": {
       "word": "holiday",
-      "clue": "Many days off in a row, when you might go away.",
+      "clue": "Weeks off, when you might travel somewhere far away.",
       "level": "3"
     },
     "library": {
@@ -576,7 +576,7 @@
     },
     "strawberry": {
       "word": "strawberry",
-      "clue": "A sweet red berry with tiny dots on the outside.",
+      "clue": "It is sweet and red, with tiny yellow seeds outside and a green top.",
       "level": "2"
     },
     "swing": {
@@ -586,7 +586,7 @@
     },
     "castle": {
       "word": "castle",
-      "clue": "A king and a queen live here behind thick walls.",
+      "clue": "A king's home with towers, thick walls and a moat.",
       "level": "3"
     },
     "pirate": {
@@ -616,7 +616,7 @@
     },
     "grandma": {
       "word": "grandma",
-      "clue": "Your mum's or dad's mum.",
+      "clue": "One of your parents is her child.",
       "level": "3"
     },
     "hospital": {
