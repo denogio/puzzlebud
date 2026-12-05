@@ -27,7 +27,7 @@ Et værktøj består af fire lag, og kun de to sidste kender browseren:
 ## Regler
 
 - **Al tilfældighed går gennem `createRng(seed)`.** Samme seed giver samme ark, også i tests.
-- **Arkkoden** er seks tegn (Crockford base32, 30 bit). De øverste 3 bit er niveauet, så koden alene genskaber arket.
+- **Arkkoden** er seks tegn (Crockford base32, 30 bit). Hvert værktøj bestemmer selv, hvad bittene betyder, men koden alene skal genskabe nøjagtigt samme ark og facit. Smutvej: se `tools/smutvej/src/code.js`.
 - **Ingen afhængigheder** i browserkoden. Moduler loades direkte under udvikling; `build.mjs` pakker dem i én HTML-fil.
 - **Tests** ligger i `<pakke>/test/*.test.js` og køres med `npm test` (Nodes egen testrunner).
 - **Design** kommer kun fra tokens i `packages/design/tokens.css`. Ingen farver eller skrifttyper direkte i koden; canvas-tegningen læser farverne fra CSS-variablerne.

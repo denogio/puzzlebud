@@ -1,10 +1,11 @@
 // Smutvej in the browser: controls, play, print and export.
 
 import { generate, neighbour, shortestPath, isOpen } from './engine.js';
-import { LEVELS, levelByKey, seedFor, levelForSeed } from './levels.js';
+import { LEVELS, levelByKey } from './levels.js';
+import { encodeSheet, decodeSheet, MAZE_SEEDS } from './code.js';
 import { ANIMALS, ANIMAL_KEYS } from './themes.js';
 import { drawSheet, sheetItems, PRINT_PX } from './sheet.js';
-import { seedToCode, codeToSeed, randomSeed } from '../../../packages/core/src/rng.js';
+import { randomSeed } from '../../../packages/core/src/rng.js';
 import { pdfFromJpeg, jpegDataUrlToBytes, A4_LANDSCAPE_PT } from '../../../packages/core/src/pdf.js';
 
 const $ = (id) => document.getElementById(id);
@@ -52,26 +53,30 @@ let pal = null;
 
 // ---------------------------------------------------------------- url state
 
+// The link carries the same code as the foot of the sheet, plus whether to
+// print the facit: #ark=8P7DS0 or #ark=8P7DS0&facit=1.
+function code() { return encodeSheet(state); }
+
+// Sets level, story, items and seed from a code; false if it names no sheet.
+function useCode(text) {
+  const sheet = decodeSheet(text);
+  if (!sheet) return false;
+  Object.assign(state, sheet);
+  return true;
+}
+
+function hashText() {
+  return 'ark=' + code() + (state.facit ? '&facit=1' : '');
+}
+
 function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
-  if (p.has('dyr') && ANIMALS[p.get('dyr')]) state.animalKey = p.get('dyr');
-  if (p.has('spor')) state.clues = p.get('spor') === '1';
-  if (p.has('facit')) state.facit = p.get('facit') === '1';
-  const seed = codeToSeed(p.get('ark') || '');
-  const lvl = seed === null ? null : levelForSeed(seed);
-  if (lvl) { state.level = lvl; state.seed = seed; return true; }
-  if (p.has('niveau')) state.level = levelByKey(p.get('niveau'));
-  return false;
+  state.facit = p.get('facit') === '1';
+  return useCode(p.get('ark') || '');
 }
 
 function writeHash() {
-  const p = new URLSearchParams({
-    ark: seedToCode(state.seed),
-    dyr: state.animalKey,
-    spor: state.clues ? '1' : '0',
-    facit: state.facit ? '1' : '0'
-  });
-  history.replaceState(null, '', '#' + p.toString());
+  history.replaceState(null, '', '#' + hashText());
 }
 
 // ---------------------------------------------------------------- controls
@@ -110,7 +115,7 @@ function syncControls() {
   el.animal.value = state.animalKey;
   el.clues.checked = state.clues;
   el.facit.checked = state.facit;
-  el.code.value = seedToCode(state.seed);
+  el.code.value = code();
   el.solveBtn.setAttribute('aria-pressed', String(state.showSolution));
   el.solveBtn.textContent = state.showSolution ? 'Skjul løsning' : 'Vis løsning';
 }
@@ -134,9 +139,8 @@ function intro() {
 
 // ---------------------------------------------------------------- making a sheet
 
-function build(seed) {
-  state.seed = seed;
-  state.maze = generate(state.level, seed);
+function build() {
+  state.maze = generate(state.level, state.seed);
   state.player = [state.maze.entrance];
   state.solved = false;
   state.showSolution = false;
@@ -147,7 +151,10 @@ function build(seed) {
   draw();
 }
 
-function newSheet() { build(seedFor(state.level, randomSeed())); }
+function newSheet() {
+  state.seed = randomSeed() % MAZE_SEEDS;
+  build();
+}
 
 // ---------------------------------------------------------------- drawing
 
@@ -159,7 +166,7 @@ function sheetOpts(print) {
     for (const it of sheetItems(animal, state.maze).clues) if (walked.has(it.cell)) found.add(it.cell);
   }
   return {
-    maze: state.maze, animal, animalKey: state.animalKey, level: state.level, pal,
+    maze: state.maze, animal, animalKey: state.animalKey, level: state.level, code: code(), pal,
     print, showClues: state.clues,
     showSolution: print ? state.facit : state.showSolution,
     player: print ? [] : state.player,
@@ -256,7 +263,7 @@ function onKey(e) {
 // ---------------------------------------------------------------- export
 
 function fileName(ext) {
-  return `smutvej-${state.level.key}-${seedToCode(state.seed)}${state.facit ? '-facit' : ''}.${ext}`;
+  return `smutvej-${state.level.key}-${code()}${state.facit ? '-facit' : ''}.${ext}`;
 }
 
 function download(blob, name) {
@@ -273,7 +280,7 @@ function download(blob, name) {
 function exportPdf() {
   const c = printCanvas();
   const jpeg = jpegDataUrlToBytes(c.toDataURL('image/jpeg', 0.92));
-  const title = `Smutvej ${state.level.name} ${seedToCode(state.seed)}`;
+  const title = `Smutvej ${state.level.name} ${code()}`;
   download(new Blob(pdfFromJpeg(jpeg, c.width, c.height, A4_LANDSCAPE_PT, title), { type: 'application/pdf' }), fileName('pdf'));
   say('PDF hentet. A4 liggende, klar til print.');
 }
@@ -295,24 +302,22 @@ function wire() {
   el.animal.addEventListener('change', () => {
     state.animalKey = el.animal.value;
     writeHash();
+    syncControls();
     if (!state.solved) intro();
     draw();
   });
-  el.clues.addEventListener('change', () => { state.clues = el.clues.checked; writeHash(); showStats(); draw(); });
+  el.clues.addEventListener('change', () => { state.clues = el.clues.checked; writeHash(); syncControls(); showStats(); draw(); });
   el.facit.addEventListener('change', () => { state.facit = el.facit.checked; writeHash(); });
   el.controls.addEventListener('submit', (e) => {
     e.preventDefault();
-    const seed = codeToSeed(el.code.value);
-    const lvl = seed === null ? null : levelForSeed(seed);
-    if (!lvl) {
+    if (!useCode(el.code.value)) {
       el.code.setAttribute('aria-invalid', 'true');
       say('Den kode kender jeg ikke. Den har seks tegn og står nederst på arket.');
       return;
     }
     el.code.removeAttribute('aria-invalid');
-    state.level = lvl;
-    build(seed);
-    say(`Ark ${seedToCode(seed)} er hentet.`);
+    build();
+    say(`Ark ${code()} er hentet.`);
   });
   el.code.addEventListener('input', () => el.code.removeAttribute('aria-invalid'));
 
@@ -351,8 +356,8 @@ function wire() {
 
   new ResizeObserver(() => draw()).observe(el.frame);
   window.addEventListener('hashchange', () => {
-    if (location.hash.slice(1) === new URLSearchParams({ ark: seedToCode(state.seed), dyr: state.animalKey, spor: state.clues ? '1' : '0', facit: state.facit ? '1' : '0' }).toString()) return;
-    if (readHash()) build(state.seed); else syncControls();
+    if (location.hash.slice(1) === hashText()) return;
+    if (readHash()) build(); else syncControls();
   });
 }
 
@@ -361,7 +366,7 @@ async function start() {
   const fromLink = readHash();
   pal = palette();
   wire();
-  if (fromLink) build(state.seed); else newSheet();
+  if (fromLink) build(); else newSheet();
   // Draw again once the faces have arrived, so the sheet's type is right.
   // A canvas does not ask for web fonts itself, so request them by name.
   if (document.fonts) {

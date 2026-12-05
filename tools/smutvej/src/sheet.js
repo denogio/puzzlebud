@@ -5,7 +5,6 @@
 // the target canvas, so a 300 dpi print and a phone preview share one layout.
 
 import { drawAnimal, drawHidingSpotIcon, drawClueMarker } from './art.js';
-import { seedToCode } from '../../../packages/core/src/rng.js';
 
 export const SHEET = { w: 2970, h: 2100 };
 export const PRINT_PX = { w: 3508, h: 2480 }; // A4 at 300 dpi
@@ -49,7 +48,7 @@ function box(c, x, y, w, h, fill, stroke, lw) {
  * Draws the sheet and returns where the maze landed (canvas pixels), so the
  * screen can map a pointer to a cell.
  *
- * opts: { maze, animal, level, pal, print, showClues, showSolution,
+ * opts: { maze, animal, level, code, pal, print, showClues, showSolution,
  *         player: number[] (cells), found: Set<cell>, solved }
  * pal:  { paper, sheet, ink, muted, rule, start, route, solution, found, display, body }
  */
@@ -314,7 +313,7 @@ export function drawSheet(c, width, height, opts) {
   c.textAlign = 'right';
   c.fillStyle = pal.ink;
   c.font = font(600, U(30), pal.body);
-  c.fillText(`Ark ${seedToCode(maze.seed)}`, width - m, fy);
+  c.fillText(`Ark ${opts.code}`, width - m, fy);
   c.fillStyle = pal.muted;
   c.font = font(400, U(26), pal.body);
   c.fillText(SITE, width - m, fy + U(58));

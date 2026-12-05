@@ -53,15 +53,3 @@ export const LEVELS = [
 export function levelByKey(key) {
   return LEVELS.find((l) => l.key === key) || LEVELS[2];
 }
-
-// A sheet code carries the level as well as the maze: the top 3 of its 30
-// bits are the level, the other 27 the seed. Six characters rebuild a sheet.
-const LEVEL_SHIFT = 2 ** 27;
-
-export function seedFor(level, random) {
-  return LEVELS.indexOf(level) * LEVEL_SHIFT + (random % LEVEL_SHIFT);
-}
-
-export function levelForSeed(seed) {
-  return LEVELS[Math.floor(seed / LEVEL_SHIFT)] || null;
-}

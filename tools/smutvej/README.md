@@ -26,6 +26,7 @@ Motoren måler hele turen: fra indgangen forbi alle tingene, i den korteste ræk
 
 - `src/engine.js`: motoren (ren JS, testet)
 - `src/levels.js`: niveauerne
+- `src/code.js`: arkkoden
 - `src/sheet.js`: tegner A4-arket
 - `src/art.js`, `src/themes.js`: dyr, gemmesteder og historier
 - `src/app.js`: skærmen
@@ -34,4 +35,4 @@ Motoren måler hele turen: fra indgangen forbi alle tingene, i den korteste ræk
 
 ## URL
 
-`#ark=8P7DS0&dyr=fox&spor=1&facit=0`: arkkode, historie, ting at samle, print med facit.
+`#ark=8P7DS0` eller `#ark=8P7DS0&facit=1`. Arkkoden er den samme som nederst på arket og gemmer niveau, historie, ting at samle og labyrinten (se `src/code.js`). `facit=1` printer facit.
