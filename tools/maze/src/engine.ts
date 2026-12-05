@@ -249,6 +249,36 @@ export function bfs(maze: Grid, from: number): Tree {
   return { dist, parent };
 }
 
+// Steps from one cell to another (-1 = unreachable): the same number as
+// bfs(maze, from).dist[to], but the search stops as soon as it gets there.
+// Building the home and braiding ask this hundreds of times per candidate.
+let scratchDist = new Int32Array(0), scratchQueue = new Int32Array(0);
+function distance(maze: Grid, from: number, to: number): number {
+  if (from === to) return 0;
+  const size = maze.cols * maze.rows;
+  const nb = neighbourTable(maze.cols, maze.rows);
+  const cells = maze.cells;
+  if (scratchDist.length < size) { scratchDist = new Int32Array(size); scratchQueue = new Int32Array(size); }
+  const dist = scratchDist, queue = scratchQueue;
+  dist.fill(-1, 0, size);
+  let head = 0, tail = 0;
+  dist[from] = 0;
+  queue[tail++] = from;
+  while (head < tail) {
+    const a = queue[head++];
+    const open = cells[a];
+    for (let k = 0; k < 4; k++) {
+      if (!(open & DIRS[k])) continue;
+      const b = nb[a * 4 + k];
+      if (b < 0 || dist[b] >= 0) continue;
+      dist[b] = dist[a] + 1;
+      if (b === to) return dist[b];
+      queue[tail++] = b;
+    }
+  }
+  return -1;
+}
+
 function pathTo(parent: Int32Array, from: number, to: number): number[] | null {
   const out: number[] = [];
   for (let i = to; i !== -1; i = parent[i]) {
@@ -491,7 +521,7 @@ function freeHome(maze: Candidate & { home: Home }, inRoom: Uint8Array, rng: Rng
       const b = neighbour(maze, a, d);
       if (inRoom[a] || inRoom[b]) continue;
       link(maze, a, d);
-      const s = bfs(maze, maze.entrance).dist[goal] + rng.next();
+      const s = distance(maze, maze.entrance, goal) + rng.next();
       unlink(maze, a, d);
       if (s > bestScore) { bestScore = s; best = { a, d }; }
     }
@@ -616,7 +646,10 @@ function braid(maze: Candidate, level: Level, rng: Rng): void {
     const d = rng.pick(opts);
     link(maze, a, d);
     let ok = true;
-    if (piece[a] === 0) {
+    if (piece[a] === 0 && !maze.exits.length) {
+      // A home and no exits: only the route length to check.
+      ok = distance(maze, maze.entrance, target) + 1 >= minLen;
+    } else if (piece[a] === 0) {
       const check = bfs(maze, maze.entrance);
       ok = check.dist[target] + 1 >= minLen && maze.exits.every((x) => x.real || check.dist[x.cell] < 0);
     }
@@ -737,20 +770,31 @@ export const CHOICE = 3;   // the cost of one real decision (two or more live op
 // within EYE steps (not back through `from`, not into cells already walked).
 // Returns null when that part of the maze visibly ends there (a short dead
 // end, nothing to explore); otherwise how close to the goal it gets.
+// The cells the eye has taken in are marked with a stamp, a new one per
+// glance, so nothing is cleared or allocated between glances.
+let glanceMark = new Int32Array(0), glanceDepth = new Int32Array(0), glanceStamp = 0;
+const glanceQueue: number[] = [];
 function glance(maze: Grid, from: number, b: number, walked: Uint8Array, goalOf: (i: number) => number, isGoal: (i: number) => boolean): { near: number } | null {
   if (isGoal(b)) return { near: -1 };
-  const seen = new Map<number, number>([[from, -1], [b, 0]]);
-  const queue = [b];
+  const size = maze.cols * maze.rows;
+  if (glanceMark.length < size || glanceStamp > 0x3fffffff) { glanceMark = new Int32Array(size); glanceDepth = new Int32Array(size); glanceStamp = 0; }
+  const mark = glanceMark, depth = glanceDepth, stamp = ++glanceStamp;
+  const nb = neighbourTable(maze.cols, maze.rows);
+  const cells = maze.cells;
+  mark[from] = stamp; mark[b] = stamp; depth[b] = 0;
+  const queue = glanceQueue;
+  queue.length = 0;
+  queue.push(b);
   let near = goalOf(b), open = false;
   for (let h = 0; h < queue.length; h++) {
-    const a = queue[h], da = seen.get(a)!;
-    for (const d of DIRS) {
-      if (!(maze.cells[a] & d)) continue;
-      const c = neighbour(maze, a, d);
-      if (c < 0 || seen.has(c) || walked[c]) continue;
+    const a = queue[h], da = depth[a];
+    for (let k = 0; k < 4; k++) {
+      if (!(cells[a] & DIRS[k])) continue;
+      const c = nb[a * 4 + k];
+      if (c < 0 || mark[c] === stamp || walked[c]) continue;
       if (isGoal(c)) return { near: -1 };
       if (da + 1 > EYE) { open = true; continue; }
-      seen.set(c, da + 1);
+      mark[c] = stamp; depth[c] = da + 1;
       near = Math.min(near, goalOf(c));
       queue.push(c);
     }
