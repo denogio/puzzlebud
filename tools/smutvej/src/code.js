@@ -1,7 +1,7 @@
 // The Smutvej sheet code, built on the shared codes in packages/core. Six
 // characters, 30 bits, read from the top:
 //
-//   3 bits   level, 0 Let to 4 Ekspert
+//   3 bits   level, 0 Let to 5 Mester
 //   4 bits   story, the animal's place in ANIMAL_KEYS (new stories go last)
 //   1 bit    items to collect on the sheet
 //  22 bits   the maze seed

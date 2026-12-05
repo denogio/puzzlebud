@@ -4,8 +4,14 @@
 //
 // cols, rows    grid size; the printed cell shrinks as the grid grows, so the
 //               hardest level still has cells wide enough for a pencil line
-//               (at least 3.8 mm on A4, see test/engine.test.js)
+//               (at least 4.0 mm on A4, see test/engine.test.js)
+// goal          'edge' (default): the goal is an exit on the right edge.
+//               'inside': the goal is the animal's home, a room of home x home
+//               cells with one door near the middle; no exits, and the walls
+//               around it are cut loose from the outer wall, so a hand on the
+//               wall never gets there
 // exits         openings on the right edge; one is true, the rest are sealed.
+//               'edge' levels only.
 //               A list means: candidates try each count, and the hardness
 //               measure picks (every decoy eats room that could have carried
 //               long false trails, so more exits is not automatically harder)
@@ -14,9 +20,8 @@
 //               eye dismisses at a glance
 // twist         chance to turn instead of running straight
 // braid         share of dead ends turned into loops, the short ones first
-//               (removes the dead ends a glance rejects; it does not stop a
-//               hand on the wall, the entrance and the exit are on the
-//               outer wall)
+//               (removes the dead ends a glance rejects; on its own it does
+//               not stop a hand on the wall, the goal 'inside' does that)
 // pocket        minimum size of every decoy pocket, the part behind a false
 //               exit: cells, and forks (cells with three or more ways). A
 //               candidate with a smaller pocket is dropped, so checking an
@@ -60,17 +65,15 @@ export const LEVELS = [
     candidates: 30, clues: 4, clueMode: 'detour', detourDepth: 6, decoyItems: 3
   },
   {
-    key: 'ekspert', name: 'Ekspert',
-    cols: 48, rows: 32, exits: [2, 3, 4],
-    newest: 0.85, twist: 0.6, braid: 0.2,
-    pocket: { cells: 45, forks: 3 },
+    key: 'ekspert', name: 'Ekspert', goal: 'inside', home: 4,
+    cols: 48, rows: 32,
+    newest: 0.85, twist: 0.6, braid: 0.17,
     candidates: 36, clues: 4, clueMode: 'detour', detourDepth: 8, decoyItems: 4
   },
   {
-    key: 'mester', name: 'Mester',
-    cols: 50, rows: 34, exits: [2, 3, 4],
-    newest: 1.0, twist: 0.5, braid: 0.1,
-    pocket: { cells: 60, forks: 4 },
+    key: 'mester', name: 'Mester', goal: 'inside', home: 4,
+    cols: 52, rows: 33,
+    newest: 1.0, twist: 0.6, braid: 0.15,
     candidates: 64, clues: 4, clueMode: 'detour', detourDepth: 10, decoyItems: 4
   }
 ];

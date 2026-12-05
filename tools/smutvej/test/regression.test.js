@@ -2,8 +2,9 @@
 // levels, the engine's output (maze, items, decoys, facit route) and a
 // fingerprint of every canvas call on the printed worksheet and facit are
 // compared with a snapshot. The snapshot was last rewritten on purpose when
-// the two-ended hardness measure and the Mester level came in (old codes give
-// other sheets since then).
+// Ekspert and Mester moved the goal inside the maze (the home): the codes on
+// those two levels give other sheets since then; the codes on Let, Mellem,
+// Svær and Meget svær kept their sheets and drawings unchanged.
 //
 // Only to be rewritten on purpose:  SMUTVEJ_SNAPSHOT=1 node --test tools/smutvej/test/regression.test.js
 
@@ -52,7 +53,9 @@ function snapshot(code) {
     cols: m.cols, rows: m.rows,
     cells: Array.from(m.cells, (v) => v.toString(16)).join(''),
     entrance: m.entrance, exits: m.exits, trueExit: m.trueExit,
-    solution: m.solution, tour: m.tour, clues: m.clues, decoys: m.decoys, stats: m.stats,
+    home: m.home,
+    // Through JSON, so a strategy that never arrives (Infinity) reads as null both ways.
+    solution: m.solution, tour: m.tour, clues: m.clues, decoys: m.decoys, stats: JSON.parse(JSON.stringify(m.stats)),
     items: sheetItems(ANIMALS[s.animalKey], m),
     worksheet: fingerprint(s, m, code, false),
     facit: fingerprint(s, m, code, true)
@@ -73,7 +76,7 @@ test('the fixed codes cover all six levels, with and without items', () => {
 for (const saved of SAVED) {
   test(`${saved.code} (${saved.level}, ${saved.animal}): same maze, items, decoys, facit route and drawing`, () => {
     const now = snapshot(saved.code);
-    for (const key of ['level', 'animal', 'withItems', 'seed', 'cols', 'rows', 'cells', 'entrance', 'exits', 'trueExit', 'solution', 'tour', 'clues', 'decoys', 'stats', 'items']) {
+    for (const key of ['level', 'animal', 'withItems', 'seed', 'cols', 'rows', 'cells', 'entrance', 'exits', 'trueExit', 'home', 'solution', 'tour', 'clues', 'decoys', 'stats', 'items']) {
       assert.deepEqual(now[key], saved[key], key);
     }
     assert.equal(now.worksheet, saved.worksheet, 'the printed worksheet');

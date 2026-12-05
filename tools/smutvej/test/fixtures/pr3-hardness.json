@@ -1,0 +1,15 @@
+{
+ "note": "Average hardness per strategy over the first 12 test seeds, measured on main after PR #3 (commit 2f0aa2f), before the goal moved inside on Ekspert and Mester.",
+ "ekspert": {
+  "forward": 736.7,
+  "backward": 691.8,
+  "random": 904.2,
+  "hardness": 558
+ },
+ "mester": {
+  "forward": 1021.5,
+  "backward": 977.7,
+  "random": 988.8,
+  "hardness": 856.9
+ }
+}

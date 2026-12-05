@@ -3,11 +3,11 @@
 // plays it on screen: drawing a line through the maze.
 
 import { startTool } from '../../../packages/core/src/app.js';
-import { generate, neighbour, shortestPath, isOpen } from './engine.js';
+import { generate, neighbour, shortestPath, isOpen, goalCell } from './engine.js';
 import { LEVELS } from './levels.js';
 import { CODE } from './code.js';
 import { ANIMALS, ANIMAL_KEYS } from './themes.js';
-import { drawSheet, sheetItems } from './sheet.js';
+import { drawSheet, sheetItems, homeSpot } from './sheet.js';
 
 // What the child has drawn on screen.
 const play = { player: [], solved: false, dragging: false };
@@ -77,15 +77,18 @@ function after(app) {
   const m = app.puzzle;
   const animal = ANIMALS[app.sheet.animalKey];
   const head = play.player[play.player.length - 1];
-  const exit = m.exits[m.trueExit];
-  if (head === exit.cell) {
+  if (head === goalCell(m)) {
     play.solved = true;
-    const spot = animal.spots[m.trueExit % animal.spots.length];
     const walked = new Set(play.player);
     const items = sheetItems(animal, m).clues;
     const got = items.filter((it) => walked.has(it.cell)).length;
     const tail = app.sheet.clues && items.length ? ` Du samlede ${got} af ${items.length} ting.` : '';
-    app.say(`Fundet! ${animal.childName} gemte sig ved ${exit.letter}, ${spot.name.toLowerCase()}.${tail}`);
+    if (m.home) {
+      app.say(`Fundet! ${animal.childName} gemte sig ved ${homeSpot(animal).name.toLowerCase()}.${tail}`);
+    } else {
+      const spot = animal.spots[m.trueExit % animal.spots.length];
+      app.say(`Fundet! ${animal.childName} gemte sig ved ${m.exits[m.trueExit].letter}, ${spot.name.toLowerCase()}.${tail}`);
+    }
   }
   app.redraw();
 }
@@ -146,7 +149,7 @@ startTool({
     { label: 'Felter på vejen', lead: true, value: (m, s) => (s.clues && m.clues.length ? m.stats.tour : m.stats.route) },
     { label: 'Valg undervejs', value: (m) => m.stats.decisions },
     { label: 'Længste blindgyde', value: (m) => m.stats.deepestBranch },
-    { label: 'Udgange', value: (m) => m.stats.exits },
+    { label: 'Udgange', value: (m) => m.stats.exits, hideZero: true },
     { label: 'Løkker', value: (m) => m.stats.loops, hideZero: true }
   ],
   intro,

@@ -1,4 +1,5 @@
-// The Smutvej worksheet: the maze, the start, the exits and the task, drawn
+// The Smutvej worksheet: the maze, the start, the exits (or the home inside
+// the maze, on the levels with goal: 'inside') and the task, drawn
 // inside the shared A4 sheet from packages/core (header, name line, footer
 // with code and address). One function for the screen, the printer, the PNG
 // and the PDF.
@@ -13,6 +14,17 @@ const N = 1, E = 2, S = 4, W = 8;
 // Which items a sheet shows. Clues come first in the story's list; decoys
 // take the story's remaining items, so a decoy is a real-looking thing that
 // is simply not on the list to collect.
+// The home inside the maze takes the story's first den-like hiding place
+// (nest, burrow, house, cave), or else its first one.
+const HOME_TYPES = ['nest', 'burrow', 'house', 'cave'];
+export function homeSpot(animal) {
+  for (const type of HOME_TYPES) {
+    const spot = animal.spots.find((x) => x.type === type);
+    if (spot) return spot;
+  }
+  return animal.spots[0];
+}
+
 export function sheetItems(animal, maze) {
   const n = maze.clues.length;
   const clues = maze.clues.map((c, i) => ({ cell: c.cell, ...animal.clues[i % animal.clues.length] }));
@@ -35,6 +47,7 @@ export function drawSheet(c, width, height, opts) {
   const { clues, decoys } = sheetItems(animal, maze);
   const found = opts.found || new Set();
   const reveal = !!(opts.showSolution || opts.solved);
+  const home = maze.home;
 
   return drawSheetFrame(c, width, height, {
     pal, title: animal.title, subtitle: animal.story, info: level.name,
@@ -42,8 +55,9 @@ export function drawSheet(c, width, height, opts) {
   }, {
     body({ U, m, innerW, width, top, bottom }) {
       // ---------------------------------------------------------------- body
-      const leftW = U(300), rightW = U(400), gap = U(70);
-      const availW = innerW - leftW - rightW - 2 * gap;
+      // A sheet with a home inside has no exit cards: the maze gets their room.
+      const leftW = U(300), rightW = home ? 0 : U(400), gap = U(70);
+      const availW = home ? innerW - leftW - gap : innerW - leftW - rightW - 2 * gap;
       const availH = bottom - top;
       const cell = Math.min(availW / maze.cols, availH / maze.rows);
       const mazeW = cell * maze.cols, mazeH = cell * maze.rows;
@@ -125,6 +139,14 @@ export function drawSheet(c, width, height, opts) {
         c.fillText(spot.name, cardX + (tag + rightW) / 2, y0 + cardH - Math.max(U(18), cardH * 0.09));
       });
 
+      // The home: a room in the maze, its floor lit on the facit.
+      const hx = home ? mazeX + home.c0 * cell : 0, hy = home ? mazeY + home.r0 * cell : 0;
+      const hs = home ? home.size * cell : 0;
+      if (home) {
+        c.fillStyle = reveal ? pal.found : pal.sheet;
+        c.fillRect(hx, hy, hs, hs);
+      }
+
       // Solution route (facit): with items on the sheet, the whole walk, side
       // passages and all.
       const facitWalk = opts.showClues && clues.length && maze.tour ? maze.tour : maze.solution;
@@ -138,7 +160,7 @@ export function drawSheet(c, width, height, opts) {
         c.moveTo(mazeX - cell * 0.5, entY);
         for (const i of facitWalk) c.lineTo(cx(i), cy(i));
         const last = facitWalk[facitWalk.length - 1];
-        c.lineTo(mazeX + mazeW + cell * 0.5, cy(last));
+        if (!home) c.lineTo(mazeX + mazeW + cell * 0.5, cy(last));
         c.stroke();
         c.restore();
       }
@@ -195,14 +217,47 @@ export function drawSheet(c, width, height, opts) {
       }
       c.stroke();
 
+      // The home's own walls twice as heavy, so it stands out in black and
+      // white, then its hiding place, and the young one on the facit.
+      if (home) {
+        const wall = c.lineWidth;
+        c.lineWidth = 2 * wall;
+        c.lineCap = 'round';
+        c.beginPath();
+        for (let r = home.r0; r < home.r0 + home.size; r++) {
+          for (let k = home.c0; k < home.c0 + home.size; k++) {
+            const v = maze.cells[r * maze.cols + k];
+            const x = mazeX + k * cell, y = mazeY + r * cell;
+            if (r === home.r0 && !(v & N)) { c.moveTo(x, y); c.lineTo(x + cell, y); }
+            if (r === home.r0 + home.size - 1 && !(v & S)) { c.moveTo(x, y + cell); c.lineTo(x + cell, y + cell); }
+            if (k === home.c0 && !(v & W)) { c.moveTo(x, y); c.lineTo(x, y + cell); }
+            if (k === home.c0 + home.size - 1 && !(v & E)) { c.moveTo(x + cell, y); c.lineTo(x + cell, y + cell); }
+          }
+        }
+        c.stroke();
+        const spot = homeSpot(animal);
+        const iconS = hs * 0.62;
+        const iconX = hx + hs / 2 - (reveal ? hs * 0.12 : 0), iconY = hy + hs / 2;
+        drawHidingSpotIcon(c, spot.type, iconX, iconY, iconS);
+        if (reveal) drawAnimal(c, opts.animalKey, iconX + hs * 0.24, iconY + iconS * 0.1, iconS * 0.72, true);
+      }
+
       return { mazeX, mazeY, cell, mazeW, mazeH };
     },
     footer({ U, m, innerW, fy }) {
       // ---------------------------------------------------------------- footer text
-      const realExit = maze.exits[maze.trueExit];
-      const realSpot = animal.spots[maze.trueExit % animal.spots.length];
       c.textAlign = 'left';
-      if (opts.showSolution) {
+      if (home) {
+        const spot = homeSpot(animal);
+        c.fillStyle = pal.ink;
+        c.font = font(700, U(52), pal.display);
+        c.fillText(opts.showSolution ? `FACIT: ${spot.name.toUpperCase()}` : `FIND VEJEN TIL ${animal.childName.toUpperCase()}`, m, fy);
+        c.fillStyle = pal.muted;
+        c.font = font(400, U(32), pal.body);
+        c.fillText(opts.showSolution ? `${animal.childName} gemmer sig ved ${spot.name.toLowerCase()}.` : 'Tegn vejen ind til gemmestedet i midten.', m, fy + U(62));
+      } else if (opts.showSolution) {
+        const realExit = maze.exits[maze.trueExit];
+        const realSpot = animal.spots[maze.trueExit % animal.spots.length];
         c.fillStyle = pal.ink;
         c.font = font(700, U(52), pal.display);
         c.fillText(`FACIT: ${realExit.letter}, ${realSpot.name.toUpperCase()}`, m, fy);
@@ -224,7 +279,8 @@ export function drawSheet(c, width, height, opts) {
         c.font = font(600, U(30), pal.body);
         c.textAlign = 'left';
         const detour = level && level.clueMode === 'detour';
-        c.fillText(detour ? 'Hent dem alle, før du går ud' : 'Saml på vejen', x, fy - U(26));
+        const task = !detour ? 'Saml på vejen' : home ? 'Hent dem alle, før du når frem' : 'Hent dem alle, før du går ud';
+        c.fillText(task, x, fy - U(26));
         const r = U(30);
         c.font = font(400, U(28), pal.body);
         for (const it of clues) {

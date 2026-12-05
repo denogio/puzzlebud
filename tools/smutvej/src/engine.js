@@ -2,9 +2,15 @@
 //
 // A maze is a grid of cells. Each cell stores which of its four sides are
 // OPEN as bits (N=1, E=2, S=4, W=8). The entrance is an opening on the west
-// edge, the exits are openings on the east edge. Exactly one exit is the true
-// one; every other exit is a decoy that looks open but can never be reached
-// from the entrance.
+// edge. Where the goal is depends on level.goal:
+//   'edge'    the exits are openings on the east edge. Exactly one exit is the
+//             true one; every other exit is a decoy that looks open but can
+//             never be reached from the entrance.
+//   'inside'  (Ekspert, Mester) the goal is the animal's home, a closed room
+//             with one door near the middle of the sheet. There are no exits.
+//             The walls around the home are cut loose from the outer wall, so
+//             a hand on the wall from the entrance walks back out without ever
+//             passing the home (see buildInside()).
 //
 // How a sheet is made:
 //   1. Carve a perfect maze (a spanning tree) with Growing Tree. The `newest`
@@ -22,10 +28,13 @@
 //   4. Braid: open some dead ends into loops, the short ones first, both in
 //      the true maze and inside the decoy pockets. Short dead ends are seen
 //      through at a glance, so turning them into loops leaves more real
-//      choices. Loops do NOT defeat the hand-on-the-wall trick here: the
-//      entrance and the true exit both sit on the outer wall, so following
-//      either wall always gets out. The measure counts that walk instead
-//      (see hardness()). Never shortens the route much or reconnects a decoy.
+//      choices. On 'edge' levels loops do NOT defeat the hand-on-the-wall
+//      trick: the entrance and the true exit both sit on the outer wall, so
+//      following either wall always gets out; the measure counts that walk
+//      instead (see hardness()). On 'inside' levels the home is already cut
+//      loose before braiding, and opening walls never joins wall pieces, so
+//      the trick stays dead. Never shortens the route much, reconnects a
+//      decoy or gives the home a second door.
 //   5. Place the items (on the route for the youngest, at the end of deep
 //      side passages from level 3).
 //   6. Do all of this for several candidates. A candidate is dropped when a
@@ -41,13 +50,14 @@
 //   glance and costs nothing. Every cell a solver enters costs 1 (backing out
 //   is free), every real decision (two or more live options) CHOICE.
 //   forward    goal-directed, depth-first, from the entrance; tries the option
-//              that gets closest to the east edge first.
+//              that gets closest to the east edge (or to the home) first.
 //   backward   the same from the exits towards the entrance. A decoy exit is
 //              only rejected once its pocket is searched out; on average half
 //              the decoys are tried before the true exit.
 //   wallLeft,  a hand on the left (right) wall from the entrance. With the
 //   wallRight  entrance and the exit on the outer wall this always gets out;
-//              it costs the cells passed on the way, no decisions.
+//              it costs the cells passed on the way, no decisions. With the
+//              goal inside it never arrives (Infinity), so it never wins.
 //   random     short-sighted: depth-first with the eye but no sense of
 //              direction, options in random order (average of a few fixed
 //              runs, so the measure stays deterministic).
@@ -161,14 +171,21 @@ export function shortestPath(maze, from, to) {
   return pathTo(parent, from, to);
 }
 
+// The cell a solver must reach: the true exit, or the home inside the maze.
+export function goalCell(maze) {
+  return maze.home ? maze.home.cell : maze.exits[maze.trueExit].cell;
+}
+
 // ---------------------------------------------------------------- carving
 
-function carve(maze, rng, { newest, twist }) {
+// `blocked` (optional) marks cells the carving leaves alone (the home room).
+function carve(maze, rng, { newest, twist }, blocked = null) {
   const size = maze.cols * maze.rows;
-  const visited = new Uint8Array(size);
+  const visited = blocked ? Uint8Array.from(blocked) : new Uint8Array(size);
   const cameFrom = new Uint8Array(size); // direction we entered by
   const active = [];
-  const start = rng.int(size);
+  let start = rng.int(size);
+  while (visited[start]) start = rng.int(size);
   visited[start] = 1;
   active.push(start);
 
@@ -303,6 +320,148 @@ function buildCandidate(level, rng, exitCount) {
   return maze;
 }
 
+// ---------------------------------------------------------------- the home inside
+//
+// On levels with goal: 'inside' there are no exits. The goal is the young
+// animal's home, a small square room (level.home cells a side) near the middle
+// of the sheet, with one door. The walls around the home must not hang
+// together with the outer wall: a hand on the wall from the entrance only ever
+// follows the walls joined to the outer wall, so it then goes round and comes
+// back out without passing the home.
+
+// The room: a home x home block near the middle, jittered a little.
+function homeRoom(level, rng) {
+  const { cols, rows } = level;
+  const k = level.home || 4;
+  const jc = Math.floor(cols * 0.08), jr = Math.floor(rows * 0.08);
+  const c0 = Math.floor((cols - k) / 2) - jc + rng.int(2 * jc + 1);
+  const r0 = Math.floor((rows - k) / 2) - jr + rng.int(2 * jr + 1);
+  const cells = [];
+  for (let r = r0; r < r0 + k; r++) for (let c = c0; c < c0 + k; c++) cells.push(r * cols + c);
+  return { r0, c0, size: k, cells };
+}
+
+// The walls as a graph on the grid's corner points ((cols+1) x (rows+1)).
+// Returns the shortest chain of wall segments from the home's walls to the
+// outer wall, as the cell pairs each segment separates ({ a, d }: open side d
+// of cell a to remove it), or null when the home's walls stand free.
+function wallChain(maze, home) {
+  const { cols, rows, cells } = maze;
+  const P = cols + 1;
+  const cell = (r, c) => r * cols + c;
+  // Segment from point (r,c) to the right / downwards: is there a wall?
+  const right = (r, c) => (r < rows ? !(cells[cell(r, c)] & N) : !(cells[cell(rows - 1, c)] & S));
+  const down = (r, c) => (c < cols ? !(cells[cell(r, c)] & W) : !(cells[cell(r, cols - 1)] & E));
+  const prev = new Int32Array(P * (rows + 1)).fill(-2);
+  const queue = [];
+  const { r0, c0, size } = home;
+  for (let r = r0; r <= r0 + size; r++) {
+    for (let c = c0; c <= c0 + size; c++) { prev[r * P + c] = -1; queue.push(r * P + c); }
+  }
+  const outer = (p) => { const r = Math.floor(p / P), c = p % P; return r === 0 || c === 0 || r === rows || c === cols; };
+  for (let h = 0; h < queue.length; h++) {
+    const p = queue[h];
+    if (outer(p)) {
+      const chain = [];
+      for (let q = p; prev[q] >= 0; q = prev[q]) {
+        const a = Math.min(q, prev[q]), b = Math.max(q, prev[q]);
+        const r = Math.floor(a / P), c = a % P;
+        // Horizontal (a, a+1) is the north side of cell (r, c); vertical
+        // (a, a+P) the west side of cell (r, c). Only inner segments can go.
+        if (b === a + 1 && r > 0 && r < rows) chain.push({ a: cell(r, c), d: N });
+        if (b === a + P && c > 0 && c < cols) chain.push({ a: cell(r, c), d: W });
+      }
+      return chain;
+    }
+    const r = Math.floor(p / P), c = p % P;
+    const steps = [];
+    if (c < cols && right(r, c)) steps.push(p + 1);
+    if (c > 0 && right(r, c - 1)) steps.push(p - 1);
+    if (r < rows && down(r, c)) steps.push(p + P);
+    if (r > 0 && down(r - 1, c)) steps.push(p - P);
+    for (const q of steps) if (prev[q] === -2) { prev[q] = p; queue.push(q); }
+  }
+  return null;
+}
+
+// Free the home's walls from the outer wall: open one segment of the chain
+// at a time, the one that shortens the route least, until no chain is left.
+// Every opening makes a loop around the home. Opening walls never joins wall
+// pieces again, so braiding afterwards keeps the home free.
+function freeHome(maze, inRoom, rng) {
+  const goal = maze.home.cell;
+  for (let round = 0; round < 64; round++) {
+    const chain = wallChain(maze, maze.home);
+    if (!chain) return true;
+    let best = null, bestScore = -Infinity;
+    for (const { a, d } of chain) {
+      const b = neighbour(maze, a, d);
+      if (inRoom[a] || inRoom[b]) continue;
+      link(maze, a, d);
+      const s = bfs(maze, maze.entrance).dist[goal] + rng.next();
+      unlink(maze, a, d);
+      if (s > bestScore) { bestScore = s; best = { a, d }; }
+    }
+    if (!best) return false;
+    link(maze, best.a, best.d);
+    maze.loops++;
+  }
+  return false;
+}
+
+function buildInside(level, rng) {
+  const { cols, rows } = level;
+  const maze = {
+    cols, rows,
+    cells: new Uint8Array(cols * rows),
+    entrance: 0,
+    exits: [],
+    trueExit: -1,
+    home: null,
+    solution: [],
+    loops: 0,
+    cuts: []
+  };
+  const room = homeRoom(level, rng);
+  const inRoom = new Uint8Array(cols * rows);
+  for (const i of room.cells) inRoom[i] = 1;
+  carve(maze, rng, level, inRoom);
+  // The room is one open space.
+  for (const a of room.cells) {
+    for (const d of [E, S]) { const b = neighbour(maze, a, d); if (b >= 0 && inRoom[b]) link(maze, a, d); }
+  }
+
+  const lo = Math.floor(rows * 0.25), hi = Math.ceil(rows * 0.75) - 1;
+  maze.entrance = (lo + rng.int(Math.max(1, hi - lo + 1))) * cols;
+  maze.cells[maze.entrance] |= W;
+
+  // The door: on the side of the room the maze reaches last.
+  const tree = bfs(maze, maze.entrance);
+  let door = null;
+  for (const a of room.cells) {
+    for (const d of DIRS) {
+      const b = neighbour(maze, a, d);
+      if (b < 0 || inRoom[b]) continue;
+      const s = tree.dist[b] + rng.next();
+      if (!door || s > door.s) door = { a, d, b, s };
+    }
+  }
+  link(maze, door.a, door.d);
+  maze.home = { cell: door.a, door: door.b, r0: room.r0, c0: room.c0, size: room.size };
+  if (!freeHome(maze, inRoom, rng)) return null;
+  maze.solution = shortestPath(maze, maze.entrance, door.a);
+  return maze;
+}
+
+// The home's cells (empty for a sheet with exits).
+export function homeCells(maze) {
+  if (!maze.home) return [];
+  const { r0, c0, size } = maze.home;
+  const out = [];
+  for (let r = r0; r < r0 + size; r++) for (let c = c0; c < c0 + size; c++) out.push(r * maze.cols + c);
+  return out;
+}
+
 // Length of the dead-end corridor that ends at cell a: steps back to the
 // first fork (or to the route, the entrance or an exit).
 function stubLength(maze, a, stop) {
@@ -326,13 +485,15 @@ function stubLength(maze, a, stop) {
 function braid(maze, level, rng) {
   const { cols, rows } = maze;
   const size = cols * rows;
-  const target = maze.exits[maze.trueExit].cell;
+  const target = goalCell(maze);
   const onSolution = new Uint8Array(size);
   for (const i of maze.solution) onSolution[i] = 1;
-  // Which piece every cell is in: 0 the true maze, k > 0 the k-th pocket.
+  // Which piece every cell is in: 0 the true maze, k > 0 the k-th pocket,
+  // -1 the home (it keeps its one door).
   const piece = new Int32Array(size).fill(-1);
   const reach = bfs(maze, maze.entrance);
   for (let i = 0; i < size; i++) if (reach.dist[i] >= 0) piece[i] = 0;
+  for (const i of homeCells(maze)) piece[i] = -1;
   let k = 0;
   for (const x of maze.exits) {
     if (x.real || piece[x.cell] >= 0) continue;
@@ -350,8 +511,9 @@ function braid(maze, level, rng) {
   }
   dead.sort((a, b) => (a.len - b.len) || (a.r - b.r));
   const want = Math.round(dead.length * level.braid);
+  let opened = 0;
   for (const { cell: a } of dead) {
-    if (maze.loops >= want) break;
+    if (opened >= want) break;
     if (degree(maze, a) !== 1) continue;
     const opts = DIRS.filter((d) => {
       const b = neighbour(maze, a, d);
@@ -365,8 +527,7 @@ function braid(maze, level, rng) {
       const check = bfs(maze, maze.entrance);
       ok = check.dist[target] + 1 >= minLen && maze.exits.every((x) => x.real || check.dist[x.cell] < 0);
     }
-    if (ok) maze.loops++;
-    else unlink(maze, a, d);
+    if (ok) { opened++; maze.loops++; } else unlink(maze, a, d);
   }
   maze.solution = shortestPath(maze, maze.entrance, target);
 }
@@ -385,6 +546,7 @@ export function measure(maze) {
   let decisions = 0;
   const decisionAt = [];
   for (let k = 0; k < sol.length; k++) {
+    if (maze.home && k === sol.length - 1) continue; // the open room is no choice
     const extra = degree(maze, sol[k]) - (k === 0 || k === sol.length - 1 ? 1 : 2);
     if (extra > 0) { decisions++; decisionAt.push(k / Math.max(1, sol.length - 1)); }
   }
@@ -546,9 +708,9 @@ function walker(maze, start, goalOf, isGoal, walked, rng = null) {
 // the wall.
 const LEFT = { [N]: W, [E]: N, [S]: E, [W]: S };
 const RIGHT = { [N]: E, [E]: S, [S]: W, [W]: N };
-function wallWalker(maze, hand, short) {
+export function wallWalker(maze, hand, short = new Uint8Array(maze.cols * maze.rows)) {
   const size = maze.cols * maze.rows;
-  const target = maze.exits[maze.trueExit].cell;
+  const target = goalCell(maze);
   const turn = hand === 'left' ? LEFT : RIGHT, away = hand === 'left' ? RIGHT : LEFT;
   const walked = new Uint8Array(size);
   let at = maze.entrance, face = E, cost = 1;
@@ -595,12 +757,14 @@ export function hardness(maze) {
   const { cols, rows } = maze;
   const size = cols * rows;
   const sol = maze.solution;
-  const target = maze.exits[maze.trueExit].cell;
+  const target = goalCell(maze);
 
-  // Forwards: from the entrance, heading east; any exit it reaches is the true one.
+  // Forwards: from the entrance, heading east (any exit it reaches is the true
+  // one), or heading for the home inside the maze.
   const zero = () => 0;
   const fwdWalked = new Uint8Array(size);
-  const fwd = walker(maze, maze.entrance, (i) => cols - 1 - (i % cols), (i) => i === target, fwdWalked);
+  const towardGoal = maze.home ? (i) => manhattan(maze, i, target) : (i) => cols - 1 - (i % cols);
+  const fwd = walker(maze, maze.entrance, towardGoal, (i) => i === target, fwdWalked);
 
   // Backwards: from each exit, heading for the entrance. A decoy is rejected
   // only when its pocket is searched out; on average half of them are tried
@@ -673,20 +837,41 @@ export function verify(maze) {
   const problems = [];
   const reach = bfs(maze, maze.entrance);
   if (!(maze.cells[maze.entrance] & W)) problems.push('entrance is closed');
-  maze.exits.forEach((x) => {
-    if (!(maze.cells[x.cell] & E)) problems.push(`exit ${x.letter} is closed`);
-    if (x.real && reach.dist[x.cell] < 0) problems.push(`true exit ${x.letter} is unreachable`);
-    if (!x.real && reach.dist[x.cell] >= 0) problems.push(`decoy exit ${x.letter} is reachable`);
-  });
-  if (maze.exits.filter((x) => x.real).length !== 1) problems.push('not exactly one true exit');
+  if (maze.home) {
+    // Exactly one goal: the home, with one door, no exits, and out of reach
+    // for a hand on either wall.
+    if (maze.exits.length) problems.push('a sheet with a home has no exits');
+    const room = new Set(homeCells(maze));
+    if (!room.has(maze.home.cell)) problems.push('the goal is not in the home');
+    if (reach.dist[maze.home.cell] < 0) problems.push('the home is unreachable');
+    let doors = 0;
+    for (const a of room) {
+      for (const d of DIRS) {
+        const b = neighbour(maze, a, d);
+        if ((maze.cells[a] & d) && (b < 0 || !room.has(b))) doors++;
+      }
+    }
+    if (doors !== 1) problems.push(`the home has ${doors} doors`);
+    for (let i = 0; i < maze.cols * maze.rows; i++) {
+      if ((maze.cells[i] & E) && i % maze.cols === maze.cols - 1) problems.push('an exit on the east edge');
+    }
+    if (Number.isFinite(wallWalker(maze, 'left')) || Number.isFinite(wallWalker(maze, 'right'))) problems.push('a hand on the wall reaches the home');
+  } else {
+    maze.exits.forEach((x) => {
+      if (!(maze.cells[x.cell] & E)) problems.push(`exit ${x.letter} is closed`);
+      if (x.real && reach.dist[x.cell] < 0) problems.push(`true exit ${x.letter} is unreachable`);
+      if (!x.real && reach.dist[x.cell] >= 0) problems.push(`decoy exit ${x.letter} is reachable`);
+    });
+    if (maze.exits.filter((x) => x.real).length !== 1) problems.push('not exactly one true exit');
+  }
   const sol = maze.solution;
   if (!sol || sol[0] !== maze.entrance) problems.push('route does not start at the entrance');
   else {
-    if (sol[sol.length - 1] !== maze.exits[maze.trueExit].cell) problems.push('route does not end at the true exit');
+    if (sol[sol.length - 1] !== goalCell(maze)) problems.push('route does not end at the goal');
     for (let k = 1; k < sol.length; k++) {
       if (!isOpen(maze, sol[k - 1], sol[k])) { problems.push(`route crosses a wall at step ${k}`); break; }
     }
-    const shortest = reach.dist[maze.exits[maze.trueExit].cell] + 1;
+    const shortest = reach.dist[goalCell(maze)] + 1;
     if (sol.length !== shortest) problems.push('route is not the shortest way');
   }
   return problems;
@@ -796,7 +981,7 @@ function placeItems(maze, level, rng) {
 // The whole walk the sheet asks for: from the entrance, past every item to
 // collect (in whichever order is shortest), out through the true exit.
 export function itemTour(maze, clues = maze.clues) {
-  const target = maze.exits[maze.trueExit].cell;
+  const target = goalCell(maze);
   if (!clues.length) return maze.solution.slice();
   const stops = [maze.entrance, ...clues.map((c) => c.cell)];
   const trees = stops.map((s) => bfs(maze, s));
@@ -847,14 +1032,15 @@ export function exitChoices(level) {
 
 export function generate(level, seed) {
   const rng = createRng(seed >>> 0);
-  const counts = exitChoices(level);
+  const inside = level.goal === 'inside';
+  const counts = inside ? [0] : exitChoices(level);
   let best = null, bestScore = -Infinity, bestH = null;
   // Rarely every candidate fails a check; then keep drawing (deterministic,
   // the same seed always gives the same sheet).
   for (let k = 0; k < level.candidates || (!best && k < 8 * level.candidates); k++) {
     const crng = rng.fork();
-    const maze = buildCandidate(level, crng, counts[k % counts.length]);
-    if (verify(maze).length) continue;
+    const maze = inside ? buildInside(level, crng) : buildCandidate(level, crng, counts[k % counts.length]);
+    if (!maze || verify(maze).length) continue;
     if (level.braid > 0) {
       braid(maze, level, crng);
       if (verify(maze).length) continue;
