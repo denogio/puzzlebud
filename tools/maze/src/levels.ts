@@ -90,7 +90,7 @@ export const LEVELS: Level[] = [
     key: 'expert', goal: 'inside', home: 4,
     cols: 48, rows: 32,
     newest: 1.0, twist: 0.6, braid: 0.17,
-    candidates: 48, clues: 4, clueMode: 'detour', detourDepth: 8, decoyItems: 4
+    candidates: 64, clues: 4, clueMode: 'detour', detourDepth: 8, decoyItems: 4
   },
   {
     key: 'master', goal: 'inside', home: 4,

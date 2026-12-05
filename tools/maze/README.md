@@ -14,10 +14,10 @@ Niveauerne har kun navne, ingen alder.
 | Mellem | 16 × 11 | 11,9 mm | 1 af 3 udgange | 3, på vejen, 1 lokkedue | 10 / 1 | 78 |
 | Svær | 24 × 16 | 8,0 mm | 1 af 2 til 4 udgange | 3, i sidegange, 2 lokkeduer, få løkker | 20 / 1 | 163 |
 | Meget svær | 34 × 23 | 5,6 mm | 1 af 2 til 4 udgange | 4, i sidegange, 3 lokkeduer, løkker | 30 / 2 | 316 |
-| Ekspert | 48 × 32 | 4,2 mm | hjemmet i midten | 4, i sidegange, 4 lokkeduer, løkker, lange gange | – | 884 |
-| Mester | 58 × 33 | 4,1 mm | hjemmet i midten | 4, i sidegange, 4 lokkeduer, få løkker, lange gange | – | 1187 |
+| Ekspert | 48 × 32 | 4,2 mm | hjemmet i midten | 4, i sidegange, 4 lokkeduer, løkker, lange gange | – | 879 |
+| Mester | 58 × 33 | 4,1 mm | hjemmet i midten | 4, i sidegange, 4 lokkeduer, få løkker, lange gange | – | 1180 |
 
-Sværheden er gennemsnittet over 24 ark, målt med `hardness()` (se nedenfor) som den nemmeste strategi. Før målet kom ind i midten, lå Ekspert på 556 og Mester på 823. Ekspert og Mester er målt igen med baglæns fra døren (se nedenfor). Arkene fra før lå på 871 og 1133 med de gamle strategier, men kun på 562 og 849 med baglæns fra døren. Derfor har Ekspert fået længere gange (`newest` 1,0) og flere kandidater (48), og Mester et bredere gitter og 96 kandidater. Cellen er mindst 4,0 mm på A4, så der er plads til en blyantstreg.
+Sværheden er gennemsnittet over 24 ark, målt med `hardness()` (se nedenfor) som den nemmeste strategi. Før målet kom ind i midten, lå Ekspert på 556 og Mester på 823. Ekspert og Mester er målt igen med baglæns fra døren (se nedenfor). Arkene fra før lå på 871 og 1133 med de gamle strategier, men kun på 562 og 849 med baglæns fra døren. Derfor har Ekspert fået længere gange (`newest` 1,0) og flere kandidater (64), og Mester et bredere gitter og 96 kandidater. Hånden på væggen fra døren tog senere yderligere lidt af arkene (884 → 834 og 1187 → 1150); med 64 kandidater på Ekspert ligger de nu på 879 og 1180. Cellen er mindst 4,0 mm på A4, så der er plads til en blyantstreg.
 
 Opskrifterne står i `src/levels.ts`. Niveauernes navne står i `locales/*.json` under `level`.
 
@@ -40,11 +40,12 @@ Der er ingen falske udgange på de to niveauer. Når hjemmet kan ses midt på ar
 
 ## Sværhed
 
-`hardness()` i `src/engine.ts` simulerer op til syv måder at løse arket på. En sidegang, der ender inden for 3 felter, afvises med et blik og koster intet.
+`hardness()` i `src/engine.ts` simulerer op til ni måder at løse arket på. En sidegang, der ender inden for 3 felter, afvises med et blik og koster intet.
 
 - **Forfra**: målrettet, dybde-først fra start mod højre kant (eller mod hjemmet). Den gren, der kommer tættest på målet, prøves først.
 - **Baglæns**: det samme fra udgangene (eller hjemmet) mod start. Lommen bag hver falsk udgang skal gennemsøges, før udgangen er afvist, og i gennemsnit prøves halvdelen af dem.
 - **Baglæns fra døren** (kun med hjemmet i midten): hjemmet kan ses på arket, så barnet starter ved dørens felt uden for hjemmet og leder mod vestkanten, hvor indgangen er (`backEdge`). En tilfældig løser fra døren (`backRandom`, gennemsnit af tre kørsler) dækker de ark, hvor det betaler sig at gå en anden vej end mod kanten.
+- **Hånden på væggen fra døren**, venstre og højre (`doorLeft`, `doorRight`, kun med hjemmet i midten): fra dørens felt, i den bedste af de fire retninger. Hjemmets vægge hænger ikke sammen med ydervæggen, men indgangen ligger i ydervæggen, så den vej kan nå frem. Den når frem på nogle ark og tæller så som de andre.
 - **Hånden på væggen**, venstre og højre: følg den ene væg fra start. Når både indgangen og den rigtige udgang ligger på ydervæggen, kommer man altid ud på den måde, også med løkker. Det koster de felter, man kommer forbi. Med hjemmet i midten når man aldrig frem, så strategien tæller ikke som den nemmeste.
 - **Tilfældig**: dybde-først med øjet, men uden retningssans (gennemsnit af tre faste kørsler).
 - **Arkets sværhed** er den nemmeste strategi. Hver kandidat måles, og den sværeste beholdes. Fra niveau 3 prøver kandidaterne 2, 3 og 4 udgange, så målet vælger antallet: hver falsk udgang æder plads, der ellers kunne bære lange vildspor.

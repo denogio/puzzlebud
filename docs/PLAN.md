@@ -21,6 +21,7 @@ Opdateres efter hver milepæl.
 - [x] Hånden på væggen virker altid, når indgang og udgang ligger på ydervæggen. Ejeren besluttede 2026-12-05: på Ekspert og Mester ligger målet inde i labyrinten (dyrets hjem nær midten), og væggene rundt om hjemmet hænger ikke sammen med ydervæggen. Hånden på væggen når aldrig frem, og der er ingen falske udgange på de to niveauer. Ekspert gik fra 556 til 798 og Mester fra 823 til 1115, målt med den nemmeste strategi. Let til Meget svær er uændrede
 - [x] Re-review-rettelser: celler på Mester mindst 4,0 mm (nu 52 × 33 med 4,1 mm), og PNG-eksporten skriver 300 dpi ind i filen (en pHYs-blok, `packages/core/src/png.ts`)
 - [x] Opfølgning på review af PR #4: `hardness()` måler også baglæns fra hjemmets dør på Ekspert og Mester. Arkene fra PR #4 faldt da til 562 og 849. Ekspert har nu `newest` 1,0 og 48 kandidater, Mester 58 × 33 og 96 kandidater, og de ligger på 884 og 1187 målt med alle strategier. Let til Meget svær er uændrede. Mester laves på ca. 0,34 s i Chromium (ca. 1,4 s med 4× CPU-throttling). PNG-eksporten viser en fejlbesked, hvis billedet ikke kan laves
+- [x] Review af PR #6: `hardness()` måler også hånden på væggen fra hjemmets dør (begge hænder, bedste startretning). Den nåede indgangen på nogle ark og var nemmere end motorens tal. Ekspert har nu 64 kandidater og ligger på 879, Mester på 1180 (24 ark). Let til Meget svær er uændrede
 - [x] Aldersangivelser fjernet: niveauerne har kun navne
 - [ ] Ny printtest med Ekspert og Mester, nu med målet i midten
 - [ ] Test af print på en rigtig printer i sort-hvid

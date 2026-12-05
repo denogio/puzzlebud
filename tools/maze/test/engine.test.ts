@@ -158,6 +158,9 @@ test('decoy items never share a side passage with an item to collect', () => {
 // Every level is measured by these; the sheets with a home also from its door.
 const STRATEGIES: Strategy[] = ['forward', 'backward', 'wallLeft', 'wallRight', 'random'];
 const DOOR: Strategy[] = ['backEdge', 'backRandom'];
+// A hand on the wall from the door: it arrives on some sheets only (Infinity
+// on the rest), so it is no average to compare, but it counts on every sheet.
+const DOOR_WALL: Strategy[] = ['doorLeft', 'doorRight'];
 // What the measure knew up to PR #4, for comparing with the fixtures of then.
 const OLD: Strategy[] = ['forward', 'backward', 'random'];
 
@@ -228,14 +231,31 @@ test('on a sheet with a home, the measure walks back from the door, and the easi
   for (const level of INSIDE) {
     for (const seed of SEEDS.slice(0, 5)) {
       const h = gen(level, seed).stats;
-      const by = [...STRATEGIES, ...DOOR].map((k) => h[k]!);
+      const by = [...STRATEGIES, ...DOOR, ...DOOR_WALL].map((k) => h[k]!);
       for (const k of DOOR) assert.ok(Number.isFinite(h[k]) && h[k]! > 0, `${level.key} seed ${seed}: ${k} arrives`);
       assert.equal(h.hardness, Math.min(...by), `${level.key} seed ${seed}`);
       assert.equal(h[h.easiest], h.hardness, `${level.key} seed ${seed}: ${h.easiest}`);
     }
   }
   // The sheets with exits have no door: their measure is the one of before.
-  for (const level of EDGE) assert.ok(!('backEdge' in gen(level, SEEDS[0]).stats) && !('backRandom' in gen(level, SEEDS[0]).stats), level.key);
+  for (const level of EDGE) for (const k of [...DOOR, ...DOOR_WALL]) assert.ok(!(k in gen(level, SEEDS[0]).stats), `${level.key} ${k}`);
+});
+
+// The review of PR #6 found that a hand on the wall from the door reached the
+// entrance on some Ekspert and Mester sheets, cheaper than the measure said.
+// It is measured now, so a sheet where it arrives is only as hard as that walk.
+test('a hand on the wall from the door counts where it arrives', () => {
+  let arrives = 0;
+  for (const level of INSIDE) {
+    for (const seed of SEEDS) {
+      const h = gen(level, seed).stats;
+      for (const k of DOOR_WALL) {
+        assert.ok(k in h, `${level.key} seed ${seed}: ${k} measured`);
+        if (Number.isFinite(h[k])) { arrives++; assert.ok(h.hardness <= h[k]!, `${level.key} seed ${seed}: ${k} ${h[k]} vs ${h.hardness}`); }
+      }
+    }
+  }
+  assert.ok(arrives > 0, 'the walk from the door arrives on some sheet');
 });
 
 test('the new Ekspert is markedly harder than the old one, by the easiest strategy', () => {
