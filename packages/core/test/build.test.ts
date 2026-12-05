@@ -6,7 +6,7 @@ import { mkdtemp, rm, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build } from '../../../scripts/build.ts';
-import { root, findTools, externalResources, renderPage } from '../../../scripts/page.ts';
+import { root, findTools, externalResources, renderPage, redirectPage } from '../../../scripts/page.ts';
 
 const FIXTURES = new URL('./fixtures/', import.meta.url).pathname;
 
@@ -14,6 +14,34 @@ async function buildInto(toolsDir: string) {
   const out = await mkdtemp(join(tmpdir(), 'puzzlebud-build-'));
   try { return { out, built: await build({ toolsDir, out, log: () => {} }) }; } catch (e) { await rm(out, { recursive: true, force: true }); throw e; }
 }
+
+// Where a redirect page sends the browser: its script, run against a fake
+// location, and the address a browser without JavaScript goes to.
+function follow(html: string, search: string, hash: string): string {
+  const script = /<script>([\s\S]*?)<\/script>/.exec(html)![1]!;
+  let to = '';
+  new Function('location', script)({ search, hash, replace: (url: string) => { to = url; } });
+  return to;
+}
+const noScript = (html: string) => [/url=([^"]+)"/.exec(html)![1], /<a href="([^"]+)"/.exec(html)![1]];
+
+test('an old address adds its language only when the link names none, and keeps the code', () => {
+  const da = redirectPage('maze', 'da');
+  assert.equal(follow(da, '', ''), '../maze/?lang=da');
+  assert.equal(follow(da, '', '#ark=8P7DS0'), '../maze/?lang=da#ark=8P7DS0');
+  assert.equal(follow(da, '', '#ark=8P7DS0&facit=1'), '../maze/?lang=da#ark=8P7DS0&facit=1');
+  assert.equal(follow(da, '?x=1', '#ark=8P7DS0'), '../maze/?x=1&lang=da#ark=8P7DS0');
+  assert.equal(follow(da, '?lang=en', '#ark=8P7DS0'), '../maze/?lang=en#ark=8P7DS0', 'a language in the query wins');
+  assert.equal(follow(da, '', '#ark=8P7DS0&lang=en'), '../maze/#ark=8P7DS0&lang=en', 'a language in the hash wins');
+  assert.equal(follow(da, '', '#lang=en'), '../maze/#lang=en');
+  // Without JavaScript the hash cannot be read, so only the language is kept.
+  assert.deepEqual(noScript(da), ['../maze/?lang=da', '../maze/?lang=da']);
+  // A redirect without a language changes nothing.
+  const plain = redirectPage('maze');
+  assert.equal(follow(plain, '', '#ark=8P7DS0'), '../maze/#ark=8P7DS0');
+  assert.deepEqual(noScript(plain), ['../maze/', '../maze/']);
+  assert.throws(() => redirectPage('maze', "da'; alert(1); '"));
+});
 
 test('every tool with a tool.json is found; legacy/ and folders without one are not', async () => {
   const tools = await findTools(join(root, 'tools'));
@@ -37,7 +65,7 @@ test('the real tools build into self-contained files with no network resources',
     }
     await readFile(join(out, 'site', 'index.html'));
     const moved = await readFile(join(out, 'site', 'smutvej', 'index.html'), 'utf8');
-    assert.match(moved, /\.\.\/maze\//, 'the old address /smutvej/ sends people on to /maze/');
+    assert.equal(follow(moved, '', '#ark=8P7DS0'), '../maze/?lang=da#ark=8P7DS0', 'the old address /smutvej/ sends people on to /maze/, in Danish');
   } finally { await rm(out, { recursive: true, force: true }); }
 });
 

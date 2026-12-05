@@ -26,10 +26,16 @@ export interface ToolInfo {
   path: string;
   status: string;
   entry: string;
-  /** old URL folders that forward to this tool, e.g. ["smutvej"] */
-  redirectFrom?: string[];
+  /**
+   * Old URL folders that forward to this tool. `lang` is the language the
+   * old links were in; it is added when the link does not name one.
+   * E.g. [{ "path": "smutvej", "lang": "da" }]
+   */
+  redirectFrom?: Redirect[];
   page?: { icon?: string };
 }
+
+export interface Redirect { path: string; lang?: string }
 
 /** Texts every tool's locale files must have; the page is made from them. */
 export const REQUIRED_KEYS = ['tool.name', 'page.title', 'page.description', 'page.tagline', 'page.sheetName', 'page.newSheet', 'page.canvasLabel'];
@@ -222,14 +228,23 @@ export async function renderPage(dir: string, mode: 'dev' | 'build' = 'build'): 
 }
 
 // A page that forwards an old address (/smutvej/) to the tool's own
-// (/maze/), keeping the code and the language in the link.
-export function redirectPage(to: string): string {
+// (/maze/). The script keeps the query and the hash (#ark=CODE), and adds
+// the old links' language when the link names none: old Smutvej links were
+// Danish. Without JavaScript only the language can be kept: the hash never
+// reaches the server, and a meta refresh or a link cannot read it. A host
+// redirect (HTTP 301) would keep it, since browsers carry the hash over.
+export function redirectPage(to: string, lang?: string): string {
+  if (!/^[a-z][a-z0-9-]*$/.test(to)) throw new Error(`redirect: bad tool id ${to}`);
+  if (lang !== undefined && !/^[a-z]{2,3}$/.test(lang)) throw new Error(`redirect: bad language ${lang}`);
+  const plain = `../${to}/${lang ? `?lang=${lang}` : ''}`;
   return `<!doctype html>
-<html><head><meta charset="utf-8"><title>${esc(to)}</title>
-<meta http-equiv="refresh" content="0; url=../${esc(to)}/">
+<html${lang ? ` lang="${lang}"` : ''}><head><meta charset="utf-8"><title>${esc(to)}</title>
+<meta http-equiv="refresh" content="0; url=${esc(plain)}">
 <link rel="canonical" href="../${esc(to)}/">
-<script>location.replace('../${to}/' + location.search + location.hash);</script>
-</head><body><p><a href="../${esc(to)}/">${esc(to)}</a></p></body></html>
+<script>var s = location.search, h = location.hash, l = '${lang || ''}';
+if (l && !/[?&#]lang=/.test(s + h)) s += (s ? '&' : '?') + 'lang=' + l;
+location.replace('../${to}/' + s + h);</script>
+</head><body><p><a href="${esc(plain)}">${esc(to)}</a></p></body></html>
 `;
 }
 

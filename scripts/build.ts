@@ -31,8 +31,8 @@ export async function build({ toolsDir = join(root, 'tools'), out = join(root, '
     await mkdir(join(site, tool.id), { recursive: true });
     await writeFile(join(site, tool.id, 'index.html'), html);
     for (const old of tool.redirectFrom || []) {
-      await mkdir(join(site, old), { recursive: true });
-      await writeFile(join(site, old, 'index.html'), redirectPage(tool.id));
+      await mkdir(join(site, old.path), { recursive: true });
+      await writeFile(join(site, old.path, 'index.html'), redirectPage(tool.id, old.lang));
     }
     log(`built ${tool.id}: ${relative(root, file)} (${(html.length / 1024).toFixed(0)} kB)`);
     built.push({ id: tool.id, file, html });
