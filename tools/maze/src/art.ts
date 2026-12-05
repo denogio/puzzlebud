@@ -1,5 +1,4 @@
-// @ts-nocheck -- typed in phase 2b (child task)
-// Smutvej illustrations: the animals, the hiding places and the clue items,
+// Maze illustrations: the animals, the hiding places and the clue items,
 // drawn as vector paths on a 2D canvas so they stay sharp at any print size.
 // Moved unchanged from the first version (legacy/eventyrlabyrint-v1.html);
 // these drawings are the sheet's own artwork and keep their own colours.
@@ -7,7 +6,7 @@
 // Every function takes a CanvasRenderingContext2D first and draws centred on
 // (cx, cy) at size s (or radius r).
 
-export function drawRoundRect(c, x, y, w, h, r) {
+export function drawRoundRect(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
   c.beginPath();
   c.moveTo(x + r, y);
   c.lineTo(x + w - r, y);
@@ -21,7 +20,7 @@ export function drawRoundRect(c, x, y, w, h, r) {
   c.closePath();
 }
 
-export function drawPineTree(c, cx, cy, s) {
+export function drawPineTree(c: CanvasRenderingContext2D, cx: number, cy: number, s: number): void {
   c.save();
   c.translate(cx, cy);
   // Stamme
@@ -51,7 +50,7 @@ export function drawPineTree(c, cx, cy, s) {
   c.restore();
 }
 
-export function drawAnimal(c, type, cx, cy, size, isBaby) {
+export function drawAnimal(c: CanvasRenderingContext2D, type: string, cx: number, cy: number, size: number, isBaby?: boolean): void {
   c.save();
   c.translate(cx, cy);
   const s = isBaby ? size * 0.78 : size;
@@ -628,7 +627,7 @@ export function drawAnimal(c, type, cx, cy, size, isBaby) {
   c.restore();
 }
 
-export function drawHidingSpotIcon(c, type, cx, cy, s) {
+export function drawHidingSpotIcon(c: CanvasRenderingContext2D, type: string, cx: number, cy: number, s: number): void {
   c.save();
   c.translate(cx, cy);
 
@@ -817,7 +816,7 @@ export function drawHidingSpotIcon(c, type, cx, cy, s) {
 
 // frame: { fill, stroke } for the disc behind the item; the sheet passes its
 // own palette so a found item can light up in the page's highlight colour.
-export function drawClueMarker(c, id, cx, cy, r, frame = { fill: '#fef3c7', stroke: '#b45309' }) {
+export function drawClueMarker(c: CanvasRenderingContext2D, id: string, cx: number, cy: number, r: number, frame: { fill: string; stroke: string } = { fill: '#fef3c7', stroke: '#b45309' }): void {
   c.save();
   c.translate(cx, cy);
   c.fillStyle = frame.fill;

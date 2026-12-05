@@ -1,18 +1,19 @@
-// @ts-nocheck -- typed in phase 2b (child task)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { generate, verify, verifyItems, measure, hardness, decoyPockets, exitChoices, bfs, isOpen, goalCell, homeCells, neighbour, shortestPath, N, E, S, W } from '../src/engine.ts';
 import { LEVELS, levelByKey } from '../src/levels.ts';
+import type { Level } from '../src/levels.ts';
+import type { Maze, Strategy, Walkable } from '../src/engine.ts';
 import { drawSheet, PRINT_PX } from '../src/sheet.ts';
 import { ANIMALS } from '../src/themes.ts';
 
 // Sheets are made once per level and seed and shared between the tests.
-const made = new Map();
-function gen(level, seed) {
+const made = new Map<string, Maze>();
+function gen(level: Level, seed: number): Maze {
   const key = `${level.key}/${seed}`;
   if (!made.has(key)) made.set(key, generate(level, seed));
-  return made.get(key);
+  return made.get(key)!;
 }
 
 const SEEDS = Array.from({ length: 25 }, (_, i) => (i * 2654435761) >>> 2);
@@ -28,8 +29,8 @@ for (const level of LEVELS) {
       if (level.goal === 'inside') {
         // Exactly one goal: the home, no exits at all.
         assert.equal(m.exits.length, 0);
-        assert.ok(homeCells(m).includes(m.home.cell));
-        assert.ok(reach.dist[m.home.cell] >= 0, 'home reachable');
+        assert.ok(homeCells(m).includes(m.home!.cell));
+        assert.ok(reach.dist[m.home!.cell] >= 0, 'home reachable');
       } else {
         assert.ok(exitChoices(level).includes(m.exits.length), `exit count ${m.exits.length}`);
         assert.equal(m.exits.filter((x) => x.real).length, 1);
@@ -39,7 +40,7 @@ for (const level of LEVELS) {
         }
       }
       // The facit route is the shortest way to the goal.
-      assert.equal(m.solution.length, shortestPath(m, m.entrance, goalCell(m)).length, `shortest route, seed ${seed}`);
+      assert.equal(m.solution.length, shortestPath(m, m.entrance, goalCell(m))!.length, `shortest route, seed ${seed}`);
       assert.equal(m.clues.length, level.clues);
       assert.deepEqual(verifyItems(m, level), [], `items, seed ${seed}`);
       for (const c of m.clues) {
@@ -151,11 +152,11 @@ test('decoy items never share a side passage with an item to collect', () => {
 
 // ---------------------------------------------------------------- hardness
 
-const STRATEGIES = ['forward', 'backward', 'wallLeft', 'wallRight', 'random'];
+const STRATEGIES: Strategy[] = ['forward', 'backward', 'wallLeft', 'wallRight', 'random'];
 
-const average = (sheets) => {
-  const out = Object.fromEntries(STRATEGIES.concat('hardness').map((k) => [k, 0]));
-  for (const h of sheets) for (const k in out) out[k] += h[k] / sheets.length;
+const average = (sheets: object[]) => {
+  const out = Object.fromEntries((STRATEGIES as string[]).concat('hardness').map((k) => [k, 0]));
+  for (const h of sheets) for (const k in out) out[k] += (h as Record<string, number>)[k] / sheets.length;
   return out;
 };
 const HARD = LEVELS.map((lvl) => average(SEEDS.slice(0, 12).map((seed) => gen(lvl, seed).stats)));
@@ -163,8 +164,8 @@ const HARD = LEVELS.map((lvl) => average(SEEDS.slice(0, 12).map((seed) => gen(lv
 test('there are six levels with English ids and no ages (their names are in the locales)', () => {
   assert.deepEqual(LEVELS.map((l) => l.key), ['easy', 'medium', 'hard', 'very-hard', 'expert', 'master']);
   for (const l of LEVELS) {
-    assert.equal(l.name, undefined, `${l.key}: the name is in locales/*.json`);
-    assert.equal(l.age, undefined, `${l.key} has no age`);
+    assert.equal((l as { name?: unknown }).name, undefined, `${l.key}: the name is in locales/*.json`);
+    assert.equal((l as { age?: unknown }).age, undefined, `${l.key} has no age`);
   }
 });
 
@@ -197,7 +198,7 @@ test('Ekspert and Mester are at least as hard as after PR #3, by every strategy 
 
 test('the new Ekspert is markedly harder than the old one, by the easiest strategy', () => {
   const old = JSON.parse(readFileSync(new URL('./fixtures/old-ekspert.json', import.meta.url), 'utf8')).sheets
-    .map((o) => hardness({ ...o, cells: Uint8Array.from(o.cells, (ch) => parseInt(ch, 16)) }));
+    .map((o: Omit<Walkable, 'cells'> & { cells: string }) => hardness({ ...o, cells: Uint8Array.from(o.cells, (ch) => parseInt(ch, 16)) }));
   const was = average(old);
   const now = HARD[LEVELS.findIndex((l) => l.key === 'expert')];
   assert.ok(now.hardness >= 1.5 * was.hardness, `old ${Math.round(was.hardness)}, new ${Math.round(now.hardness)}`);
@@ -254,18 +255,18 @@ test('every decoy pocket meets the level minimum: no free answers from behind', 
   for (const level of EDGE) {
     for (const seed of SEEDS.slice(0, 12)) {
       for (const p of decoyPockets(gen(level, seed))) {
-        assert.ok(p.cells >= level.pocket.cells && p.forks >= level.pocket.forks,
+        assert.ok(p.cells >= level.pocket!.cells && p.forks >= level.pocket!.forks,
           `${level.key} seed ${seed}: exit ${p.exit} has ${p.cells} cells, ${p.forks} forks`);
       }
     }
   }
   for (let i = 1; i < EDGE.length; i++) {
-    assert.ok(EDGE[i].pocket.cells > EDGE[i - 1].pocket.cells, `pocket minimum grows at ${EDGE[i].key}`);
+    assert.ok(EDGE[i].pocket!.cells > EDGE[i - 1].pocket!.cells, `pocket minimum grows at ${EDGE[i].key}`);
   }
 });
 
 test('every level prints cells wide enough for a pencil (at least 4.0 mm)', () => {
-  const ctx = new Proxy({}, { get: (_, n) => (n === 'measureText' ? (t) => ({ width: String(t).length * 10 }) : () => {}), set: () => true });
+  const ctx = new Proxy({} as CanvasRenderingContext2D, { get: (_, n) => (n === 'measureText' ? (t: unknown) => ({ width: String(t).length * 10 }) : () => {}), set: () => true });
   const pal = { paper: '#fff', sheet: '#fff', ink: '#000', muted: '#555', rule: '#999', start: '#00f', route: '#00f', solution: '#f00', found: '#0f0', display: 'serif', body: 'sans-serif' };
   for (const level of LEVELS) {
     const maze = gen(level, 7);
@@ -280,9 +281,9 @@ test('every level prints cells wide enough for a pencil (at least 4.0 mm)', () =
 // A hand on one wall, written out here on its own (not the engine's walker):
 // from the entrance, facing east, keep the hand on the wall until the walk
 // leaves the maze again through the entrance. Returns the cells passed.
-const TURN = { left: { [N]: W, [E]: N, [S]: E, [W]: S }, right: { [N]: E, [E]: S, [S]: W, [W]: N } };
-const BACK = { [N]: S, [E]: W, [S]: N, [W]: E };
-function handOnWall(m, hand) {
+const TURN: Record<'left' | 'right', Record<number, number>> = { left: { [N]: W, [E]: N, [S]: E, [W]: S }, right: { [N]: E, [E]: S, [S]: W, [W]: N } };
+const BACK: Record<number, number> = { [N]: S, [E]: W, [S]: N, [W]: E };
+function handOnWall(m: Maze, hand: 'left' | 'right') {
   const turn = TURN[hand], away = TURN[hand === 'left' ? 'right' : 'left'];
   const passed = new Set([m.entrance]);
   let at = m.entrance, face = E;
@@ -304,7 +305,7 @@ test('Ekspert and Mester hide the goal inside: a hand on either wall never reach
     for (const seed of SEEDS) {
       const m = gen(level, seed);
       const room = homeCells(m);
-      for (const hand of ['left', 'right']) {
+      for (const hand of ['left', 'right'] as const) {
         const walk = handOnWall(m, hand);
         assert.ok(walk.out, `${level.key} seed ${seed}: the ${hand} hand comes back out of the entrance`);
         assert.ok(room.every((i) => !walk.passed.has(i)), `${level.key} seed ${seed}: the ${hand} hand passes the home`);
@@ -320,7 +321,7 @@ test('the home is a room near the middle with one door and no exits on the edge'
   for (const level of INSIDE) {
     for (const seed of SEEDS.slice(0, 12)) {
       const m = gen(level, seed);
-      const { r0, c0, size } = m.home;
+      const { r0, c0, size } = m.home!;
       assert.equal(size, level.home);
       const midR = r0 + size / 2, midC = c0 + size / 2;
       assert.ok(Math.abs(midR - level.rows / 2) <= level.rows * 0.1, `${level.key} seed ${seed}: row ${midR}`);
@@ -330,7 +331,7 @@ test('the home is a room near the middle with one door and no exits on the edge'
       for (const a of room) for (const d of [N, E, S, W]) if ((m.cells[a] & d) && !room.has(neighbour(m, a, d))) doors++;
       assert.equal(doors, 1, `${level.key} seed ${seed}`);
       for (let r = 0; r < m.rows; r++) assert.equal(m.cells[r * m.cols + m.cols - 1] & E, 0, 'no exit on the east edge');
-      assert.equal(m.solution[m.solution.length - 1], m.home.cell);
+      assert.equal(m.solution[m.solution.length - 1], m.home!.cell);
       for (const it of [...m.clues, ...m.decoys]) assert.ok(!room.has(it.cell), 'no item inside the home');
     }
   }
