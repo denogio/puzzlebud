@@ -6,7 +6,7 @@
 //   'edge'    the exits are openings on the east edge. Exactly one exit is the
 //             true one; every other exit is a decoy that looks open but can
 //             never be reached from the entrance.
-//   'inside'  (Ekspert, Mester) the goal is the animal's home, a closed room
+//   'inside'  (Meget svær, Ekspert, Mester) the goal is the animal's home, a closed room
 //             with one door near the middle of the sheet. There are no exits.
 //             The walls around the home are cut loose from the outer wall, so
 //             a hand on the wall from the entrance walks back out without ever

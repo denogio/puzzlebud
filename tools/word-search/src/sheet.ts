@@ -201,15 +201,15 @@ export function drawSheet(c: Ctx, width: number, height: number, opts: WordDraw)
 
       return { gridX, gridY, cell, cols: puzzle.cols, rows: puzzle.rows };
     },
-    footer({ U, m, innerW, fy }: Frame) {
+    footer({ U, m, innerW, fy, fy2 }: Frame) {
       c.textAlign = 'left';
       c.fillStyle = pal.ink;
       const line = opts.showSolution ? t('sheet.solution', { count }) : t('sheet.task');
-      fitText(c, line, 700, U(46), pal.display, innerW * 0.62);
+      fitText(c, line, 700, U(40), pal.display, innerW * 0.62);
       c.fillText(line, m, fy);
       c.fillStyle = pal.muted;
-      c.font = font(400, U(30), pal.body);
-      c.fillText(t(`sheet.about.${opts.wordLang}`, { theme: t(`theme.${opts.theme}`) }), m, fy + U(58));
+      c.font = font(400, U(27), pal.body);
+      c.fillText(t(`sheet.about.${opts.wordLang}`, { theme: t(`theme.${opts.theme}`) }), m, fy2);
     }
   });
 }

@@ -29,6 +29,19 @@
 // (maze, exits, home, route, tour, items, decoys, stats) is the same as
 // before, so every code still gives the same maze.
 //
+// The frame from packages/core then got a lower header and footer, so the
+// body has more of the page. All four drawing fingerprints were rewritten on
+// purpose for that, and nothing else: every engine field stayed the same.
+// After that the start box, the exit cards and the gaps beside the maze were
+// made narrower, so the maze is bigger; the four fingerprints were rewritten
+// on purpose again, with every engine field the same.
+//
+// Then the ladder moved one step up (docs/DECISIONS.md, nr. 12): Let is the
+// old Mellem, and so on, and Mester is a new, larger recipe. A code keeps its
+// level, but the level has another recipe, so every code below gives another
+// maze since then, on all six levels. The whole snapshot was rewritten on
+// purpose for that.
+//
 // Only to be rewritten on purpose:  MAZE_SNAPSHOT=1 node --test tools/maze/test/regression.test.ts
 
 import { test } from 'node:test';

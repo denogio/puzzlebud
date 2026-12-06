@@ -1,0 +1,110 @@
+[
+ {
+  "key": "easy",
+  "cols": 10,
+  "rows": 7,
+  "exits": 2,
+  "newest": 1,
+  "twist": 0.3,
+  "braid": 0,
+  "pocket": {
+   "cells": 4,
+   "forks": 0
+  },
+  "candidates": 12,
+  "clues": 2,
+  "clueMode": "route",
+  "decoyItems": 0
+ },
+ {
+  "key": "medium",
+  "cols": 16,
+  "rows": 11,
+  "exits": 3,
+  "newest": 0.85,
+  "twist": 0.45,
+  "braid": 0,
+  "pocket": {
+   "cells": 10,
+   "forks": 1
+  },
+  "candidates": 16,
+  "clues": 3,
+  "clueMode": "route",
+  "decoyItems": 1
+ },
+ {
+  "key": "hard",
+  "cols": 24,
+  "rows": 16,
+  "exits": [
+   2,
+   3,
+   4
+  ],
+  "newest": 0.75,
+  "twist": 0.55,
+  "braid": 0.1,
+  "pocket": {
+   "cells": 20,
+   "forks": 1
+  },
+  "candidates": 24,
+  "clues": 3,
+  "clueMode": "detour",
+  "detourDepth": 4,
+  "decoyItems": 2
+ },
+ {
+  "key": "very-hard",
+  "cols": 34,
+  "rows": 23,
+  "exits": [
+   2,
+   3,
+   4
+  ],
+  "newest": 0.85,
+  "twist": 0.6,
+  "braid": 0.15,
+  "pocket": {
+   "cells": 30,
+   "forks": 2
+  },
+  "candidates": 30,
+  "clues": 4,
+  "clueMode": "detour",
+  "detourDepth": 6,
+  "decoyItems": 3
+ },
+ {
+  "key": "expert",
+  "goal": "inside",
+  "home": 4,
+  "cols": 48,
+  "rows": 32,
+  "newest": 1,
+  "twist": 0.6,
+  "braid": 0.17,
+  "candidates": 64,
+  "clues": 4,
+  "clueMode": "detour",
+  "detourDepth": 8,
+  "decoyItems": 4
+ },
+ {
+  "key": "master",
+  "goal": "inside",
+  "home": 4,
+  "cols": 58,
+  "rows": 33,
+  "newest": 1,
+  "twist": 0.6,
+  "braid": 0.15,
+  "candidates": 96,
+  "clues": 4,
+  "clueMode": "detour",
+  "detourDepth": 10,
+  "decoyItems": 4
+ }
+]

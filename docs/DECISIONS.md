@@ -89,3 +89,13 @@ Billedledetrådene (Let og Mellem) er SVG-tegninger, der tegnes som vektorer på
 To ord, der røber hinanden, kommer aldrig på samme ark: hvis det ene står inde i det andet ("sommer" i "sommerfugl"), eller hvis det enes ledetråd nævner det andet eller dets stamme ("skyerne" nævner "sky"). Motoren håndhæver det ud fra ordlisterne, og ledetrådene er skrevet, så ingen af dem nævner et andet ord på listen. Det samme gælder ledetrådens eget svar: den må hverken nævne ordet, en bøjning af det eller en del af et sammensat ord ("Den dag…" til "fødselsdag", "rødt bær" til "jordbær", "red berry" til "strawberry"). Det er en regel for ordlisterne, som en test tjekker (`namesItself()` i `src/words.ts`).
 
 **Hvorfor:** samme princip som ordsøgningen: ordene er opgaven. Ingen pladsholdere, fordi et halvt tegnet ark ikke kan printes og gives til et barn. Et ark, hvor en ledetråd røber et andet svar, er lettere, end niveauet lover.
+
+## 12. Mere opgave på A4: lavere hoved og fod, større og sværere labyrinter (2026-12-06)
+
+Hoved og fod i den fælles ramme (`packages/core/src/sheet.ts`) er gjort lavere på alle værktøjer: fra arkets kant til opgaven er der nu 28,3 mm foroven og 27,8 mm forneden (før 37,6 og 37,0 mm). Opgaven får 153,9 mm i højden (før 135,4 mm). Titel, kode og FACIT-mærke er stadig mindst 6, 3 og 4 mm høje. Arkets kode og indhold er det samme; kun skalaen er ændret.
+
+Det ark, printeren får (`#printSheet`), tegnes i forvejen, kort efter hver ændring, og ikke i `beforeprint`. Chromium printer et canvas, der tegnes under print-hændelsen, i 125/128 af sin størrelse (97,7 %), så der kom hvide bånd på ca. 7 mm til højre og 5 mm forneden. `beforeprint` tegner kun, hvis arket ikke allerede er tegnet (Ctrl+P lige efter en ændring).
+
+Smutvej bruger pladsen til større labyrinter: startfeltet og udgangskortene er smallere, så labyrinterne med udgange er 206 mm brede (før 191 mm). Smutvejs niveauer er rykket et trin op: Let er det gamle Mellem, Mellem det gamle Svær, Svær det gamle Meget svær, Meget svær det gamle Ekspert (hjemmet i midten) og Ekspert det gamle Mester. Mester er en ny opskrift på 61 × 38, det største gitter med celler på mindst 4,0 mm, og den er cirka 1,2 gange så svær som Ekspert. Der er stadig seks niveauer med de samme navne. En kode beholder sit niveau, men niveauet har en ny opskrift, så gamle labyrintkoder giver andre ark. Koderne får ingen version.
+
+**Hvorfor:** ejeren ville have mere opgave på arket og sværere niveauer i Smutvej. Rammen er den samme for alle værktøjer, så den ændres ét sted. Ejeren har valgt, at gamle labyrintkoder må give andre ark, og at koderne ikke skal versioneres.

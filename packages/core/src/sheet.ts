@@ -44,6 +44,8 @@ export interface Frame {
   footTop: number;
   /** the footer's first baseline */
   fy: number;
+  /** the footer's second baseline */
+  fy2: number;
   /** the body's top and bottom */
   top: number;
   bottom: number;
@@ -71,10 +73,15 @@ export const PRINT_DPI = 300;
 export const PRINT_PX = { w: 3508, h: 2480 }; // A4 at 300 dpi
 export const SITE = 'puzzlebud.hojgaard.workers.dev';
 
-// The frame's measures, in sheet units.
+// The frame's measures, in sheet units. Header and footer are kept low, so
+// the body (the puzzle) gets most of the page: from the top margin to the
+// body is HEAD_RULE + HEAD_GAP, from the body to the bottom margin FOOT_GAP +
+// FOOT_H. Text sizes are the em size in sheet units (62 = 6.2 mm, about 18 pt).
 export const MARGIN = 110;
-const HEAD_RULE = 196; // header rule below the top margin
-const FOOT_H = 200; // footer height above the bottom margin
+export const HEAD_RULE = 128; // header rule below the top margin
+export const HEAD_GAP = 45; // header rule to the body
+export const FOOT_H = 128; // footer height above the bottom margin
+export const FOOT_GAP = 40; // body to the footer rule
 const NAME_W = 720; // the name line, top right
 
 export function font(weight: number, size: number, family: string): string {
@@ -116,9 +123,9 @@ export function box(c: Ctx, x: number, y: number, w: number, h: number, fill: st
  *   body(f)    draws the puzzle; f is the frame below
  *   footer(f)  draws the left of the footer (the task, a legend)
  * }
- * f: { c, width, height, u, U, m, innerW, headRule, footTop, fy,
+ * f: { c, width, height, u, U, m, innerW, headRule, footTop, fy, fy2,
  *      top, bottom } where U(v) turns sheet units into pixels, top and
- *      bottom bound the body, fy is the footer's first baseline.
+ *      bottom bound the body, fy and fy2 are the footer's two baselines.
  */
 export function drawSheetFrame<T>(c: Ctx, width: number, height: number, sheet: SheetHead, draw: SheetDraw<T>): T | undefined {
   const { pal, t, lang } = sheet;
@@ -140,42 +147,42 @@ export function drawSheetFrame<T>(c: Ctx, width: number, height: number, sheet: 
   const title = sheet.title.toLocaleUpperCase(lang);
   c.fillStyle = pal.ink;
   c.textAlign = 'left';
-  fitText(c, title, 700, U(88), pal.display, innerW - nameW - U(80));
-  c.fillText(title, m, headTop + U(78));
+  fitText(c, title, 700, U(62), pal.display, innerW - nameW - U(80));
+  c.fillText(title, m, headTop + U(54));
 
   c.fillStyle = pal.muted;
-  fitText(c, sheet.subtitle, 400, U(36), pal.body, innerW - nameW - U(80));
-  c.fillText(sheet.subtitle, m, headTop + U(150));
+  fitText(c, sheet.subtitle, 400, U(29), pal.body, innerW - nameW - U(80));
+  c.fillText(sheet.subtitle, m, headTop + U(100));
 
   // Name line, or the facit mark on a solution sheet.
   const nameX = width - m - nameW;
   if (sheet.facit) {
-    box(c, nameX + nameW - U(300), headTop + U(14), U(300), U(84), pal.solution, null, 0);
+    box(c, nameX + nameW - U(250), headTop + U(2), U(250), U(66), pal.solution, null, 0);
     c.fillStyle = pal.sheet;
     c.textAlign = 'center';
     const mark = t('frame.facit');
-    fitText(c, mark, 700, U(52), pal.display, U(270));
-    c.fillText(mark, nameX + nameW - U(150), headTop + U(76));
+    fitText(c, mark, 700, U(44), pal.display, U(226));
+    c.fillText(mark, nameX + nameW - U(125), headTop + U(51));
   } else {
     c.fillStyle = pal.ink;
     c.textAlign = 'left';
-    c.font = font(600, U(34), pal.body);
-    c.fillText(t('frame.name'), nameX, headTop + U(78));
+    c.font = font(600, U(29), pal.body);
+    c.fillText(t('frame.name'), nameX, headTop + U(54));
     c.strokeStyle = pal.ink;
     c.lineWidth = U(3);
     c.beginPath();
-    c.moveTo(nameX + U(110), headTop + U(80));
-    c.lineTo(width - m, headTop + U(80));
+    c.moveTo(nameX + U(100), headTop + U(56));
+    c.lineTo(width - m, headTop + U(56));
     c.stroke();
   }
   c.fillStyle = pal.muted;
   c.textAlign = 'right';
-  c.font = font(600, U(32), pal.body);
-  c.fillText(sheet.info, width - m, headTop + U(150));
+  c.font = font(600, U(28), pal.body);
+  c.fillText(sheet.info, width - m, headTop + U(100));
 
   const headRule = headTop + U(HEAD_RULE);
   c.fillStyle = pal.ink;
-  c.fillRect(m, headRule, innerW, U(5));
+  c.fillRect(m, headRule, innerW, U(4));
 
   // ---------------------------------------------------------------- footer rule
   const footH = U(FOOT_H);
@@ -184,7 +191,7 @@ export function drawSheetFrame<T>(c: Ctx, width: number, height: number, sheet: 
 
   const f: Frame = {
     c, width, height, u, U, m, innerW, headRule, footTop,
-    top: headRule + U(70), bottom: footTop - U(60), fy: footTop + U(84)
+    top: headRule + U(HEAD_GAP), bottom: footTop - U(FOOT_GAP), fy: footTop + U(60), fy2: footTop + U(102)
   };
 
   // ---------------------------------------------------------------- body and task
@@ -197,8 +204,8 @@ export function drawSheetFrame<T>(c: Ctx, width: number, height: number, sheet: 
   c.font = font(600, U(30), pal.body);
   c.fillText(t('frame.code', { code: sheet.code, lang }), width - m, f.fy);
   c.fillStyle = pal.muted;
-  c.font = font(400, U(26), pal.body);
-  c.fillText(SITE, width - m, f.fy + U(58));
+  c.font = font(400, U(24), pal.body);
+  c.fillText(SITE, width - m, f.fy2);
 
   c.restore();
   return out;

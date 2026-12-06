@@ -65,7 +65,7 @@ for (const level of LEVELS) {
 }
 
 test('same seed, same sheet', () => {
-  for (const key of ['very-hard', 'master']) {
+  for (const key of ['hard', 'master']) {
     const lvl = levelByKey(key);
     const a = generate(lvl, 123456);
     const b = generate(lvl, 123456);
@@ -122,9 +122,9 @@ test('measure reports what the sheet shows', () => {
   assert.equal(s.exits, m.exits.length);
 });
 
-test('levels 1 and 2 put the items on the route, 3 to 6 send the child on detours', () => {
+test('level 1 puts the items on the route, 2 to 6 send the child on detours', () => {
   for (const level of LEVELS) {
-    const detour = LEVELS.indexOf(level) >= 2;
+    const detour = LEVELS.indexOf(level) >= 1;
     assert.equal(level.clueMode, detour ? 'detour' : 'route', level.key);
     for (const seed of SEEDS.slice(0, 10)) {
       const m = gen(level, seed);
@@ -145,7 +145,7 @@ test('the walk with the items gets longer at every level', () => {
 });
 
 test('decoy items never share a side passage with an item to collect', () => {
-  for (const level of LEVELS.slice(2)) {
+  for (const level of LEVELS.slice(1)) {
     for (const seed of SEEDS.slice(0, 10)) {
       const m = gen(level, seed);
       assert.ok(!verifyItems(m, level).some((p) => p.includes('shares a passage')), `${level.key} seed ${seed}`);
@@ -185,7 +185,7 @@ test('there are six levels with English ids and no ages (their names are in the 
 
 test('every level is strictly harder than the one below, by every strategy and by the easiest', () => {
   for (let i = 1; i < LEVELS.length; i++) {
-    // The door strategies exist where both levels have a home (Ekspert, Mester).
+    // The door strategies exist where both levels have a home (Meget svær, Ekspert, Mester).
     const door = LEVELS[i - 1].goal === 'inside' ? DOOR : [];
     for (const k of [...STRATEGIES, ...door, 'hardness']) {
       // A hand on the wall never reaches a home inside the maze: that
@@ -269,14 +269,42 @@ test('the new Ekspert is markedly harder than the old one, by the easiest strate
   }
 });
 
+// Ekspert is the old Mester since the ladder moved up. The new Mester is the
+// largest grid that keeps 4.0 mm cells on A4 (61 x 38 against 58 x 33), so
+// about a fifth more cells, and it is held to a fifth harder than Ekspert.
 test('Mester is clearly harder than Ekspert, by the easiest strategy', () => {
   const ekspert = HARD[LEVELS.findIndex((l) => l.key === 'expert')];
   const mester = HARD[LEVELS.findIndex((l) => l.key === 'master')];
-  assert.ok(mester.hardness >= 1.3 * ekspert.hardness, `Ekspert ${Math.round(ekspert.hardness)}, Mester ${Math.round(mester.hardness)}`);
+  assert.ok(mester.hardness >= 1.2 * ekspert.hardness, `Ekspert ${Math.round(ekspert.hardness)}, Mester ${Math.round(mester.hardness)}`);
+});
+
+// The ladder moved one step up (docs/DECISIONS.md, nr. 12). The old recipes
+// are kept in fixtures/old-levels.json: each level is now the old level above
+// it, Mester is new and larger, and every level is harder than the one with
+// the same name before, Let too.
+const OLD_LEVELS = JSON.parse(readFileSync(new URL('./fixtures/old-levels.json', import.meta.url), 'utf8')) as Level[];
+const OLD_HARD = OLD_LEVELS.map((lvl) => average(SEEDS.slice(0, 12).map((seed) => generate(lvl, seed).stats)));
+
+test('the ladder moved one step up: each level is the old level above it, Mester is new', () => {
+  assert.deepEqual(OLD_LEVELS.map((l) => l.key), LEVELS.map((l) => l.key));
+  for (let i = 0; i < LEVELS.length - 1; i++) {
+    assert.deepEqual({ ...LEVELS[i], key: '' }, { ...OLD_LEVELS[i + 1], key: '' }, `${LEVELS[i].key} is the old ${OLD_LEVELS[i + 1].key}`);
+  }
+  const [now, was] = [LEVELS[5], OLD_LEVELS[5]];
+  assert.ok(now.cols * now.rows > was.cols * was.rows, 'Mester is larger than before');
+});
+
+test('every level is harder than the same level before, Let too', () => {
+  for (let i = 0; i < LEVELS.length; i++) {
+    assert.ok(HARD[i].hardness > OLD_HARD[i].hardness, `${LEVELS[i].key}: before ${Math.round(OLD_HARD[i].hardness)}, now ${Math.round(HARD[i].hardness)}`);
+  }
+  // The new Let is the old Mellem: about twice the work of the old Let.
+  assert.ok(HARD[0].hardness >= 1.5 * OLD_HARD[0].hardness, `Let: before ${Math.round(OLD_HARD[0].hardness)}, now ${Math.round(HARD[0].hardness)}`);
+  assert.ok(HARD[5].hardness >= 1.2 * OLD_HARD[5].hardness, `Mester: before ${Math.round(OLD_HARD[5].hardness)}, now ${Math.round(HARD[5].hardness)}`);
 });
 
 test('the upper levels with exits let the measure choose 2, 3 or 4 exits', () => {
-  for (const level of EDGE.slice(2)) {
+  for (const level of EDGE.slice(1)) {
     assert.deepEqual(exitChoices(level), [2, 3, 4], level.key);
     const counts = new Set(SEEDS.slice(0, 12).map((seed) => gen(level, seed).exits.length));
     assert.ok(counts.size >= 2, `${level.key} uses more than one exit count: ${[...counts]}`);
@@ -302,7 +330,7 @@ test('a straight corridor costs its length from both ends, a glance-sized dead e
 
 test('a backwards checker pays for every decoy pocket', () => {
   for (const seed of SEEDS.slice(0, 5)) {
-    const m = gen(levelByKey('very-hard'), seed);
+    const m = gen(levelByKey('hard'), seed);
     const h = hardness(m);
     assert.equal(h.backward >= h.decoyWork / 2, true);
     const by = STRATEGIES.map((k) => h[k]!);
@@ -361,7 +389,7 @@ function handOnWall(m: Maze, hand: 'left' | 'right') {
   return { passed, out: false };
 }
 
-test('Ekspert and Mester hide the goal inside: a hand on either wall never reaches it', () => {
+test('Meget svær, Ekspert and Mester hide the goal inside: a hand on either wall never reaches it', () => {
   for (const level of INSIDE) {
     for (const seed of SEEDS) {
       const m = gen(level, seed);
@@ -403,6 +431,6 @@ test('the home is a room near the middle with one door and no exits on the edge'
   }
 });
 
-test('levels 1 to 4 keep their exits on the edge, 5 and 6 put the goal inside', () => {
-  assert.deepEqual(LEVELS.map((l) => l.goal || 'edge'), ['edge', 'edge', 'edge', 'edge', 'inside', 'inside']);
+test('levels 1 to 3 keep their exits on the edge, 4 to 6 put the goal inside', () => {
+  assert.deepEqual(LEVELS.map((l) => l.goal || 'edge'), ['edge', 'edge', 'edge', 'inside', 'inside', 'inside']);
 });

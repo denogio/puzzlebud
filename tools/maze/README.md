@@ -2,7 +2,7 @@
 
 Vises som **Smutvej** på dansk og **Wayfinder** på engelsk. Id'et `maze` bruges i kode, URL (`/maze/`) og filnavne.
 
-Labyrinter til print i seks sværhedsgrader, fra Let til Mester (`easy`, `medium`, `hard`, `very-hard`, `expert`, `master`). Et dyr leder efter sin unge. På de fire første niveauer finder barnet den rigtige udgang blandt flere. På Ekspert og Mester gemmer ungen sig i dyrets hjem inde midt i labyrinten.
+Labyrinter til print i seks sværhedsgrader, fra Let til Mester (`easy`, `medium`, `hard`, `very-hard`, `expert`, `master`). Et dyr leder efter sin unge. På de tre første niveauer finder barnet den rigtige udgang blandt flere. På Meget svær, Ekspert og Mester gemmer ungen sig i dyrets hjem inde midt i labyrinten.
 
 ## Niveauer
 
@@ -10,27 +10,31 @@ Niveauerne har kun navne, ingen alder.
 
 | Niveau | Gitter | Celle | Målet | Ting at samle | Mindste lomme (felter / gafler) | Sværhed |
 |---|---|---|---|---|---|---|
-| Let | 10 × 7 | 19,1 mm | 1 af 2 udgange | 2, på vejen | 4 / 0 | 40 |
-| Mellem | 16 × 11 | 11,9 mm | 1 af 3 udgange | 3, på vejen, 1 lokkedue | 10 / 1 | 78 |
-| Svær | 24 × 16 | 8,0 mm | 1 af 2 til 4 udgange | 3, i sidegange, 2 lokkeduer, få løkker | 20 / 1 | 163 |
-| Meget svær | 34 × 23 | 5,6 mm | 1 af 2 til 4 udgange | 4, i sidegange, 3 lokkeduer, løkker | 30 / 2 | 316 |
-| Ekspert | 48 × 32 | 4,2 mm | hjemmet i midten | 4, i sidegange, 4 lokkeduer, løkker, lange gange | – | 879 |
-| Mester | 58 × 33 | 4,1 mm | hjemmet i midten | 4, i sidegange, 4 lokkeduer, få løkker, lange gange | – | 1180 |
+| Let | 16 × 11 | 12,9 mm | 1 af 3 udgange | 3, på vejen, 1 lokkedue | 10 / 1 | 76 |
+| Mellem | 24 × 16 | 8,6 mm | 1 af 2 til 4 udgange | 3, i sidegange, 2 lokkeduer, få løkker | 20 / 1 | 157 |
+| Svær | 34 × 23 | 6,1 mm | 1 af 2 til 4 udgange | 4, i sidegange, 3 lokkeduer, løkker | 30 / 2 | 311 |
+| Meget svær | 48 × 32 | 4,8 mm | hjemmet i midten | 4, i sidegange, 4 lokkeduer, løkker, lange gange | – | 879 |
+| Ekspert | 58 × 33 | 4,2 mm | hjemmet i midten | 4, i sidegange, 4 lokkeduer, få løkker, lange gange | – | 1180 |
+| Mester | 61 × 38 | 4,0 mm | hjemmet i midten | 4, i sidegange, 4 lokkeduer, få løkker, lange gange | – | 1426 |
 
-Sværheden er gennemsnittet over 24 ark, målt med `hardness()` (se nedenfor) som den nemmeste strategi. Før målet kom ind i midten, lå Ekspert på 556 og Mester på 823. Ekspert og Mester er målt igen med baglæns fra døren (se nedenfor). Arkene fra før lå på 871 og 1133 med de gamle strategier, men kun på 562 og 849 med baglæns fra døren. Derfor har Ekspert fået længere gange (`newest` 1,0) og flere kandidater (64), og Mester et bredere gitter og 96 kandidater. Hånden på væggen fra døren tog senere yderligere lidt af arkene (884 → 834 og 1187 → 1150); med 64 kandidater på Ekspert ligger de nu på 879 og 1180. Cellen er mindst 4,0 mm på A4, så der er plads til en blyantstreg.
+Sværheden er gennemsnittet over 24 ark, målt med `hardness()` (se nedenfor) som den nemmeste strategi. Cellen er mindst 4,0 mm på A4, så der er plads til en blyantstreg.
+
+I december 2026 rykkede stigen et trin op (`docs/DECISIONS.md`, nr. 12). Let er det gamle Mellem, Mellem det gamle Svær og så videre, og Ekspert er det gamle Mester. Mester er en ny opskrift: det største gitter, der holder 4,0 mm celler (61 × 38), med 128 kandidater. Den er cirka 1,2 gange så svær som Ekspert. Den gamle stige gik fra Let (10 × 7, sværhed 38) til Mester (58 × 33, 1180), og opskrifterne er gemt i `test/fixtures/old-levels.json`. En kode beholder sit niveau, men niveauet har en anden opskrift, så gamle koder giver andre ark.
+
+Historik for de to inderste niveauer: før målet kom ind i midten, lå de (dengang Ekspert og Mester) på 556 og 823. Efter målingen med baglæns fra døren lå arkene fra før kun på 562 og 849. Derfor fik de længere gange (`newest` 1,0), flere kandidater (64 og 96) og det ene et bredere gitter. Hånden på væggen fra døren tog senere yderligere lidt af arkene; med 64 kandidater lå de på 879 og 1180.
 
 Opskrifterne står i `src/levels.ts`. Niveauernes navne står i `locales/*.json` under `level`.
 
-## Målet i midten (Ekspert og Mester)
+## Målet i midten (Meget svær, Ekspert og Mester)
 
-På de fire første niveauer ligger indgangen og alle udgangene på ydervæggen. Så kommer man altid ud ved at holde hånden på væggen, og det bruger de store børn. På Ekspert og Mester (`goal: 'inside'`) er målet derfor dyrets hjem: et lukket rum på 4 × 4 felter nær midten af arket med én dør. Hjemmet er det første gemmested af typen rede, hule, hus eller grotte i dyrets tema, fx Rævegrav, Uglebo eller Kvistrede.
+På de tre første niveauer ligger indgangen og alle udgangene på ydervæggen. Så kommer man altid ud ved at holde hånden på væggen, og det bruger de store børn. På Meget svær, Ekspert og Mester (`goal: 'inside'`) er målet derfor dyrets hjem: et lukket rum på 4 × 4 felter nær midten af arket med én dør. Hjemmet er det første gemmested af typen rede, hule, hus eller grotte i dyrets tema, fx Rævegrav, Uglebo eller Kvistrede.
 
 - Rummet holdes ude, mens labyrinten hugges. Døren sættes på den side, labyrinten når sidst.
 - Væggene rundt om hjemmet må ikke hænge sammen med ydervæggen. Motoren ser væggene som et net af hjørnepunkter og leder efter en kæde af vægge fra hjemmet ud til ydervæggen. Den åbner ét væg-stykke i kæden ad gangen, det der holder vejen længst, indtil der ikke er nogen kæde tilbage. Hver åbning giver en løkke rundt om hjemmet.
 - Bagefter åbner `braid` blindgyder som på de andre niveauer. At åbne en væg kan aldrig samle to væg-stykker igen, så hjemmet forbliver løst. `braid` giver aldrig hjemmet en dør mere.
 - `verify()` tjekker, at hjemmet har præcis én dør og nås fra indgangen, at der ingen udgange er, og at hånden på væggen (begge hænder) aldrig når frem. Testen følger desuden væggen med sin egen kode og ser, at man kommer ud ad indgangen igen uden at have været i hjemmet.
 
-Der er ingen falske udgange på de to niveauer. Når hjemmet kan ses midt på arket, er en udgang i kanten ikke et muligt mål, så den ville ikke snyde nogen. Den lukkede gang bag en falsk udgang tilføjer også vægge, der kan binde hjemmets vægge til ydervæggen igen, og så virker hånden på væggen igen. Sværheden kommer i stedet fra løkkerne rundt om hjemmet og de lange vildspor.
+Der er ingen falske udgange på de tre niveauer. Når hjemmet kan ses midt på arket, er en udgang i kanten ikke et muligt mål, så den ville ikke snyde nogen. Den lukkede gang bag en falsk udgang tilføjer også vægge, der kan binde hjemmets vægge til ydervæggen igen, og så virker hånden på væggen igen. Sværheden kommer i stedet fra løkkerne rundt om hjemmet og de lange vildspor.
 
 ## Sort-hvidt i print
 

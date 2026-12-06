@@ -1,4 +1,7 @@
-// The six maze levels. Each one is a recipe for engine.generate(). The key
+// The six maze levels. Each one is a recipe for engine.generate(). The
+// ladder was moved one step up in December 2026 (docs/DECISIONS.md, nr. 12):
+// Let is the old Mellem, Mellem the old Svær and so on, and Mester is a new,
+// larger recipe. The old ladder is kept in test/fixtures/old-levels.json. The key
 // is a neutral English id (file names, tests); what a level is called on
 // screen and on the sheet is in locales/*.json under "level.<key>". Levels
 // have names only, no ages: a ten-year-old who loves mazes and an adult who
@@ -60,43 +63,43 @@ export interface Level {
 export const LEVELS: Level[] = [
   {
     key: 'easy',
-    cols: 10, rows: 7, exits: 2,
-    newest: 1.0, twist: 0.3, braid: 0,
-    pocket: { cells: 4, forks: 0 },
-    candidates: 12, clues: 2, clueMode: 'route', decoyItems: 0
-  },
-  {
-    key: 'medium',
     cols: 16, rows: 11, exits: 3,
     newest: 0.85, twist: 0.45, braid: 0,
     pocket: { cells: 10, forks: 1 },
     candidates: 16, clues: 3, clueMode: 'route', decoyItems: 1
   },
   {
-    key: 'hard',
+    key: 'medium',
     cols: 24, rows: 16, exits: [2, 3, 4],
     newest: 0.75, twist: 0.55, braid: 0.1,
     pocket: { cells: 20, forks: 1 },
     candidates: 24, clues: 3, clueMode: 'detour', detourDepth: 4, decoyItems: 2
   },
   {
-    key: 'very-hard',
+    key: 'hard',
     cols: 34, rows: 23, exits: [2, 3, 4],
     newest: 0.85, twist: 0.6, braid: 0.15,
     pocket: { cells: 30, forks: 2 },
     candidates: 30, clues: 4, clueMode: 'detour', detourDepth: 6, decoyItems: 3
   },
   {
-    key: 'expert', goal: 'inside', home: 4,
+    key: 'very-hard', goal: 'inside', home: 4,
     cols: 48, rows: 32,
     newest: 1.0, twist: 0.6, braid: 0.17,
     candidates: 64, clues: 4, clueMode: 'detour', detourDepth: 8, decoyItems: 4
   },
   {
-    key: 'master', goal: 'inside', home: 4,
+    key: 'expert', goal: 'inside', home: 4,
     cols: 58, rows: 33,
     newest: 1.0, twist: 0.6, braid: 0.15,
     candidates: 96, clues: 4, clueMode: 'detour', detourDepth: 10, decoyItems: 4
+  },
+  {
+    // The largest grid that keeps 4.0 mm cells on A4 (61 x 4.0 mm across).
+    key: 'master', goal: 'inside', home: 4,
+    cols: 61, rows: 38,
+    newest: 1.0, twist: 0.7, braid: 0.15,
+    candidates: 128, clues: 4, clueMode: 'detour', detourDepth: 10, decoyItems: 4
   }
 ];
 
