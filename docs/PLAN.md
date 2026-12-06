@@ -41,12 +41,13 @@ Flyt det, alle værktøjer har brug for, ind i `packages/core`:
 - [x] build finder alle `tools/*/tool.json` og laver én selvstændig HTML-fil pr. værktøj, der virker offline. Den fejler, hvis en fil henter noget fra nettet
 - [x] Smutvej bruger det fælles. En regressionstest låser motorens output og tegningen for faste koder på alle niveauer
 - [x] "Sådan laver du et nyt værktøj" i `docs/ARCHITECTURE.md`, med eksemplet `packages/core/test/fixtures/taelle` (nu `counting`)
+- [x] Navigation, PR #12 (deployet): øverst på hvert værktøj er der links til alle værktøjer. Listen bygges automatisk ud fra `tools/*/tool.json`, og linkene vises kun på skærmen, ikke i print. Rækkefølgen er Smutvej, Ordjagt, Kryds og tværs. Den bliver sat med `nav.order` i PR #13 (åben)
 
 Mål: et nyt værktøj skriver kun sin motor, sine niveauer og sin tegning.
 
 ## Fase 2b: engelske kode-id'er, oversættelse og TypeScript (færdig)
 
-Ejerens beslutninger fra 2026-12-05 står i `docs/DECISIONS.md`. Nr. 9: kun print, PDF og PNG skal være rent sort-hvide. Skærmen må have farver, men indhold og layout skal være det samme som i print.
+Ejerens beslutninger fra 2026-12-05 står i `docs/DECISIONS.md`. Nr. 10: kun print, PDF og PNG skal være rent sort-hvide. Skærmen må have farver, men indhold og layout skal være det samme som i print.
 
 - [x] Neutrale engelske id'er: `tools/maze/`, `/maze/`, `dist/maze.html`, niveauerne `easy` til `master`. Den gamle adresse `/smutvej/` sender videre til `/maze/`
 - [x] Alle tekster i JSON: `packages/core/locales/` og `tools/maze/locales/`, dansk og engelsk. Koden bruger `t('key', params)`, flertal og tal går gennem `Intl`. Ingen i18n-afhængighed
@@ -62,25 +63,30 @@ Ejerens beslutninger fra 2026-12-05 står i `docs/DECISIONS.md`. Nr. 9: kun prin
 
 I denne rækkefølge, hvert i sin egen `tools/<id>/`:
 
-1. [x] Ordjagt / Word Hunt (`word-search`), PR #7: fem niveauer (Let, Mellem, Svær, Meget svær, Ekspert), temaerne Dyr, Mad og frugt og Natur og årstider på dansk og engelsk, æ, ø og å, sortlister for fyldet, facit, print, PDF og PNG. Deployet på `/word-search/` (version 78032af7)
-2. [ ] Kryds og tværs / Crossword (`crossword`) (i gang), PR #10: fem niveauer. Ledetrådene rettes efter et review, og ejeren skal godkende ord og ledetråde. Let og Mellem bruger billedledetråde, som er skjult, indtil 40 tegninger fra Antigravity er godkendt og bygget ind
+1. [x] Ordjagt / Word Hunt (`word-search`), PR #7: fem niveauer (Let, Mellem, Svær, Meget svær, Ekspert), temaerne Dyr, Mad og frugt og Natur og årstider på dansk og engelsk, æ, ø og å, sortlister for fyldet, facit, print, PDF og PNG. Deployet på `/word-search/` (version 78032af7). PR #13 (åben) gør print, PDF og PNG rent sort-hvide via en mono-tilstand
+2. [x] Kryds og tværs / Crossword (`crossword`), PR #10: fem niveauer (Let, Mellem, Svær, Meget svær, Ekspert). Let og Mellem har billedledetråde med 40 SVG-tegninger fra Antigravity, de andre niveauer har tekstledetråde. Ejeren har godkendt ordlisten og ledetrådene på dansk og engelsk. Print, PDF og PNG er rent sort-hvide, og der er facit. En ledetråd må ikke røbe sit eget eller et andet ord på arket, og intet ord må stå inde i et andet (beslutning 10 og 11 i `docs/DECISIONS.md`). Deployet på `/crossword/` (version 5ed69965)
 3. [ ] Prik til prik (`dot-to-dot`) (næste)
 4. [ ] Find fem fejl (`spot-the-difference`)
 
-Ejeren har valgt Kryds og tværs før Prik til prik.
+Ejeren mangler stadig at vælge navn, motiver og start for Prik til prik.
 
 Et værktøj er færdigt, når det har en motor med tests, mindst tre niveauer, print, PDF og facit, en `tool.json`, tekster på dansk og engelsk (`locales/`), en README og en opdateret status i `docs/PUZZLES.md`.
 
 ## Fase 4: hjemmesiden
 
-`web/` bliver forsiden, der viser værktøjerne ud fra deres `tool.json` og locale-filer. Frameworket vælges her, og Astro er første kandidat (beslutning 6 i `docs/DECISIONS.md`). Indtil da er forsiden `/` labyrinten, og den linker ikke til Ordjagt. Ordjagt nås kun via `/word-search/`.
+`web/` bliver forsiden, der viser værktøjerne ud fra deres `tool.json` og locale-filer. Frameworket vælges her, og Astro er første kandidat (beslutning 6 i `docs/DECISIONS.md`). Indtil da er forsiden `/` labyrinten. Linkene øverst på hvert værktøj (PR #12) fører til Ordjagt (`/word-search/`) og Kryds og tværs (`/crossword/`).
 
 ## Kendte opfølgninger (kan vente)
 
-- [ ] core: saml `monoPalette` (crossword) og `inkOnPaper` (maze) i `packages/core`
-- [ ] core: print-CSS giver en svag off-white kant, når man printer med baggrundsgrafik slået til
+- [ ] core: saml `monoPalette` (crossword og word-search) og `inkOnPaper` (maze) i `packages/core`
+- [ ] core: print-CSS giver en svag off-white margen (#FCFCF9), når man printer med baggrundsgrafik slået til
+- [ ] core: navigationen giver døde links, når en enkelt HTML-fil åbnes fra disken
+- [ ] core: `?lang` bliver ikke sat ens i navigationens links
+- [ ] crossword: tre tegninger kan forveksles med et andet ord: and/fugl, ugle/fugl og ske/lup
+- [ ] crossword: på Let på dansk giver 200 koder kun 165 forskellige ark
+- [ ] crossword: toothbrush er med på næsten halvdelen af Ekspert-arkene
 - [ ] maze: halen på »g« i »Hul eg« rører rammen på udgangskortet
 - [ ] maze: små ting på Ekspert og Mester
 - [ ] maze: de små unger (odder, dovendyr og panda)
 - [ ] maze: `backEdge`/`backward` i `hardness()` bør tage den nemmeste af to varianter, med og uden blik 3 felter frem. Det værste ark er M3HQFJ
-- [ ] Ordjagt: tjek at printet er rent sort-hvidt
+- [ ] Ordjagt: print, PDF og PNG rent sort-hvide (PR #13, åben)
