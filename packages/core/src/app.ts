@@ -378,6 +378,7 @@ export function startTool<S extends SheetBase, P, Layout = unknown>(def: ToolDef
     const h = Math.round(w * A4_MM.h / A4_MM.w);
     if (el.canvas.width !== w || el.canvas.height !== h) { el.canvas.width = w; el.canvas.height = h; }
     app.layout = def.draw(el.canvas.getContext('2d')!, w, h, drawOpts(false));
+    schedulePrint();
   }
 
   // The printed sheet at 300 dpi: the worksheet, or the facit when asked for.
@@ -386,6 +387,28 @@ export function startTool<S extends SheetBase, P, Layout = unknown>(def: ToolDef
     target.height = PRINT_PX.h;
     def.draw(target.getContext('2d')!, PRINT_PX.w, PRINT_PX.h, drawOpts(true));
     return target;
+  }
+
+  // The sheet the printer gets (#printSheet) is drawn ahead of printing,
+  // never inside the print event. Chromium prints a canvas that is drawn
+  // during 'beforeprint' at 125/128 of its size (97.7 %), so the sheet missed
+  // about 7 mm on the right and 5 mm at the bottom of the page; the same
+  // canvas drawn before the print starts fills the page. So the print sheet
+  // follows the sheet shortly after every change (what prints depends on the
+  // code, the facit choice and the language only), and the Print button
+  // draws it, if it is behind, before it calls print().
+  let printedFor = '';
+  let printTimer = 0;
+  const printKey = () => `${app.code()}|${app.facit}|${app.lang}`;
+  function preparePrint() {
+    clearTimeout(printTimer);
+    if (!app.puzzle || printedFor === printKey()) return;
+    printCanvas(el.printSheet);
+    printedFor = printKey();
+  }
+  function schedulePrint() {
+    clearTimeout(printTimer);
+    printTimer = window.setTimeout(preparePrint, 300);
   }
 
   // ---------------------------------------------------------------- export
@@ -441,7 +464,7 @@ export function startTool<S extends SheetBase, P, Layout = unknown>(def: ToolDef
         draw();
       });
     }
-    el.facit.addEventListener('change', () => { app.facit = el.facit.checked; writeHash(); });
+    el.facit.addEventListener('change', () => { app.facit = el.facit.checked; writeHash(); schedulePrint(); });
     el.controls.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!useCode(el.code.value)) {
@@ -465,10 +488,12 @@ export function startTool<S extends SheetBase, P, Layout = unknown>(def: ToolDef
 
     el.printBtn.addEventListener('click', () => {
       if (!app.puzzle) return;
-      printCanvas(el.printSheet);
+      preparePrint();
       window.print();
     });
-    window.addEventListener('beforeprint', () => { if (app.puzzle) printCanvas(el.printSheet); });
+    // The browser's own print (Ctrl+P) within the moment after a change: the
+    // right sheet still prints, even if Chromium then sets it a little small.
+    window.addEventListener('beforeprint', preparePrint);
     el.pdfBtn.addEventListener('click', exportPdf);
     el.pngBtn.addEventListener('click', exportPng);
 

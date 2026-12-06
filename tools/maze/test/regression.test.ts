@@ -29,6 +29,10 @@
 // (maze, exits, home, route, tour, items, decoys, stats) is the same as
 // before, so every code still gives the same maze.
 //
+// The frame from packages/core then got a lower header and footer, so the
+// body has more of the page. All four drawing fingerprints were rewritten on
+// purpose for that, and nothing else: every engine field stayed the same.
+//
 // Only to be rewritten on purpose:  MAZE_SNAPSHOT=1 node --test tools/maze/test/regression.test.ts
 
 import { test } from 'node:test';

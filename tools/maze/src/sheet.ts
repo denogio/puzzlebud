@@ -296,7 +296,7 @@ export function drawSheet(c: Ctx, width: number, height: number, opts: MazeDraw)
 
       return { mazeX, mazeY, cell, mazeW, mazeH };
     },
-    footer({ U, m, innerW, fy }) {
+    footer({ U, m, innerW, fy, fy2 }) {
       // ---------------------------------------------------------------- footer text
       c.textAlign = 'left';
       const up = (text: string) => text.toLocaleUpperCase(lang);
@@ -317,27 +317,27 @@ export function drawSheet(c: Ctx, width: number, height: number, opts: MazeDraw)
         line = t('sheet.drawExit');
       }
       c.fillStyle = pal.ink;
-      c.font = font(700, U(52), pal.display);
+      c.font = font(700, U(40), pal.display);
       c.fillText(up(heading), m, fy);
       c.fillStyle = pal.muted;
-      c.font = font(400, U(32), pal.body);
-      c.fillText(line, m, fy + U(62));
+      c.font = font(400, U(27), pal.body);
+      c.fillText(line, m, fy2);
 
       if (opts.showClues && clues.length) {
         let x = m + innerW * 0.47;
         c.fillStyle = pal.muted;
-        c.font = font(600, U(30), pal.body);
+        c.font = font(600, U(26), pal.body);
         c.textAlign = 'left';
         const detour = level && level.clueMode === 'detour';
         const task = t(!detour ? 'sheet.collect' : home ? 'sheet.collectAllHome' : 'sheet.collectAllExit');
-        c.fillText(task, x, fy - U(26));
-        const r = U(30);
-        c.font = font(400, U(28), pal.body);
+        c.fillText(task, x, fy - U(22));
+        const r = U(22);
+        c.font = font(400, U(25), pal.body);
         for (const it of clues) {
-          drawClueMarker(c, it.id, x + r, fy + U(36), r, frame(it.cell));
+          drawClueMarker(c, it.id, x + r, fy + U(22), r, frame(it.cell));
           c.fillStyle = pal.ink;
-          c.fillText(it.label, x + 2 * r + U(14), fy + U(46));
-          x += 2 * r + U(36) + c.measureText(it.label).width;
+          c.fillText(it.label, x + 2 * r + U(12), fy + U(31));
+          x += 2 * r + U(32) + c.measureText(it.label).width;
         }
       }
 

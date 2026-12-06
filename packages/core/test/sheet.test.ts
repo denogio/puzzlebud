@@ -54,3 +54,34 @@ test('the body sits between header and footer, inside the margins, at any size',
     assert.equal(seen.footer!.fy, f.fy);
   }
 });
+
+// The text drawn last before each fillText: its size in mm on A4.
+function textSizes(log: ReturnType<typeof draw>['log'], w: number): Map<string, number> {
+  const mmPerPx = 297 / w;
+  const out = new Map<string, number>();
+  let size = 0;
+  for (const call of log) {
+    if (call[0] === 'set' && call[1] === 'font') size = Number(/(\d+(?:\.\d+)?)px/.exec(String(call[2]))![1]);
+    if (call[0] === 'fillText') out.set(String(call[1]), size * mmPerPx);
+  }
+  return out;
+}
+
+test('header and footer are low, so the body gets most of the page', () => {
+  const { seen } = draw({});
+  const f = seen.body!;
+  const mm = (px: number) => px * 297 / PRINT_PX.w;
+  assert.ok(mm(f.top) <= 29, `header to the body: ${mm(f.top).toFixed(1)} mm`);
+  assert.ok(210 - mm(f.bottom) <= 29, `body to the bottom edge: ${(210 - mm(f.bottom)).toFixed(1)} mm`);
+  assert.ok(mm(f.bottom - f.top) >= 150, `body height: ${mm(f.bottom - f.top).toFixed(1)} mm`);
+  assert.ok(f.fy2 > f.fy && f.fy2 < PRINT_PX.h - f.m, 'both footer lines inside the bottom margin');
+});
+
+test('title, code and the FACIT mark stay clearly readable on paper', () => {
+  const sheet = textSizes(draw({}).log, PRINT_PX.w);
+  const facit = textSizes(draw({ facit: true }).log, PRINT_PX.w);
+  assert.ok(sheet.get('FIND VEJ')! >= 6, 'title at least 6 mm (17 pt)');
+  assert.ok(sheet.get('Ark 8P7DS0 · da')! >= 2.95, 'code 3 mm (8.5 pt)');
+  assert.ok(facit.get('FACIT')! >= 4, 'FACIT at least 4 mm (11 pt)');
+  for (const [text, size] of sheet) if (text !== 'BODY' && text !== 'TASK') assert.ok(size >= 2.4, `${text}: ${size.toFixed(2)} mm`);
+});
