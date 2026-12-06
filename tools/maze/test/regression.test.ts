@@ -32,6 +32,9 @@
 // The frame from packages/core then got a lower header and footer, so the
 // body has more of the page. All four drawing fingerprints were rewritten on
 // purpose for that, and nothing else: every engine field stayed the same.
+// After that the start box, the exit cards and the gaps beside the maze were
+// made narrower, so the maze is bigger; the four fingerprints were rewritten
+// on purpose again, with every engine field the same.
 //
 // Only to be rewritten on purpose:  MAZE_SNAPSHOT=1 node --test tools/maze/test/regression.test.ts
 

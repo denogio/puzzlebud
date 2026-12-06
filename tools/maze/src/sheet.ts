@@ -101,7 +101,9 @@ export function drawSheet(c: Ctx, width: number, height: number, opts: MazeDraw)
     body({ U, m, innerW, width, top, bottom }) {
       // ---------------------------------------------------------------- body
       // A sheet with a home inside has no exit cards: the maze gets their room.
-      const leftW = U(300), rightW = home ? 0 : U(400), gap = U(70);
+      // The start box and the cards are kept narrow (25 and 34 mm) so the
+      // maze gets most of the width, which is what bounds it on A4.
+      const leftW = U(250), rightW = home ? 0 : U(340), gap = U(50);
       const availW = home ? innerW - leftW - gap : innerW - leftW - rightW - 2 * gap;
       const availH = bottom - top;
       const cell = Math.min(availW / maze.cols, availH / maze.rows);
