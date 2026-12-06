@@ -2,7 +2,9 @@
 // print and export come from packages/core; this file says what a word search
 // sheet is and how a child plays it on screen: dragging from the first to the
 // last letter of a word rings it. Every word it shows comes from t() or from
-// the word lists in the locale files.
+// the word lists in the locale files. The screen draws in the design's
+// colours; print, PDF and PNG draw the same sheet with mono: true, in black
+// and white only (docs/DECISIONS.md, no. 9).
 
 import { startTool, readLocales } from '../../../packages/core/src/app.ts';
 import { pickLang } from '../../../packages/core/src/i18n.ts';
@@ -32,7 +34,7 @@ function makeSheet(sheet: WordSheet): WordSearch {
 
 function draw(ctx: Ctx, w: number, h: number, { print, sheet, puzzle, code, pal, showSolution, t, lang }: DrawOpts<WordSheet, WordSearch>): WordLayout | undefined {
   return drawSheet(ctx, w, h, {
-    puzzle, level: sheet.level, theme: sheet.theme, wordLang: sheet.wordLang, code, pal, t, lang, print, showSolution,
+    puzzle, level: sheet.level, theme: sheet.theme, wordLang: sheet.wordLang, code, pal, t, lang, print, showSolution, mono: print,
     found: print ? new Set() : play.found,
     drag: !print && play.dragging && play.from >= 0 ? { from: play.from, to: play.to } : null
   });

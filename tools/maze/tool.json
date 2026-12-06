@@ -7,6 +7,7 @@
   "path": "/maze/",
   "status": "ready",
   "entry": "src/app.ts",
+  "nav": { "order": 10 },
   "redirectFrom": [{ "path": "smutvej", "lang": "da" }],
   "page": {
     "icon": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M1 1h14v14H1z%22 fill=%22none%22 stroke=%22%23232a33%22 stroke-width=%222%22/%3E%3Cpath d=%22M5 1v10h6V5%22 fill=%22none%22 stroke=%22%23232a33%22 stroke-width=%222%22/%3E%3C/svg%3E"
