@@ -273,12 +273,15 @@ body { min-height: 100dvh; }
 }
 
 /* ---------------------------------------------------------------- print
-   Only the sheet prints: the 300 dpi drawing, edge to edge on A4 landscape. */
+   Only the sheet prints: the 300 dpi drawing, edge to edge on A4 landscape.
+   Print is pure black and white: everything around the sheet is #fff, never a
+   paper colour, which would show as a cream stripe where the sheet does not
+   reach the edge of the page. */
 
 .print-sheet { display: none; }
 @page { size: A4 landscape; margin: 0; }
 @media print {
-  html, body { background: var(--color-paper-3); }
+  html, body { background: #fff; }
   body > :not(.print-sheet), .suite { display: none !important; }
   .print-sheet { display: block; width: 297mm; height: 210mm; }
 }
